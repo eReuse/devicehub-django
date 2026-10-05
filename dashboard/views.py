@@ -641,10 +641,17 @@ class SearchView(DeviceTableMixin, InventaryMixin):
             owner=institution,
             uuid__in=uuids,
         ).values_list("uuid", "value")
-        uuid_to_value = {str(u): v for u, v in props}
 
-        return [uuid_to_value[uuid] for uuid in uuids if uuid in uuid_to_value]
+        # resolve those values to canonical roots
+        values = [v for u, v in props]
+        alias_map = dict(
+            RootAlias.objects.filter(owner=institution, alias__in=values)
+            .values_list("alias", "root")
+        )
 
+        uuid_to_root = {str(u): alias_map.get(v, v) for u, v in props}
+
+        return [uuid_to_root[uuid] for uuid in uuids if uuid in uuid_to_root]
 
 class InventoryOverviewView(DashboardView, TemplateView):
     template_name = 'inventory_overview.html'
