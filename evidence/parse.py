@@ -82,22 +82,18 @@ class Build:
         if not hid:
             return
 
-        alias = "ereuse24:{}".format(self.sign(hid))
+        alias = "ereuse24:{}".format(hid)
         root = "custom_id:{}".format(manual_id)
         if alias == root:
             return
 
-        owner = self.user.institution
-        # idempotent: (owner, alias) is unique; re-scans skip silently
-        if RootAlias.objects.filter(owner=owner, alias=alias).exists():
-            return
-
-        RootAlias.objects.create(
-            owner=owner,
-            user=self.user,
-            alias=alias,
-            root=root,
-        )
+        # The post_save signal already created a self-referential row for this
+        # chid; set_alias re-points it and keeps memberships/cache in sync.
+        # Idempotent on re-scans with the same manual id.
+        try:
+            RootAlias.set_alias(self.user.institution, alias, root, user=self.user)
+        except ValueError as err:
+            logger.warning("Could not link %s to %s: %s", alias, root, err)
 
     def create_mobile_user_properties(self):
         """Store derived hardware-test results as per-device UserProperty rows.
@@ -112,10 +108,43 @@ class Build:
         if not self.user:
             return
 
+        sibling_uuids = self._device_evidence_uuids()
+        chid = next(("{}:{}".format(k, v) for k, v in self.build.algorithms.items()), None)
+        device_id = RootAlias.resolve_root(self.user.institution, chid) if chid else None
         data = self.evidence.get("data", {})
         for key, value in self.mobile_annotations(data).items():
             if value in (None, ""):
                 continue
+            value = str(value)
+
+            # Record value changes vs the device's previous evidences in the
+            # device log, so the Properties tab can show only the current value
+            # while the history stays visible (time series of re-scans).
+            prev = (
+                UserProperty.objects.filter(
+                    uuid__in=sibling_uuids,
+                    owner=self.user.institution,
+                    key=key,
+                    type=UserProperty.Type.USER,
+                )
+                .exclude(uuid=self.uuid)
+                .order_by("-created")
+                .values_list("value", flat=True)
+                .first()
+            )
+            if prev is not None and prev != value:
+                self._log_device_event("{}: {} → {}".format(key, prev, value))
+
+            # Current value on the product, so it shows in its Properties tab.
+            if device_id:
+                UserProperty.objects.update_or_create(
+                    owner=self.user.institution,
+                    device_id=device_id,
+                    key=key,
+                    type=UserProperty.Type.USER,
+                    defaults={"value": value, "user": self.user},
+                )
+
             exists = UserProperty.objects.filter(
                 uuid=self.uuid, owner=self.user.institution, key=key
             ).exists()
@@ -126,9 +155,41 @@ class Build:
                 owner=self.user.institution,
                 user=self.user,
                 key=key,
-                value=str(value),
+                value=value,
                 type=UserProperty.Type.USER,
             )
+
+    def _device_evidence_uuids(self):
+        """Uuids of every evidence identified as the same device.
+
+        Siblings share an identity SystemProperty value (``algo:hash``), the
+        same join used for device enumeration. Includes the current evidence.
+        """
+        my_values = [
+            "{}:{}".format(k, v)
+            for k, v in self.build.algorithms.items()
+        ]
+        if not my_values:
+            return [self.uuid]
+        uuids = (
+            SystemProperty.objects.filter(
+                owner=self.user.institution, value__in=my_values
+            )
+            .values_list("uuid", flat=True)
+            .distinct()
+        )
+        return list(uuids) or [self.uuid]
+
+    def _log_device_event(self, event):
+        # Lazy import: action depends on device/evidence, avoid an import cycle.
+        from action.models import DeviceLog
+
+        DeviceLog.objects.create(
+            institution=self.user.institution,
+            user=self.user,
+            event=event[:255],
+            snapshot_uuid=self.uuid,
+        )
 
     @staticmethod
     def mobile_annotations(data):
