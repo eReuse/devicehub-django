@@ -4,9 +4,25 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from unittest.mock import patch
 from device.views import PublicDeviceWebView
+from device.product_projection import ProjectionResult
 from device.tests.test_mock_device import TestDevice
 from evidence.models import SystemProperty
 from user.models import User, Institution
+
+
+def projection_of(device):
+    """The product projection the page renders, built from the fake device."""
+    return ProjectionResult(
+        product_type="Computer",
+        details={
+            "type": "Computer",
+            "manufacturer": "Test Manufacturer",
+            "model": "Test Model",
+            "version": "",
+            "serial": device.serial_number,
+        },
+        components=device.components,
+    )
 
 
 class PublicDeviceWebViewTests(TestCase):
@@ -39,8 +55,9 @@ class PublicDeviceWebViewTests(TestCase):
         url = reverse('product:device_web', kwargs={'pk': self.test_id})
         self.assertEqual(url, f'/product/{self.test_id}/public/')
 
+    @patch('device.views.ProjectionFactory.for_device', side_effect=projection_of)
     @patch('device.views.Device')
-    def test_html_response_anonymous(self, MockDevice):
+    def test_html_response_anonymous(self, MockDevice, _projection):
         test_device = TestDevice(id=self.test_id)
         MockDevice.return_value = test_device
         response = self.client.get(self.test_url)
@@ -53,8 +70,9 @@ class PublicDeviceWebViewTests(TestCase):
         self.assertNotContains(response, 'Serial Number')
         self.assertNotContains(response, 'serialNumber')
 
+    @patch('device.views.ProjectionFactory.for_device', side_effect=projection_of)
     @patch('device.views.Device')
-    def test_html_response_authenticated(self, MockDevice):
+    def test_html_response_authenticated(self, MockDevice, _projection):
         test_device = TestDevice(id=self.test_id)
         MockDevice.return_value = test_device
         self.client.login(username='test@example.com', password='testpass123')
