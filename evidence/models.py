@@ -252,6 +252,9 @@ class RootAlias(models.Model):
 
         if old_root != new_root:
             cls._sync_memberships(owner, alias, new_root, old_root=old_root)
+            # Lazy import, same reason as in _sync_memberships.
+            from action.models import State
+            State.follow_reroot(owner, alias, old_root, new_root, user=user)
             # The read model follows the canonical change: rebuild the gaining
             # root; rebuild the losing root if it still has aliases, else drop
             # it (``alias`` was its last child, mirroring _sync_memberships).
@@ -379,6 +382,14 @@ def ensure_root_alias_self_reference(sender, instance, created, **kwargs):
             user=instance.user,
             created=instance.created,
             updated=instance.created,
+        )
+        # A new root is a new product: it enters the institution workflow
+        # in its first state. Lazy import, like _sync_memberships, to keep
+        # evidence.models free of import cycles.
+        from action.models import State
+        State.create_initial(
+            instance.owner, instance.value, instance.uuid,
+            user=instance.user, date=instance.created,
         )
     elif instance.created > existing.updated:
         RootAlias.objects.filter(pk=existing.pk).update(
@@ -750,15 +761,20 @@ class Evidence:
         return ", ".join(models)
 
     def get_alias(self):
-        aliases = [ x.value for x in self.properties ]
+        if not self.properties:
+            return None
+
+        aliases = [x.value for x in self.properties]
+
         alias_obj = RootAlias.objects.filter(
-            alias__in = aliases,
-        ).order_by("-updated")
+            alias__in=aliases,
+            owner=self.owner
+        ).order_by("-updated").first()
 
         if alias_obj:
-            return alias_obj[0].root
+            return alias_obj.root
         else:
-            return self.properties[0].value
+            return aliases[0]
 
     @classmethod
     def get_all(cls, user):

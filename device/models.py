@@ -249,11 +249,12 @@ class Device:
         return self.uuids[0]
 
     def get_current_state(self):
-        if not self.uuids:
-            self.get_uuids()
-        if not self.uuids:
+        if not self.owner:
             return None
-        return State.objects.filter(snapshot_uuid__in=self.uuids).order_by('-date').first()
+        # Resolve the root now: a Device built without owner caches its
+        # canonical id before get_last_evidence() fills the owner, and that
+        # stale value (the alias itself) would hit the alias' dormant row.
+        return State.current(self.owner, self.get_canonical_id_for(self.id, self.owner))
 
     def get_lots(self):
         # A lot row may have been stored with either the physical ID or the

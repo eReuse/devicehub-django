@@ -323,23 +323,7 @@ class LotDashboardView(ExportMixin, SingleTableMixin, InventaryMixin, DetailsMix
             alias_to_root[ra['alias']] = ra['root']
             alias_ids.add(ra['alias'])
 
-        # newest evidence uuid per root (across its physical aliases).
-        root_latest_uuid = {}
-        for sp in SystemProperty.objects.filter(
-            owner=institution, value__in=alias_ids
-        ).order_by('-created').values('value', 'uuid'):
-            root = alias_to_root.get(sp['value'], sp['value'])
-            root_latest_uuid.setdefault(root, sp['uuid'])
-
-        # current state per root via its latest uuid.
-        uuid_to_root = {uuid: root for root, uuid in root_latest_uuid.items()}
-        state_by_root = {}
-        for st in State.objects.filter(
-            snapshot_uuid__in=root_latest_uuid.values()
-        ).order_by('-date').values('snapshot_uuid', 'state'):
-            root = uuid_to_root.get(st['snapshot_uuid'])
-            if root is not None:
-                state_by_root.setdefault(root, st['state'])
+        state_by_root = State.current_by_root(institution, device_ids)
 
         # beneficiary status per root (any physical id may carry the row).
         status_by_root = {}
@@ -741,19 +725,13 @@ class InventoryOverviewView(DashboardView, TemplateView):
             else:
                 assigned_types_counter[dtype] += 1
 
-        # get states
-        # currently everything is tied to an evidence uuid it should be a better way
-        sys_props = SystemProperty.objects.filter(owner=institution).order_by('-created').values_list('value', 'uuid')
-        root_to_uuid = {}
-        for val, uuid in sys_props.iterator(chunk_size=2000):
-            if val not in root_to_uuid:
-                root_to_uuid[val] = uuid
-
-        states = State.objects.filter(snapshot_uuid__in=root_to_uuid.values()).order_by('-date').values_list('snapshot_uuid', 'state')
-        uuid_to_state = {}
-        for uuid, state in states.iterator(chunk_size=2000):
-            if uuid not in uuid_to_state:
-                uuid_to_state[uuid] = state
+        # current state per root; dormant rows (merged aliases) are never
+        # looked up because only live roots from device_info are used.
+        root_to_state = dict(
+            State.objects.filter(institution=institution)
+            .values_list('root', 'state_definition__state')
+            .iterator(chunk_size=2000)
+        )
 
         # determine states
         target_state_names = None
@@ -762,8 +740,7 @@ class InventoryOverviewView(DashboardView, TemplateView):
 
         states_breakdown = {}
         for root, dtype in device_info:
-            uuid = root_to_uuid.get(root)
-            state_name = uuid_to_state.get(uuid, 'Unknown')
+            state_name = root_to_state.get(root, 'Unknown')
 
             # if user pinned states, ignore counting devices in non-pinned states
             if target_state_names is not None and state_name not in target_state_names:

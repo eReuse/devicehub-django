@@ -317,32 +317,7 @@ class ProductCacheTableMixin():
                 owner=institution, root__in=root_ids)
         }
 
-        # alias -> root, plus the full physical-id set, in one query.
-        alias_to_root = {}
-        alias_ids = set(root_ids)
-        for ra in RootAlias.objects.filter(
-            owner=institution, root__in=root_ids
-        ).values('alias', 'root'):
-            alias_to_root[ra['alias']] = ra['root']
-            alias_ids.add(ra['alias'])
-
-        # newest evidence uuid per root (across its physical aliases).
-        root_latest_uuid = {}
-        for sp in SystemProperty.objects.filter(
-            owner=institution, value__in=alias_ids
-        ).order_by('-created').values('value', 'uuid'):
-            root = alias_to_root.get(sp['value'], sp['value'])
-            root_latest_uuid.setdefault(root, sp['uuid'])
-
-        # current state per root via its latest uuid.
-        uuid_to_root = {uuid: root for root, uuid in root_latest_uuid.items()}
-        state_by_root = {}
-        for st in State.objects.filter(
-            snapshot_uuid__in=root_latest_uuid.values()
-        ).order_by('-date').values('snapshot_uuid', 'state'):
-            root = uuid_to_root.get(st['snapshot_uuid'])
-            if root is not None:
-                state_by_root.setdefault(root, st['state'])
+        state_by_root = State.current_by_root(institution, root_ids)
 
         return projections, state_by_root
 
