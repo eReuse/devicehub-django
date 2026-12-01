@@ -1,0 +1,8 @@
+{% comment %}A row of a DPP section (dt/dd). A bare URL value becomes a link on the field name plus a "Copy URL" button.{% endcomment %}{% spaceless %}
+{% if r.value.kind == "link" and r.value.text == r.value.url %}
+<dt>{% include "partials/_help_label.html" with label=r.label help=r.help url=r.value.url %}</dt>
+<dd>{% include "partials/_copy_url.html" with url=r.value.url %}{% if r.source %}<span class="dpp-src dpp-src-{{ r.source.kind }}" data-bs-toggle="tooltip" title="{{ r.source.title }}">{{ r.source.label }}</span>{% endif %}</dd>
+{% else %}
+<dt>{% include "partials/_help_label.html" with label=r.label help=r.help url=None %}</dt>
+<dd>{% include "partials/_dpp_value.html" with value=r.value %}{% if r.source %}<span class="dpp-src dpp-src-{{ r.source.kind }}" data-bs-toggle="tooltip" title="{{ r.source.title }}">{{ r.source.label }}</span>{% endif %}</dd>
+{% endif %}{% endspaceless %}

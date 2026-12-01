@@ -520,6 +520,7 @@ class IssueDigitalPassportView(DeviceLogMixin, View):
         # gather database information for the dpp builder
         facility_info = service.get_facility_info(self.request)
         traceability_info = service.get_traceability_info(device, self.request)
+        previous_passport = service.get_previous_passport(device, self.request)
         components = device.components_export() or {}
         device_name = components.get('model', 'Unknown Device')
 
@@ -530,7 +531,8 @@ class IssueDigitalPassportView(DeviceLogMixin, View):
                 'institution': request.user.institution,
                 'post_data': request.POST,
                 'facility_info': facility_info,
-                'traceability_info': traceability_info
+                'traceability_info': traceability_info,
+                'previous_passport': previous_passport,
             },
             description=str(_("Digital Product Passport - {device_name}").format(device_name=device_name))
         )

@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "api",
     "environmental_impact",
     "dhemail",
+    "modeldata",
 ]
 
 DPP = config("DEVICEHUB_DPP", default=False, cast=bool)

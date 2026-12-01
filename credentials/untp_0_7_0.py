@@ -1,13 +1,23 @@
 import datetime
+import logging
 from datetime import date
 import re
 import uuid
 
 from django.utils.translation import override
 
+from credentials.identifiers import is_unit_identifier, serial_hint
 from credentials.registry import PayloadBuilderRegistry
+from modeldata.dpp import enrich as add_model_data
 from openlocationcode import openlocationcode as olc
 from user.models import PROCESS_CHOICES
+
+logger = logging.getLogger(__name__)
+
+# A new passport of a unit supersedes the previous one and links back to it, so the chain can be followed
+# and verified. evidence/dpp_presentation.py recognises the link by this name.
+PREVIOUS_PASSPORT_NAME = "Previous passport"
+DPP_LINK_TYPE = "https://test.uncefact.org/vocabulary/linkTypes/dpp"
 
 
 class BaseUNTPBuilder:
@@ -296,8 +306,10 @@ class UNTP070DPPBuilder(BaseUNTPBuilder):
             return 0
 
         if device.is_websnapshot:
-            #if the device is entered through form then grab all, defer compliance to the user
-            characteristics = device.components
+            #if the device is entered through form then grab all, defer compliance to the user,
+            #except unit identifiers (serial number, IMEI, MAC...): the passport is public
+            characteristics = {k: v for k, v in (device.components or {}).items()
+                               if not is_unit_identifier(k)}
         else:
             characteristics = {
                 "chassis": components.get('type') or "Unknown",
@@ -311,7 +323,6 @@ class UNTP070DPPBuilder(BaseUNTPBuilder):
                 "slots_used": components.get('slots_used'),
                 "drive": components.get('drive') or "Other",
                 "gpu_model": components.get('gpu_model'),
-                "serial": components.get('serial', "NA")
             }
 
         # clean nulls
@@ -350,13 +361,19 @@ class UNTP070DPPBuilder(BaseUNTPBuilder):
         else:
             subject["producedAtFacility"] = {
                 "type": ["Facility"],
-                "id": getattr(institution, 'facility_id_uri', f"urn:uuid:{institution.id}"),
+                # `or`, not a getattr default: the field exists and is often empty, and a null id makes
+                # the credential impossible to sign (JSON-LD expansion fails)
+                "id": getattr(institution, 'facility_id_uri', None) or f"urn:uuid:{institution.id}",
                 "name": institution.name
             }
 
-        serial = components.get('serial')
-        if serial and str(serial).upper() != "NA":
-            subject["itemNumber"] = str(serial)
+        # No itemNumber: the passport is public and the full serial number identifies the unit (and often
+        # its owner). Only its last characters go in, to tell this unit from others of the same model.
+        # Users of the issuing institution see the full number on the passport page, read from DeviceHub
+        # (evidence.views.CredentialDetailView.issuer_view).
+        hint = serial_hint(components.get('serial'))
+        if hint:
+            subject["characteristics"]["itemNumberHint"] = hint
 
         repair_guide = post_data.get('repair_guide', '').strip()
         if repair_guide:
@@ -387,5 +404,20 @@ class UNTP070DPPBuilder(BaseUNTPBuilder):
             if warranty_url:
                 warranty_obj["termsOfService"] = warranty_url
             subject["characteristics"]["warrantyPromise"] = warranty_obj
+
+        previous = kwargs.get('previous_passport')
+        if previous and previous.get('url'):
+            subject.setdefault("relatedDocument", []).append({
+                "linkURL": previous["url"],
+                "linkName": f"{PREVIOUS_PASSPORT_NAME} ({previous['date']})" if previous.get('date') else PREVIOUS_PASSPORT_NAME,
+                "linkType": DPP_LINK_TYPE,
+            })
+
+        # public data about the model (EPREL, ENERGY STAR, endoflife.date), kept up to date by
+        # `manage.py refresh_model_data`; read from the local table only, never fetched while issuing
+        try:
+            add_model_data(subject, components.get('manufacturer'), components.get('model'))
+        except Exception:
+            logger.exception("Model data not added to the passport of device %s", device.id)
 
         return subject

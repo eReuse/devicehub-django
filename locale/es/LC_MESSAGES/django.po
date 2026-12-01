@@ -2997,3 +2997,1096 @@ msgstr "Administrador"
 #: user/views.py:31
 msgid "Download Settings"
 msgstr "Descargar preferencias"
+
+msgid "years"
+msgstr "años"
+
+msgid "months"
+msgstr "meses"
+
+msgid "Manufactured"
+msgstr "Fabricado"
+
+msgid "Placed on the market"
+msgstr "Comercializado"
+
+msgid "Acquired, not in use"
+msgstr "Adquirido, sin usar"
+
+msgid "In use"
+msgstr "En uso"
+
+msgid "In maintenance or repair"
+msgstr "En mantenimiento o reparación"
+
+msgid "In preparation for reuse"
+msgstr "En preparación para la reutilización"
+
+msgid "Available for reuse"
+msgstr "Disponible para reutilización"
+
+msgid "Awaiting collection"
+msgstr "Pendiente de recogida"
+
+msgid "In end-of-life treatment"
+msgstr "En tratamiento de fin de vida"
+
+msgid "Acquired"
+msgstr "Adquirido"
+
+msgid "Put into use"
+msgstr "Puesto en uso"
+
+msgid "Software updated"
+msgstr "Software actualizado"
+
+msgid "Maintenance or repair started"
+msgstr "Inicio de mantenimiento o reparación"
+
+msgid "Maintenance or repair completed"
+msgstr "Mantenimiento o reparación terminados"
+
+msgid "Hardware configuration changed"
+msgstr "Configuración de hardware cambiada"
+
+msgid "Ownership or custody transferred"
+msgstr "Cambio de propiedad o custodia"
+
+msgid "Taken back"
+msgstr "Recogido"
+
+msgid "Data sanitized"
+msgstr "Datos borrados"
+
+msgid "Refurbished"
+msgstr "Reacondicionado"
+
+msgid "Remanufactured"
+msgstr "Remanufacturado"
+
+msgid "End of use declared"
+msgstr "Fin de uso declarado"
+
+msgid "Collected as e-waste"
+msgstr "Recogido como RAEE"
+
+msgid "Selected for preparing for reuse"
+msgstr "Seleccionado para preparación para la reutilización"
+
+msgid "Disassembled and depolluted"
+msgstr "Desmontado y descontaminado"
+
+msgid "Recycled or disposed"
+msgstr "Reciclado o eliminado"
+
+msgid "Observed"
+msgstr "Observado"
+
+msgid "Declared"
+msgstr "Declarado"
+
+msgid "Community"
+msgstr "Comunidad"
+
+msgid "Derived"
+msgstr "Derivado"
+
+msgid "Importer"
+msgstr "Importador"
+
+msgid "Distributor"
+msgstr "Distribuidor"
+
+msgid "Seller"
+msgstr "Vendedor"
+
+msgid "Consumer"
+msgstr "Consumidor"
+
+msgid "Service provider"
+msgstr "Proveedor de servicios"
+
+msgid "Repairer"
+msgstr "Reparador"
+
+msgid "Refurbisher"
+msgstr "Reacondicionador"
+
+msgid "Remanufacturer or refurbisher"
+msgstr "Remanufacturador o reacondicionador"
+
+msgid "Data sanitization provider"
+msgstr "Proveedor de borrado de datos"
+
+msgid "Collection point"
+msgstr "Punto de recogida"
+
+msgid "Waste operator"
+msgstr "Gestor de residuos"
+
+msgid "Take-back scheme"
+msgstr "Sistema de recogida"
+
+msgid "Other"
+msgstr "Otro"
+
+msgid "Producer"
+msgstr "Productor"
+
+msgid "Recycler"
+msgstr "Reciclador"
+
+msgid "Processor"
+msgstr "Procesador"
+
+#: evidence/dpp_presentation.py
+msgctxt "party role"
+msgid "Processor"
+msgstr "Transformador"
+
+msgid "self-declaration"
+msgstr "autodeclaración"
+
+msgid "third party"
+msgstr "tercero"
+
+msgid "accredited auditor"
+msgstr "auditor acreditado"
+
+msgid "unspecified"
+msgstr "sin especificar"
+
+msgid "Laptop"
+msgstr "Portátil"
+
+msgid "Desktop computer"
+msgstr "Ordenador de sobremesa"
+
+msgid "All-in-one computer"
+msgstr "Ordenador todo en uno"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Smartphone"
+msgstr "Teléfono móvil"
+
+msgid "Tablet"
+msgstr "Tableta"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "clear"
+msgstr "borrado lógico (clear)"
+
+msgid "purge"
+msgstr "purgado (purge)"
+
+msgid "destruct"
+msgstr "destrucción"
+
+msgid "overwrite"
+msgstr "sobrescritura"
+
+msgid "block erase"
+msgstr "borrado por bloques"
+
+msgid "cryptographic erase"
+msgstr "borrado criptográfico"
+
+msgid "degauss"
+msgstr "desmagnetización"
+
+msgid "other"
+msgstr "otro"
+
+msgid "full verification"
+msgstr "verificación completa"
+
+msgid "sampling verification"
+msgstr "verificación por muestreo"
+
+msgid "no verification"
+msgstr "sin verificación"
+
+msgid "new"
+msgstr "nueva"
+
+msgid "used"
+msgstr "usada"
+
+msgid "compatible"
+msgstr "compatible"
+
+msgid "unknown origin"
+msgstr "origen desconocido"
+
+msgid "Product passport"
+msgstr "Pasaporte de producto"
+
+msgid "Operator notes"
+msgstr "Notas del operador"
+
+msgid "Memory (RAM)"
+msgstr "Memoria (RAM)"
+
+msgid "Memory type"
+msgstr "Tipo de memoria"
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "Grade A (Like New)"
+msgstr "Grado A (como nuevo)"
+
+msgid "Grade B (Good)"
+msgstr "Grado B (bueno)"
+
+msgid "Grade C (Fair)"
+msgstr "Grado C (aceptable)"
+
+msgid "Grade D (Poor)"
+msgstr "Grado D (deficiente)"
+
+#, python-format
+msgid "at least %(years)s years of updates"
+msgstr "al menos %(years)s años de actualizaciones"
+
+msgid "Manufacturer software support"
+msgstr "Soporte de software del fabricante"
+
+msgid "Security updates until (community data)"
+msgstr "Actualizaciones de seguridad hasta (datos comunitarios)"
+
+msgid "Not performed"
+msgstr "No realizado"
+
+msgid "Done"
+msgstr "Hecho"
+
+#, python-format
+msgid "%(n)s storage medium"
+msgid_plural "%(n)s storage media"
+msgstr[0] "%(n)s soporte de almacenamiento"
+msgstr[1] "%(n)s soportes de almacenamiento"
+
+msgid "healthy"
+msgstr "en buen estado"
+
+msgid "faults detected"
+msgstr "con fallos"
+
+#, python-format
+msgid "%(h)s power-on hours"
+msgstr "%(h)s horas de funcionamiento"
+
+msgid "Refurbishment"
+msgstr "Reacondicionamiento"
+
+msgid "Refurbished on"
+msgstr "Reacondicionado el"
+
+msgid "Functional test"
+msgstr "Prueba funcional"
+
+msgid "Battery health"
+msgstr "Salud de la batería"
+
+msgid "Storage condition"
+msgstr "Estado del almacenamiento"
+
+msgid "Data erasure"
+msgstr "Borrado de datos"
+
+msgid "Parts replaced"
+msgstr "Piezas sustituidas"
+
+msgid "Cosmetic grade"
+msgstr "Grado estético"
+
+msgid "Refurbisher warranty"
+msgstr "Garantía del reacondicionador"
+
+#, python-format
+msgid "%(n)s months"
+msgstr "%(n)s meses"
+
+msgid "Warranty terms"
+msgstr "Condiciones de la garantía"
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Software"
+msgstr "Software"
+
+msgid "Operating system"
+msgstr "Sistema operativo"
+
+msgid "Security patch level"
+msgstr "Nivel de parche de seguridad"
+
+msgid "Vendor security patch level"
+msgstr "Parche de seguridad del fabricante del chip"
+
+msgid "Shipped with"
+msgstr "Versión de lanzamiento"
+
+msgid "Latest official version observed"
+msgstr "Última versión oficial observada"
+
+msgid "Latest security patch observed"
+msgstr "Último parche de seguridad observado"
+
+msgid "Eligible for Windows 11"
+msgstr "Compatible con Windows 11"
+
+msgid "Bootloader can be unlocked"
+msgstr "Cargador de arranque desbloqueable"
+
+msgid "Alternative operating systems"
+msgstr "Sistemas operativos alternativos"
+
+msgid "Hardware"
+msgstr "Hardware"
+
+msgid "System on chip"
+msgstr "Sistema en chip (SoC)"
+
+msgid "Battery rated capacity"
+msgstr "Capacidad nominal de la batería"
+
+msgid "User-replaceable battery"
+msgstr "Batería sustituible por el usuario"
+
+msgid "Charging connector"
+msgstr "Conector de carga"
+
+msgid "Charger power required"
+msgstr "Potencia de cargador necesaria"
+
+msgid "Repairability and durability"
+msgstr "Reparabilidad y durabilidad"
+
+msgid "EU repairability class"
+msgstr "Clase de reparabilidad UE"
+
+msgid "EU repairability index"
+msgstr "Índice de reparabilidad UE"
+
+msgid "Repair instructions"
+msgstr "Instrucciones de reparación"
+
+msgid "Spare parts"
+msgstr "Piezas de recambio"
+
+msgid "Repairability index parameters"
+msgstr "Parámetros del índice de reparabilidad"
+
+msgid "Battery endurance"
+msgstr "Resistencia de la batería"
+
+#, python-format
+msgid "%(n)s full cycles (to 80 %% capacity)"
+msgstr "%(n)s ciclos completos (hasta el 80 %% de capacidad)"
+
+msgid "Repeated free fall class"
+msgstr "Clase de resistencia a caídas repetidas"
+
+msgid "Falls without defect"
+msgstr "Caídas sin defecto"
+
+msgid "Dust and water protection"
+msgstr "Protección contra polvo y agua"
+
+msgid "Scratch resistance"
+msgstr "Resistencia al rayado"
+
+msgid "Energy"
+msgstr "Energía"
+
+msgid "EU energy class"
+msgstr "Clase energética UE"
+
+msgid "Battery life per charge"
+msgstr "Autonomía por carga"
+
+msgid "ENERGY STAR typical energy consumption"
+msgstr "Consumo típico de energía ENERGY STAR"
+
+msgid "kWh/year"
+msgstr "kWh/año"
+
+msgid "ENERGY STAR limit"
+msgstr "Límite ENERGY STAR"
+
+msgid "Market"
+msgstr "Mercado"
+
+msgid "On the EU market"
+msgstr "En el mercado de la UE"
+
+msgid "Release date"
+msgstr "Fecha de lanzamiento"
+
+msgid "Manufacturer warranty when new"
+msgstr "Garantía del fabricante (nuevo)"
+
+#, python-format
+msgid "%(n)s years"
+msgstr "%(n)s años"
+
+msgid "End of use"
+msgstr "Fin de uso"
+
+msgid "Take-back and collection"
+msgstr "Devolución y recogida"
+
+msgid "How to erase your data"
+msgstr "Cómo borrar tus datos"
+
+msgid "Built-in data erasure"
+msgstr "Borrado de datos integrado"
+
+msgid "WEEE category"
+msgstr "Categoría RAEE"
+
+msgid "Identification"
+msgstr "Identificación"
+
+msgid "Brand"
+msgstr "Marca"
+
+msgid "Model number"
+msgstr "Número de modelo"
+
+msgid "GTIN"
+msgstr "GTIN"
+
+msgid "EPREL registration number"
+msgstr "Número de registro EPREL"
+
+msgid "ENERGY STAR ID"
+msgstr "ID ENERGY STAR"
+
+msgid "Device codename"
+msgstr "Nombre interno del dispositivo"
+
+msgid "Observed by refurbishers"
+msgstr "Observado por reacondicionadores"
+
+msgid "Units observed"
+msgstr "Unidades observadas"
+
+msgid "Organisations"
+msgstr "Organizaciones"
+
+msgid "Configurations observed"
+msgstr "Configuraciones observadas"
+
+msgid "Aggregates"
+msgstr "Agregados"
+
+#, python-format
+msgid "as of %(date)s"
+msgstr "a %(date)s"
+
+msgid "Software updates until"
+msgstr "Actualizaciones de software hasta"
+
+msgid "Refurbished at"
+msgstr "Reacondicionado en"
+
+msgid "Produced at"
+msgstr "Fabricado en"
+
+msgid "Country of refurbishment"
+msgstr "País de reacondicionamiento"
+
+msgid "Country of production"
+msgstr "País de fabricación"
+
+msgid "Batch"
+msgstr "Lote"
+
+msgid "Item"
+msgstr "Unidad"
+
+msgid "Batch number"
+msgstr "Número de lote"
+
+msgid "Serial number"
+msgstr "Número de serie"
+
+msgid "Serial number (last characters)"
+msgstr "Número de serie (últimos caracteres)"
+
+msgid "Device type"
+msgstr "Tipo de dispositivo"
+
+msgid "Device characteristics"
+msgstr "Características del dispositivo"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Unnamed product"
+msgstr "Producto sin nombre"
+
+msgid "Public version"
+msgstr "Versión pública"
+
+msgid "Restricted version"
+msgstr "Versión restringida"
+
+msgid "Scan to open this passport"
+msgstr "Escanea para abrir este pasaporte"
+
+msgid "Lifecycle history"
+msgstr "Historial del ciclo de vida"
+
+msgid "Record"
+msgstr "Registro"
+
+msgid "Declarations and certifications"
+msgstr "Declaraciones y certificaciones"
+
+msgid "Who is responsible"
+msgstr "Responsables"
+
+msgid "Production date"
+msgstr "Fecha de fabricación"
+
+msgid "Documents and links"
+msgstr "Documentos y enlaces"
+
+msgid "No documents linked."
+msgstr "No hay documentos enlazados."
+
+msgid "Physical dimensions"
+msgstr "Dimensiones físicas"
+
+msgid "L×W×H"
+msgstr "L×A×A"
+
+msgid "Material Provenance"
+msgstr "Procedencia de los materiales"
+
+msgid "Material"
+msgstr "Material"
+
+msgid "Category"
+msgstr "Categoría"
+
+msgid "Share"
+msgstr "Proporción"
+
+msgid "Recycled"
+msgstr "Reciclado"
+
+msgid "Circularity & Traceability"
+msgstr "Circularidad y trazabilidad"
+
+msgid "Repair Guide"
+msgstr "Guía de reparación"
+
+msgid "Event Link"
+msgstr "Enlace al evento"
+
+msgid "Where each piece of information comes from"
+msgstr "De dónde viene cada dato"
+
+msgid "Information"
+msgstr "Dato"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Contributed by"
+msgstr "Aportado por"
+
+msgid "Assurance"
+msgstr "Garantía"
+
+msgid "Data profile"
+msgstr "Perfil de datos"
+
+msgid "Credential (JSON-LD)"
+msgstr "Credencial (JSON-LD)"
+
+msgid "Unit identifiers and evidence are only in the restricted version."
+msgstr "Los identificadores de la unidad y las evidencias solo están en la versión restringida."
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "View JSON"
+msgstr "Ver JSON"
+
+msgid "None defined"
+msgstr "Ninguno definido"
+
+msgid "Defined implicitly via JSON-LD @context."
+msgstr "Definido implícitamente mediante el @context JSON-LD."
+
+msgid "Validation service is not configured."
+msgstr "El servicio de validación no está configurado."
+
+msgid "Copy to clipboard"
+msgstr "Copiar al portapapeles"
+
+#, python-format
+msgid "%(text)s (until %(date)s)"
+msgstr "%(text)s (hasta %(date)s)"
+
+#, python-format
+msgid "Done on %(date)s"
+msgstr "Hecho el %(date)s"
+
+#, python-format
+msgid "%(verdict)s (failed: %(tests)s)"
+msgstr "%(verdict)s (fallidas: %(tests)s)"
+
+#: evidence/dpp_presentation.py
+msgid "Facility record"
+msgstr "Registro de instalación"
+
+#: evidence/dpp_presentation.py
+msgid "Refurbished by"
+msgstr "Reacondicionado por"
+
+#: evidence/templates/credential_base.html
+msgid "Copy URL"
+msgstr "Copiar URL"
+
+#: evidence/templates/credential_base.html
+msgid "Download the signed credential (JSON)"
+msgstr "Descargar la credencial firmada (JSON)"
+
+#: evidence/templates/credential_base.html
+#, python-format
+msgid "Content licensed under %(licence)s"
+msgstr "Contenido bajo licencia %(licence)s"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Organisation that prepared this unit for reuse. Links to its Digital Facility Record when there is one."
+msgstr "Organización que preparó esta unidad para su reutilización. Enlaza a su registro digital de instalación (DFR) si existe."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date the refurbishment was completed."
+msgstr "Fecha en que terminó el reacondicionamiento."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Result of the functional tests run by the refurbisher and, if any, the tests that failed."
+msgstr "Resultado de las pruebas de funcionamiento del reacondicionador y, si las hay, las que fallaron."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery capacity left compared with when it was new."
+msgstr "Capacidad que conserva la batería respecto a cuando era nueva."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Health of the storage drive: SMART self-assessment and power-on hours."
+msgstr "Salud de la unidad de almacenamiento: autoevaluación SMART y horas de encendido."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "How the previous user's data was removed: date, method (clear, purge or destruct, as in ITU-T L.1081) and media erased."
+msgstr "Cómo se eliminaron los datos del usuario anterior: fecha, método (clear, purge o destruct, según ITU-T L.1081) y soportes borrados."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Components replaced during refurbishment and where the new ones come from."
+msgstr "Componentes sustituidos durante el reacondicionamiento y de dónde vienen los nuevos."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Appearance of the unit as graded by the refurbisher (A is the best)."
+msgstr "Aspecto del equipo según la clasificación del reacondicionador (A es el mejor)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Commercial warranty offered by the refurbisher for this unit."
+msgstr "Garantía comercial que ofrece el reacondicionador para esta unidad."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Conditions of that warranty."
+msgstr "Condiciones de esa garantía."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Remarks written by the refurbisher."
+msgstr "Observaciones del reacondicionador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operating system and version installed."
+msgstr "Sistema operativo y versión instalados."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of the latest Android security patch installed."
+msgstr "Fecha del último parche de seguridad de Android instalado."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of the latest security patch for the manufacturer's own components."
+msgstr "Fecha del último parche de seguridad de los componentes propios del fabricante."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Minimum period of operating system updates declared by the manufacturer, as required by Regulation (EU) 2023/1670 for phones and tablets."
+msgstr "Periodo mínimo de actualizaciones del sistema operativo que declara el fabricante, como exige el Reglamento (UE) 2023/1670 para móviles y tabletas."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date when security updates for this model end, according to community data."
+msgstr "Fecha en que terminan las actualizaciones de seguridad del modelo, según datos de la comunidad."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operating system version the model was launched with."
+msgstr "Versión del sistema operativo con la que salió el modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Newest official operating system version that refurbishers have seen on this model."
+msgstr "Versión oficial más reciente del sistema operativo que los reacondicionadores han visto en este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Newest security patch that refurbishers have seen on this model."
+msgstr "Parche de seguridad más reciente que los reacondicionadores han visto en este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether the hardware meets Microsoft's requirements for Windows 11."
+msgstr "Si el hardware cumple los requisitos de Microsoft para Windows 11."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether another operating system can be installed, which can extend the useful life of the device."
+msgstr "Si se puede instalar otro sistema operativo, lo que puede alargar la vida útil del equipo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Community operating systems known to run on this model."
+msgstr "Sistemas operativos de la comunidad que se sabe que funcionan en este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Processor model."
+msgstr "Modelo de procesador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Main chip that integrates processor, graphics and modem."
+msgstr "Chip principal que integra procesador, gráficos y módem."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Working memory installed."
+msgstr "Memoria de trabajo instalada."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Capacity and technology of the storage drives."
+msgstr "Capacidad y tecnología de las unidades de almacenamiento."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Capacity of the battery when new."
+msgstr "Capacidad de la batería nueva."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether users can replace the battery themselves with commonly available tools (Regulation (EU) 2023/1542, Art. 11)."
+msgstr "Si el usuario puede cambiar la batería con herramientas comunes (Reglamento (UE) 2023/1542, art. 11)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Charging port (common charger rules, Directive (EU) 2022/2380)."
+msgstr "Conector de carga (cargador común, Directiva (UE) 2022/2380)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Power the device needs from a charger."
+msgstr "Potencia que necesita el equipo del cargador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability class (A to E) shown on the EU energy label."
+msgstr "Clase de reparabilidad (A a E) que muestra la etiqueta energética de la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability score (out of 5) that gives that class."
+msgstr "Puntuación de reparabilidad (sobre 5) que da esa clase."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Guide to repair this model."
+msgstr "Guía para reparar este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to get spare parts for this model."
+msgstr "Dónde conseguir piezas de recambio para este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Score of each parameter of the repairability index (fasteners, tools, spare parts…)."
+msgstr "Puntuación de cada parámetro del índice de reparabilidad (fijaciones, herramientas, piezas…)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Full charge cycles the battery withstands before falling to 80 % of its capacity."
+msgstr "Ciclos de carga completos que aguanta la batería antes de bajar al 80 % de su capacidad."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Resistance to accidental drops (class A to E)."
+msgstr "Resistencia a caídas accidentales (clase A a E)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Drops survived without defects in the standard test."
+msgstr "Caídas superadas sin defectos en el ensayo normalizado."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "IP rating against dust and water."
+msgstr "Grado IP de protección contra polvo y agua."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Resistance of the screen to scratches (Mohs hardness level)."
+msgstr "Resistencia de la pantalla a los arañazos (nivel de dureza Mohs)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Energy efficiency class on the EU energy label."
+msgstr "Clase de eficiencia energética de la etiqueta de la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hours of use with one full charge."
+msgstr "Horas de uso con una carga completa."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Yearly energy use in the ENERGY STAR test."
+msgstr "Consumo anual en el ensayo ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Maximum yearly energy use allowed to get the ENERGY STAR label."
+msgstr "Consumo anual máximo permitido para obtener la etiqueta ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Period in which the model was placed on the EU market."
+msgstr "Periodo en que el modelo se puso a la venta en la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date the model was first released."
+msgstr "Fecha de lanzamiento del modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Warranty the manufacturer gave with the new product."
+msgstr "Garantía del fabricante con el producto nuevo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to return the device when you no longer use it."
+msgstr "Dónde devolver el equipo cuando ya no lo uses."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Instructions to remove your personal data before handing the device on."
+msgstr "Instrucciones para borrar tus datos personales antes de entregar el equipo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Erasure function included in the device, such as a factory reset of an encrypted device."
+msgstr "Función de borrado que incluye el equipo, como el restablecimiento de fábrica de un equipo cifrado."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Category under the Waste Electrical and Electronic Equipment Directive 2012/19/EU."
+msgstr "Categoría según la Directiva 2012/19/UE de residuos de aparatos eléctricos y electrónicos (RAEE)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Company that made the device."
+msgstr "Empresa que fabricó el equipo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Brand under which the model is sold."
+msgstr "Marca con la que se vende el modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Commercial name of the model."
+msgstr "Nombre comercial del modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Model or variant identifier given by the manufacturer."
+msgstr "Identificador de modelo o variante que da el fabricante."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "GS1 trade item number (barcode) of the model."
+msgstr "Número GS1 de artículo comercial (código de barras) del modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Entry of the model in the European Product Registry for Energy Labelling."
+msgstr "Registro del modelo en la base de datos europea de etiquetado energético (EPREL)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Identifier of the model in the ENERGY STAR product finder."
+msgstr "Identificador del modelo en el buscador de productos ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Internal codename used by Android and by community projects."
+msgstr "Nombre en clave interno que usan Android y los proyectos de la comunidad."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Units of this model inspected by refurbishers."
+msgstr "Unidades de este modelo examinadas por reacondicionadores."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbishing organisations that contributed those observations."
+msgstr "Organizaciones reacondicionadoras que aportan esas observaciones."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hardware configurations (memory, storage…) seen on units of this model."
+msgstr "Configuraciones de hardware (memoria, almacenamiento…) vistas en unidades de este modelo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Statistics computed from those observations."
+msgstr "Estadísticas calculadas a partir de esas observaciones."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether this passport describes a model, a batch or a single item."
+msgstr "Si este pasaporte describe un modelo, un lote o una unidad concreta."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Manufacturer's serial number of this unit. Only in the restricted version."
+msgstr "Número de serie del fabricante de esta unidad. Solo en la versión restringida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Last characters of the serial number, to check that it is the same unit without publishing the full number."
+msgstr "Últimos caracteres del número de serie, para comprobar que es la misma unidad sin publicar el número completo."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Kind of device (smartphone, laptop…)."
+msgstr "Tipo de equipo (móvil, portátil…)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Production batch."
+msgstr "Lote de producción."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Identifier of this signed credential. The link opens it."
+msgstr "Identificador de esta credencial firmada. El enlace la abre."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Unique identifier of the product (model or unit) this passport is about."
+msgstr "Identificador único del producto (modelo o unidad) al que se refiere este pasaporte."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Product classification (UN CPC and other schemes)."
+msgstr "Clasificación del producto (CPC de la ONU y otros esquemas)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Kinds of credential, as declared in the credential itself."
+msgstr "Tipos de credencial, tal como los declara la propia credencial."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Organisation that issued and signed this credential."
+msgstr "Organización que emitió y firmó esta credencial."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Decentralised identifier of the issuer, used to get its public key and verify the signature."
+msgstr "Identificador descentralizado del emisor; sirve para obtener su clave pública y verificar la firma."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date from which the credential is valid."
+msgstr "Fecha desde la que la credencial es válida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date until which the credential is valid."
+msgstr "Fecha hasta la que la credencial es válida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to check whether the credential has been revoked or suspended."
+msgstr "Dónde comprobar si la credencial se ha revocado o suspendido."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "JSON Schema the credential follows; validators use it to check its structure."
+msgstr "Esquema JSON que sigue la credencial; los validadores lo usan para comprobar su estructura."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Cryptographic suite used for the signature."
+msgstr "Algoritmo criptográfico con el que se firmó."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "What the signature is for: assertionMethod means that the issuer asserts the content."
+msgstr "Para qué es la firma: assertionMethod significa que el emisor afirma el contenido."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "When the signature was made."
+msgstr "Cuándo se firmó."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Public key of the issuer used to check the signature."
+msgstr "Clave pública del emisor con la que se comprueba la firma."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "The signature itself, in JSON Web Signature format."
+msgstr "La firma, en formato JSON Web Signature."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Facility where the product was produced or refurbished. Links to its Digital Facility Record when there is one."
+msgstr "Instalación donde se fabricó o reacondicionó el producto. Enlaza a su registro digital de instalación (DFR) si existe."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Country of that facility."
+msgstr "País de esa instalación."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of production or, for a refurbished item, of refurbishment."
+msgstr "Fecha de fabricación o, en un equipo reacondicionado, de reacondicionamiento."
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "Source: %(source)s"
+msgstr "Fuente: %(source)s"
+
+#: evidence/dpp_presentation.py
+msgid "Value observed on the device by a refurbisher."
+msgstr "Valor observado en el equipo por un reacondicionador."
+
+#: evidence/dpp_presentation.py
+msgid "Value declared by the manufacturer or taken from an official register."
+msgstr "Valor declarado por el fabricante o tomado de un registro oficial."
+
+#: evidence/dpp_presentation.py
+msgid "Value from community-maintained sources."
+msgstr "Valor de fuentes mantenidas por la comunidad."
+
+#: evidence/dpp_presentation.py
+msgid "Value calculated from other data."
+msgstr "Valor calculado a partir de otros datos."
+
+#: evidence/dpp_presentation.py
+#, python-format
+msgid "Contributed by: %(role)s"
+msgstr "Aportado por: %(role)s"
+
+#: evidence/templates/dpp_credential.html
+msgid "Back to device"
+msgstr "Volver al dispositivo"
+
+#: evidence/templates/dpp_credential.html
+msgid "Only visible to your organisation"
+msgstr "Solo lo ve tu organización"
+
+#: evidence/templates/dpp_credential.html
+msgid "Serial number of this item, as recorded in DeviceHub. It is not part of the passport."
+msgstr "Número de serie de esta unidad, tal como consta en DeviceHub. No forma parte del pasaporte."
+
+#: evidence/dpp_presentation.py
+msgid "Computers and parts"
+msgstr "Ordenadores y piezas"
+
+#: evidence/dpp_presentation.py
+msgid "Phones and similar devices"
+msgstr "Teléfonos y similares"
+
+#: evidence
+msgid "Previous passport (%(date)s)"
+msgstr "Pasaporte anterior (%(date)s)"
+
+#: evidence
+msgid "Previous passport"
+msgstr "Pasaporte anterior"
+
+#: evidence
+msgid "Superseded passport"
+msgstr "Pasaporte sustituido"
+
+#: evidence
+msgid "Supersedes the passport issued on %(date)s."
+msgstr "Sustituye al pasaporte emitido el %(date)s."
+
+#: evidence
+msgid "Supersedes an earlier passport."
+msgstr "Sustituye a un pasaporte anterior."
+
+#: evidence
+msgid "See the previous passport"
+msgstr "Ver el pasaporte anterior"
+
+#: evidence
+msgid "A newer passport of this unit was issued on %(date)s, and it supersedes this one."
+msgstr "El %(date)s se emitió un pasaporte más reciente de esta unidad, que sustituye a este."
+
+#: evidence
+msgid "See the latest passport"
+msgstr "Ver el pasaporte más reciente"

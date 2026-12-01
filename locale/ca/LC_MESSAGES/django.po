@@ -1310,3 +1310,1459 @@ msgstr "Baixa la configuració"
 
 #~ msgid "Add new lot"
 #~ msgstr "Afegeix un lot nou"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "years"
+msgstr "anys"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "months"
+msgstr "mesos"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "hours"
+msgstr "hores"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Manufactured"
+msgstr "Fabricat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Placed on the market"
+msgstr "Comercialitzat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Acquired, not in use"
+msgstr "Adquirit, sense fer servir"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "In use"
+msgstr "En ús"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "In maintenance or repair"
+msgstr "En manteniment o reparació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "In preparation for reuse"
+msgstr "En preparació per a la reutilització"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Available for reuse"
+msgstr "Disponible per a la reutilització"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Awaiting collection"
+msgstr "Pendent de recollida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "In end-of-life treatment"
+msgstr "En tractament de fi de vida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Acquired"
+msgstr "Adquirit"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Put into use"
+msgstr "Posat en ús"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Software updated"
+msgstr "Programari actualitzat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Maintenance or repair started"
+msgstr "Inici de manteniment o reparació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Maintenance or repair completed"
+msgstr "Manteniment o reparació acabats"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hardware configuration changed"
+msgstr "Configuració de maquinari canviada"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Ownership or custody transferred"
+msgstr "Canvi de propietat o custòdia"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Taken back"
+msgstr "Recollit"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Data sanitized"
+msgstr "Dades esborrades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbished"
+msgstr "Recondicionat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Remanufactured"
+msgstr "Remanufacturat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "End of use declared"
+msgstr "Fi d'ús declarat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Collected as e-waste"
+msgstr "Recollit com a RAEE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Selected for preparing for reuse"
+msgstr "Seleccionat per a la preparació per a la reutilització"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Disassembled and depolluted"
+msgstr "Desmuntat i descontaminat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Recycled or disposed"
+msgstr "Reciclat o eliminat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Observed"
+msgstr "Observat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Declared"
+msgstr "Declarat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Community"
+msgstr "Comunitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Derived"
+msgstr "Derivat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Importer"
+msgstr "Importador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Distributor"
+msgstr "Distribuïdor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Seller"
+msgstr "Venedor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Consumer"
+msgstr "Consumidor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Service provider"
+msgstr "Proveïdor de serveis"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairer"
+msgstr "Reparador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbisher"
+msgstr "Recondicionador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Remanufacturer or refurbisher"
+msgstr "Remanufacturador o recondicionador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Data sanitization provider"
+msgstr "Proveïdor d'esborrat de dades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Collection point"
+msgstr "Punt de recollida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Waste operator"
+msgstr "Gestor de residus"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Take-back scheme"
+msgstr "Sistema de recollida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Other"
+msgstr "Altres"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Producer"
+msgstr "Productor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Recycler"
+msgstr "Reciclador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Processor"
+msgstr "Processador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "self-declaration"
+msgstr "autodeclaració"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "third party"
+msgstr "tercer"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "accredited auditor"
+msgstr "auditor acreditat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "unspecified"
+msgstr "sense especificar"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Laptop"
+msgstr "Portàtil"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Desktop computer"
+msgstr "Ordinador de sobretaula"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "All-in-one computer"
+msgstr "Ordinador tot en un"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Server"
+msgstr "Servidor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Smartphone"
+msgstr "Telèfon mòbil"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Tablet"
+msgstr "Tauleta"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Monitor"
+msgstr "Monitor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "clear"
+msgstr "esborrat lògic (clear)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "purge"
+msgstr "purgat (purge)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "destruct"
+msgstr "destrucció"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "overwrite"
+msgstr "sobreescriptura"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "block erase"
+msgstr "esborrat per blocs"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "cryptographic erase"
+msgstr "esborrat criptogràfic"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "degauss"
+msgstr "desmagnetització"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "other"
+msgstr "altres"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "full verification"
+msgstr "verificació completa"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "sampling verification"
+msgstr "verificació per mostreig"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "no verification"
+msgstr "sense verificació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "new"
+msgstr "nova"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "used"
+msgstr "usada"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "compatible"
+msgstr "compatible"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "unknown origin"
+msgstr "origen desconegut"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Product passport"
+msgstr "Passaport de producte"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Facility record"
+msgstr "Registre d'instal·lació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Evidence"
+msgstr "Evidència"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "No"
+msgstr "No"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operator notes"
+msgstr "Notes de l'operador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Condition"
+msgstr "Estat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Warranty"
+msgstr "Garantia"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Memory (RAM)"
+msgstr "Memòria (RAM)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Memory type"
+msgstr "Tipus de memòria"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Storage"
+msgstr "Emmagatzematge"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Grade A (Like New)"
+msgstr "Grau A (com nou)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Grade B (Good)"
+msgstr "Grau B (bo)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Grade C (Fair)"
+msgstr "Grau C (acceptable)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Grade D (Poor)"
+msgstr "Grau D (deficient)"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "at least %(years)s years of updates"
+msgstr "almenys %(years)s anys d'actualitzacions"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(text)s (until %(date)s)"
+msgstr "%(text)s (fins al %(date)s)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Manufacturer software support"
+msgstr "Suport de programari del fabricant"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Security updates until (community data)"
+msgstr "Actualitzacions de seguretat fins a (dades de la comunitat)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Not performed"
+msgstr "No fet"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "Done on %(date)s"
+msgstr "Fet el %(date)s"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Done"
+msgstr "Fet"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "healthy"
+msgstr "en bon estat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "faults detected"
+msgstr "amb errors"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(h)s power-on hours"
+msgstr "%(h)s hores de funcionament"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(verdict)s (failed: %(tests)s)"
+msgstr "%(verdict)s (fallides: %(tests)s)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbishment"
+msgstr "Recondicionament"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbished by"
+msgstr "Recondicionat per"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbished on"
+msgstr "Recondicionat el"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Functional test"
+msgstr "Prova funcional"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery health"
+msgstr "Salut de la bateria"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Storage condition"
+msgstr "Estat de l'emmagatzematge"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Data erasure"
+msgstr "Esborrat de dades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Parts replaced"
+msgstr "Peces substituïdes"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Cosmetic grade"
+msgstr "Grau estètic"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbisher warranty"
+msgstr "Garantia del recondicionador"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(n)s months"
+msgstr "%(n)s mesos"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Warranty terms"
+msgstr "Condicions de la garantia"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Notes"
+msgstr "Notes"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Software"
+msgstr "Programari"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operating system"
+msgstr "Sistema operatiu"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Security patch level"
+msgstr "Nivell de pedaç de seguretat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Vendor security patch level"
+msgstr "Pedaç de seguretat del fabricant del xip"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Shipped with"
+msgstr "Versió de llançament"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Latest official version observed"
+msgstr "Darrera versió oficial observada"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Latest security patch observed"
+msgstr "Darrer pedaç de seguretat observat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Eligible for Windows 11"
+msgstr "Compatible amb Windows 11"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Bootloader can be unlocked"
+msgstr "Carregador d'arrencada desbloquejable"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Alternative operating systems"
+msgstr "Sistemes operatius alternatius"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hardware"
+msgstr "Maquinari"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "System on chip"
+msgstr "Sistema en xip (SoC)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery rated capacity"
+msgstr "Capacitat nominal de la bateria"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "User-replaceable battery"
+msgstr "Bateria substituïble per l'usuari"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Charging connector"
+msgstr "Connector de càrrega"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Charger power required"
+msgstr "Potència de carregador necessària"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability and durability"
+msgstr "Reparabilitat i durabilitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "EU repairability class"
+msgstr "Classe de reparabilitat UE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "EU repairability index"
+msgstr "Índex de reparabilitat UE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repair instructions"
+msgstr "Instruccions de reparació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Spare parts"
+msgstr "Peces de recanvi"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability index parameters"
+msgstr "Paràmetres de l'índex de reparabilitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery endurance"
+msgstr "Resistència de la bateria"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(n)s full cycles (to 80 %% capacity)"
+msgstr "%(n)s cicles complets (fins al 80 %% de capacitat)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repeated free fall class"
+msgstr "Classe de resistència a caigudes repetides"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Falls without defect"
+msgstr "Caigudes sense defecte"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Dust and water protection"
+msgstr "Protecció contra pols i aigua"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Scratch resistance"
+msgstr "Resistència a les ratllades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Energy"
+msgstr "Energia"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "EU energy class"
+msgstr "Classe energètica UE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery life per charge"
+msgstr "Autonomia per càrrega"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "ENERGY STAR typical energy consumption"
+msgstr "Consum típic d'energia ENERGY STAR"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "kWh/year"
+msgstr "kWh/any"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "ENERGY STAR limit"
+msgstr "Límit ENERGY STAR"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Market"
+msgstr "Mercat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "On the EU market"
+msgstr "Al mercat de la UE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Release date"
+msgstr "Data de llançament"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Manufacturer warranty when new"
+msgstr "Garantia del fabricant (nou)"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "%(n)s years"
+msgstr "%(n)s anys"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "End of use"
+msgstr "Fi d'ús"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Take-back and collection"
+msgstr "Devolució i recollida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "How to erase your data"
+msgstr "Com esborrar les teves dades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Built-in data erasure"
+msgstr "Esborrat de dades integrat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "WEEE category"
+msgstr "Categoria RAEE"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Identification"
+msgstr "Identificació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Brand"
+msgstr "Marca"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Model number"
+msgstr "Número de model"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "GTIN"
+msgstr "GTIN"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "EPREL registration number"
+msgstr "Número de registre EPREL"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "ENERGY STAR ID"
+msgstr "ID ENERGY STAR"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Device codename"
+msgstr "Nom intern del dispositiu"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Observed by refurbishers"
+msgstr "Observat per recondicionadors"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Units observed"
+msgstr "Unitats observades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Organisations"
+msgstr "Organitzacions"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Configurations observed"
+msgstr "Configuracions observades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Aggregates"
+msgstr "Agregats"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "as of %(date)s"
+msgstr "a %(date)s"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Software updates until"
+msgstr "Actualitzacions de programari fins a"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Included"
+msgstr "Inclòs"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Terms"
+msgstr "Condicions"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbished at"
+msgstr "Recondicionat a"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Produced at"
+msgstr "Fabricat a"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Country of refurbishment"
+msgstr "País de recondicionament"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Country of production"
+msgstr "País de fabricació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Granularity"
+msgstr "Granularitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Batch"
+msgstr "Lot"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Item"
+msgstr "Unitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Batch number"
+msgstr "Número de lot"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Serial number"
+msgstr "Número de sèrie"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Serial number (last characters)"
+msgstr "Número de sèrie (últims caràcters)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Device type"
+msgstr "Tipus de dispositiu"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Device characteristics"
+msgstr "Característiques del dispositiu"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Digital Product Passport"
+msgstr "Passaport Digital de Producte"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Credential (JSON-LD)"
+msgstr "Credencial (JSON-LD)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Digital Passport"
+msgstr "Passaport digital"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Print"
+msgstr "Imprimeix"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Unnamed product"
+msgstr "Producte sense nom"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Unit identifiers and evidence are only in the restricted version."
+msgstr "Els identificadors de la unitat i les evidències només són a la versió restringida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Public version"
+msgstr "Versió pública"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Restricted version"
+msgstr "Versió restringida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Scan to open this passport"
+msgstr "Escaneja per obrir aquest passaport"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Product ID"
+msgstr "ID del producte"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Categories"
+msgstr "Categories"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Lifecycle history"
+msgstr "Historial del cicle de vida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Record"
+msgstr "Registre"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Declarations and certifications"
+msgstr "Declaracions i certificacions"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Who is responsible"
+msgstr "Responsables"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Digital Facility Record"
+msgstr "Registre Digital d'Instal·lació (DFR)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Production date"
+msgstr "Data de fabricació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Documents and links"
+msgstr "Documents i enllaços"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "No documents linked."
+msgstr "No hi ha documents enllaçats."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Physical dimensions"
+msgstr "Dimensions físiques"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Weight"
+msgstr "Pes"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "L×W×H"
+msgstr "Ll×A×A"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Material Provenance"
+msgstr "Procedència dels materials"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Material"
+msgstr "Material"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Category"
+msgstr "Categoria"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Origin"
+msgstr "Origen"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Mass"
+msgstr "Massa"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Share"
+msgstr "Proporció"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Recycled"
+msgstr "Reciclat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hazardous"
+msgstr "Perillós"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Circularity & Traceability"
+msgstr "Circularitat i traçabilitat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repair Guide"
+msgstr "Guia de reparació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Event Link"
+msgstr "Enllaç a l'esdeveniment"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where each piece of information comes from"
+msgstr "D'on ve cada dada"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Information"
+msgstr "Dada"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Source"
+msgstr "Font"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Contributed by"
+msgstr "Aportat per"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Assurance"
+msgstr "Garantia"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Data profile"
+msgstr "Perfil de dades"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Digital Credential Viewer"
+msgstr "Visor de credencials digitals"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Credential Details"
+msgstr "Detalls de la credencial"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Download the signed credential (JSON)"
+msgstr "Descarrega la credencial signada (JSON)"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Validate"
+msgstr "Valida"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Validation service is not configured."
+msgstr "El servei de validació no està configurat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Credential ID"
+msgstr "ID de la credencial"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Credential Types"
+msgstr "Tipus de credencial"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "None defined"
+msgstr "Cap de definit"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Issuer Name"
+msgstr "Nom de l'emissor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Issuer DID"
+msgstr "DID de l'emissor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Issuer Type"
+msgstr "Tipus d'emissor"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Valid From"
+msgstr "Vàlid des de"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Valid Until"
+msgstr "Vàlid fins a"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Credential Status"
+msgstr "Estat de la credencial"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Status ID"
+msgstr "ID de l'estat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Status Type"
+msgstr "Tipus d'estat"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Revocation Index"
+msgstr "Índex de revocació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Schema"
+msgstr "Esquema"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Schema ID"
+msgstr "ID de l'esquema"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Validator Type"
+msgstr "Tipus de validador"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Defined implicitly via JSON-LD @context."
+msgstr "Definit implícitament mitjançant el @context JSON-LD."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Cryptographic Proof"
+msgstr "Prova criptogràfica"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Signature Type"
+msgstr "Tipus de signatura"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Proof Purpose"
+msgstr "Propòsit de la prova"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Verification Method"
+msgstr "Mètode de verificació"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "JWS Signature"
+msgstr "Signatura JWS"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Copy"
+msgstr "Copia"
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "Content licensed under %(licence)s"
+msgstr "Contingut sota llicència %(licence)s"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Copy URL"
+msgstr "Copia l'URL"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Organisation that prepared this unit for reuse. Links to its Digital Facility Record when there is one."
+msgstr "Organització que va preparar aquesta unitat per a la reutilització. Enllaça al seu registre digital d'instal·lació (DFR) si n'hi ha."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date the refurbishment was completed."
+msgstr "Data en què es va acabar el recondicionament."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Result of the functional tests run by the refurbisher and, if any, the tests that failed."
+msgstr "Resultat de les proves de funcionament del recondicionador i, si n'hi ha, les que han fallat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Battery capacity left compared with when it was new."
+msgstr "Capacitat que conserva la bateria respecte a quan era nova."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Health of the storage drive: SMART self-assessment and power-on hours."
+msgstr "Salut de la unitat d'emmagatzematge: autoavaluació SMART i hores d'encesa."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "How the previous user's data was removed: date, method (clear, purge or destruct, as in ITU-T L.1081) and media erased."
+msgstr "Com es van eliminar les dades de l'usuari anterior: data, mètode (clear, purge o destruct, segons ITU-T L.1081) i suports esborrats."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Components replaced during refurbishment and where the new ones come from."
+msgstr "Components substituïts durant el recondicionament i d'on vénen els nous."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Appearance of the unit as graded by the refurbisher (A is the best)."
+msgstr "Aspecte de l'equip segons la classificació del recondicionador (A és el millor)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Commercial warranty offered by the refurbisher for this unit."
+msgstr "Garantia comercial que ofereix el recondicionador per a aquesta unitat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Conditions of that warranty."
+msgstr "Condicions d'aquesta garantia."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Remarks written by the refurbisher."
+msgstr "Observacions del recondicionador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operating system and version installed."
+msgstr "Sistema operatiu i versió instal·lats."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of the latest Android security patch installed."
+msgstr "Data de l'últim pedaç de seguretat d'Android instal·lat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of the latest security patch for the manufacturer's own components."
+msgstr "Data de l'últim pedaç de seguretat dels components propis del fabricant."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Minimum period of operating system updates declared by the manufacturer, as required by Regulation (EU) 2023/1670 for phones and tablets."
+msgstr "Període mínim d'actualitzacions del sistema operatiu que declara el fabricant, com exigeix el Reglament (UE) 2023/1670 per a mòbils i tauletes."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date when security updates for this model end, according to community data."
+msgstr "Data en què s'acaben les actualitzacions de seguretat del model, segons dades de la comunitat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Operating system version the model was launched with."
+msgstr "Versió del sistema operatiu amb què va sortir el model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Newest official operating system version that refurbishers have seen on this model."
+msgstr "Versió oficial més recent del sistema operatiu que els recondicionadors han vist en aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Newest security patch that refurbishers have seen on this model."
+msgstr "Pedaç de seguretat més recent que els recondicionadors han vist en aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether the hardware meets Microsoft's requirements for Windows 11."
+msgstr "Si el maquinari compleix els requisits de Microsoft per a Windows 11."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether another operating system can be installed, which can extend the useful life of the device."
+msgstr "Si s'hi pot instal·lar un altre sistema operatiu, cosa que pot allargar la vida útil de l'equip."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Community operating systems known to run on this model."
+msgstr "Sistemes operatius de la comunitat que se sap que funcionen en aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Processor model."
+msgstr "Model de processador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Main chip that integrates processor, graphics and modem."
+msgstr "Xip principal que integra processador, gràfics i mòdem."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Working memory installed."
+msgstr "Memòria de treball instal·lada."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Capacity and technology of the storage drives."
+msgstr "Capacitat i tecnologia de les unitats d'emmagatzematge."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Capacity of the battery when new."
+msgstr "Capacitat de la bateria nova."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether users can replace the battery themselves with commonly available tools (Regulation (EU) 2023/1542, Art. 11)."
+msgstr "Si l'usuari pot canviar la bateria amb eines comunes (Reglament (UE) 2023/1542, art. 11)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Charging port (common charger rules, Directive (EU) 2022/2380)."
+msgstr "Connector de càrrega (carregador comú, Directiva (UE) 2022/2380)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Power the device needs from a charger."
+msgstr "Potència que necessita l'equip del carregador."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability class (A to E) shown on the EU energy label."
+msgstr "Classe de reparabilitat (A a E) que mostra l'etiqueta energètica de la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Repairability score (out of 5) that gives that class."
+msgstr "Puntuació de reparabilitat (sobre 5) que dona aquesta classe."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Guide to repair this model."
+msgstr "Guia per reparar aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to get spare parts for this model."
+msgstr "On aconseguir peces de recanvi per a aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Score of each parameter of the repairability index (fasteners, tools, spare parts…)."
+msgstr "Puntuació de cada paràmetre de l'índex de reparabilitat (fixacions, eines, peces…)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Full charge cycles the battery withstands before falling to 80 % of its capacity."
+msgstr "Cicles de càrrega complets que aguanta la bateria abans de baixar al 80 % de la seva capacitat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Resistance to accidental drops (class A to E)."
+msgstr "Resistència a caigudes accidentals (classe A a E)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Drops survived without defects in the standard test."
+msgstr "Caigudes superades sense defectes en l'assaig normalitzat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "IP rating against dust and water."
+msgstr "Grau IP de protecció contra pols i aigua."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Resistance of the screen to scratches (Mohs hardness level)."
+msgstr "Resistència de la pantalla a les ratllades (nivell de duresa Mohs)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Energy efficiency class on the EU energy label."
+msgstr "Classe d'eficiència energètica de l'etiqueta de la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hours of use with one full charge."
+msgstr "Hores d'ús amb una càrrega completa."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Yearly energy use in the ENERGY STAR test."
+msgstr "Consum anual en l'assaig ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Maximum yearly energy use allowed to get the ENERGY STAR label."
+msgstr "Consum anual màxim permès per obtenir l'etiqueta ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Period in which the model was placed on the EU market."
+msgstr "Període en què el model es va posar a la venda a la UE."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date the model was first released."
+msgstr "Data de llançament del model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Warranty the manufacturer gave with the new product."
+msgstr "Garantia del fabricant amb el producte nou."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to return the device when you no longer use it."
+msgstr "On retornar l'equip quan ja no el facis servir."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Instructions to remove your personal data before handing the device on."
+msgstr "Instruccions per esborrar les teves dades personals abans de lliurar l'equip."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Erasure function included in the device, such as a factory reset of an encrypted device."
+msgstr "Funció d'esborrat que inclou l'equip, com el restabliment de fàbrica d'un equip xifrat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Category under the Waste Electrical and Electronic Equipment Directive 2012/19/EU."
+msgstr "Categoria segons la Directiva 2012/19/UE de residus d'aparells elèctrics i electrònics (RAEE)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Company that made the device."
+msgstr "Empresa que va fabricar l'equip."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Brand under which the model is sold."
+msgstr "Marca amb què es ven el model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Commercial name of the model."
+msgstr "Nom comercial del model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Model or variant identifier given by the manufacturer."
+msgstr "Identificador de model o variant que dona el fabricant."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "GS1 trade item number (barcode) of the model."
+msgstr "Número GS1 d'article comercial (codi de barres) del model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Entry of the model in the European Product Registry for Energy Labelling."
+msgstr "Registre del model a la base de dades europea d'etiquetatge energètic (EPREL)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Identifier of the model in the ENERGY STAR product finder."
+msgstr "Identificador del model al cercador de productes ENERGY STAR."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Internal codename used by Android and by community projects."
+msgstr "Nom en clau intern que fan servir Android i els projectes de la comunitat."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Units of this model inspected by refurbishers."
+msgstr "Unitats d'aquest model examinades per recondicionadors."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Refurbishing organisations that contributed those observations."
+msgstr "Organitzacions recondicionadores que aporten aquestes observacions."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Hardware configurations (memory, storage…) seen on units of this model."
+msgstr "Configuracions de maquinari (memòria, emmagatzematge…) vistes en unitats d'aquest model."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Statistics computed from those observations."
+msgstr "Estadístiques calculades a partir d'aquestes observacions."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Whether this passport describes a model, a batch or a single item."
+msgstr "Si aquest passaport descriu un model, un lot o una unitat concreta."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Manufacturer's serial number of this unit. Only in the restricted version."
+msgstr "Número de sèrie del fabricant d'aquesta unitat. Només a la versió restringida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Last characters of the serial number, to check that it is the same unit without publishing the full number."
+msgstr "Últims caràcters del número de sèrie, per comprovar que és la mateixa unitat sense publicar el número complet."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Kind of device (smartphone, laptop…)."
+msgstr "Tipus d'equip (mòbil, portàtil…)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Production batch."
+msgstr "Lot de producció."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Identifier of this signed credential. The link opens it."
+msgstr "Identificador d'aquesta credencial signada. L'enllaç l'obre."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Unique identifier of the product (model or unit) this passport is about."
+msgstr "Identificador únic del producte (model o unitat) a què es refereix aquest passaport."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Product classification (UN CPC and other schemes)."
+msgstr "Classificació del producte (CPC de l'ONU i altres esquemes)."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Kinds of credential, as declared in the credential itself."
+msgstr "Tipus de credencial, tal com els declara la mateixa credencial."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Organisation that issued and signed this credential."
+msgstr "Organització que va emetre i signar aquesta credencial."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Decentralised identifier of the issuer, used to get its public key and verify the signature."
+msgstr "Identificador descentralitzat de l'emissor; serveix per obtenir la seva clau pública i verificar la signatura."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date from which the credential is valid."
+msgstr "Data des de la qual la credencial és vàlida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date until which the credential is valid."
+msgstr "Data fins a la qual la credencial és vàlida."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Where to check whether the credential has been revoked or suspended."
+msgstr "On comprovar si la credencial s'ha revocat o suspès."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "JSON Schema the credential follows; validators use it to check its structure."
+msgstr "Esquema JSON que segueix la credencial; els validadors el fan servir per comprovar-ne l'estructura."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Cryptographic suite used for the signature."
+msgstr "Algorisme criptogràfic amb què es va signar."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "What the signature is for: assertionMethod means that the issuer asserts the content."
+msgstr "Per a què és la signatura: assertionMethod vol dir que l'emissor afirma el contingut."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "When the signature was made."
+msgstr "Quan es va signar."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Public key of the issuer used to check the signature."
+msgstr "Clau pública de l'emissor amb què es comprova la signatura."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "The signature itself, in JSON Web Signature format."
+msgstr "La signatura, en format JSON Web Signature."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Facility where the product was produced or refurbished. Links to its Digital Facility Record when there is one."
+msgstr "Instal·lació on es va fabricar o recondicionar el producte. Enllaça al seu registre digital d'instal·lació (DFR) si n'hi ha."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Country of that facility."
+msgstr "País d'aquesta instal·lació."
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Date of production or, for a refurbished item, of refurbishment."
+msgstr "Data de fabricació o, en un equip recondicionat, de recondicionament."
+
+#: evidence/dpp_presentation.py evidence/templates
+#, python-format
+msgid "Source: %(source)s"
+msgstr "Font: %(source)s"
+
+#: evidence/dpp_presentation.py evidence/templates
+msgid "Issuer"
+msgstr "Emissor"
+
+#: evidence/dpp_presentation.py
+#, python-format
+msgid "%(n)s storage medium"
+msgid_plural "%(n)s storage media"
+msgstr[0] "%(n)s suport d'emmagatzematge"
+msgstr[1] "%(n)s suports d'emmagatzematge"
+
+#: evidence/dpp_presentation.py
+msgctxt "party role"
+msgid "Processor"
+msgstr "Transformador"
+
+#: evidence/dpp_presentation.py
+msgid "Value observed on the device by a refurbisher."
+msgstr "Valor observat a l'equip per un recondicionador."
+
+#: evidence/dpp_presentation.py
+msgid "Value declared by the manufacturer or taken from an official register."
+msgstr "Valor declarat pel fabricant o pres d'un registre oficial."
+
+#: evidence/dpp_presentation.py
+msgid "Value from community-maintained sources."
+msgstr "Valor de fonts mantingudes per la comunitat."
+
+#: evidence/dpp_presentation.py
+msgid "Value calculated from other data."
+msgstr "Valor calculat a partir d'altres dades."
+
+#: evidence/dpp_presentation.py
+#, python-format
+msgid "Contributed by: %(role)s"
+msgstr "Aportat per: %(role)s"
+
+#: evidence/templates/dpp_credential.html
+msgid "Back to device"
+msgstr "Torna al dispositiu"
+
+#: evidence/templates/dpp_credential.html
+msgid "Only visible to your organisation"
+msgstr "Només ho veu la teva organització"
+
+#: evidence/templates/dpp_credential.html
+msgid "Serial number of this item, as recorded in DeviceHub. It is not part of the passport."
+msgstr "Número de sèrie d'aquesta unitat, tal com consta a DeviceHub. No forma part del passaport."
+
+#: evidence/dpp_presentation.py
+msgid "Computers and parts"
+msgstr "Ordinadors i peces"
+
+#: evidence/dpp_presentation.py
+msgid "Phones and similar devices"
+msgstr "Telèfons i similars"
+
+#: evidence
+msgid "Previous passport (%(date)s)"
+msgstr "Passaport anterior (%(date)s)"
+
+#: evidence
+msgid "Previous passport"
+msgstr "Passaport anterior"
+
+#: evidence
+msgid "Superseded passport"
+msgstr "Passaport substituït"
+
+#: evidence
+msgid "Supersedes the passport issued on %(date)s."
+msgstr "Substitueix el passaport emès el %(date)s."
+
+#: evidence
+msgid "Supersedes an earlier passport."
+msgstr "Substitueix un passaport anterior."
+
+#: evidence
+msgid "See the previous passport"
+msgstr "Veure el passaport anterior"
+
+#: evidence
+msgid "A newer passport of this unit was issued on %(date)s, and it supersedes this one."
+msgstr "El %(date)s es va emetre un passaport més recent d'aquesta unitat, que substitueix aquest."
+
+#: evidence
+msgid "See the latest passport"
+msgstr "Veure el passaport més recent"
