@@ -1,0 +1,11 @@
+{% comment %}One "label: value" row. A URL value becomes a link on the label plus a "Copy URL" button; any other
+identifier is shown as text with a small copy button. help is the tooltip of the label.{% endcomment %}
+<div class="info-row row{% if row_class %} {{ row_class }}{% endif %}">
+  {% if value|slice:":8" == "https://" or value|slice:":7" == "http://" %}
+    <div class="col-md-{{ lcol|default:4 }} info-label">{% include "partials/_help_label.html" with url=value %}</div>
+    <div class="col-md-{{ rcol|default:8 }} info-value">{% include "partials/_copy_url.html" with url=value %}</div>
+  {% else %}
+    <div class="col-md-{{ lcol|default:4 }} info-label">{% include "partials/_help_label.html" with url=None %}</div>
+    <div class="col-md-{{ rcol|default:8 }} info-value{% if bold %} fw-bold{% endif %}">{% include "partials/_copy_id.html" %}</div>
+  {% endif %}
+</div>

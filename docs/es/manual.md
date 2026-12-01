@@ -16,3 +16,7 @@ La *clave* representa el tipo de detalle que se quiere registrar y el *valor* re
 ## Snapshots
 
 Introducción de evidencias a través de programa [workbench-script](https://farga.pangea.org/ereuse/workbench-script)
+
+# Pasaporte digital de producto
+
+Cómo configurar y emitir los pasaportes digitales de producto (DPP), qué publican y cómo se mantienen los datos de modelo que incorporan: [pasaporte-digital.md](pasaporte-digital.md).

@@ -19,6 +19,15 @@ from .registry import PayloadBuilderRegistry
 
 logger = logging.getLogger(__name__)
 
+
+def unit_passports(owner, properties):
+    """Passports an institution has issued for a unit, newest first. A unit has several system properties
+    (one per evidence and alias), and each passport hangs from the one that was the latest when issued."""
+    return CredentialProperty.objects.filter(
+        key=CredentialProperty.CredentialType.DPP, owner=owner, sysprop__in=properties
+    ).order_by('-created')
+
+
 class CredentialService:
     def __init__(self, user=None, institution=None):
         self.user = user
@@ -361,6 +370,16 @@ class CredentialService:
                 "id": "https://www.pangea.org/dummy/id-scheme",
                 "name": "Dummy Legal Entity Identifier"
             }
+        }
+
+    def get_previous_passport(self, device, request):
+        """The latest passport already issued for this unit, which a new one supersedes and links back to."""
+        previous = unit_passports(self.institution, device.get_properties()).first()
+        if not previous:
+            return None
+        return {
+            "url": request.build_absolute_uri(reverse('evidence:credential_detail', kwargs={'uuid': previous.uuid})),
+            "date": previous.created.date().isoformat(),
         }
 
     def get_traceability_info(self, device, request):

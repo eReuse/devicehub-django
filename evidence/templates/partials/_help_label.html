@@ -1,0 +1,1 @@
+{% spaceless %}{% if url %}<a href="{{ url }}" target="_blank" rel="noopener"{% if help %} class="has-help" data-bs-toggle="tooltip" title="{{ help }}"{% endif %}>{{ label }}</a>{% elif help %}<span class="has-help" tabindex="0" data-bs-toggle="tooltip" title="{{ help }}">{{ label }}</span>{% else %}{{ label }}{% endif %}{% endspaceless %}

@@ -1,18 +1,22 @@
 import json
+import logging
 import os
 
 from django.contrib import messages
 from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import Http404, get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import DetailView
 from django.views.generic.base import TemplateView
 from django.views.generic.edit import DeleteView, FormView
 
 from action.models import DeviceLog
-from credentials.services import CredentialService
+from credentials.services import CredentialService, unit_passports
+from evidence.dpp_presentation import belongs_to_issuer, build_presentation, negotiated_json_type, qr_svg
 from dashboard.mixins import DashboardView, Http403
+from device.models import Device
 from django_tables2 import SingleTableView
 from evidence.forms import (
     EraseServerForm,
@@ -30,6 +34,8 @@ from evidence.models import (
 )
 from evidence.tables import EvidenceTable
 from lot.models import DeviceBeneficiary, DeviceLot
+
+logger = logging.getLogger(__name__)
 
 
 class ListEvidencesView(DashboardView, SingleTableView):
@@ -278,8 +284,16 @@ class CredentialDetailView(DetailView):
 
     def render_to_response(self, context, **response_kwargs):
         """
-        Overridden to handle ?format=json for direct downloads.
+        Overridden to handle ?format=json for direct downloads, and to answer with the
+        credential itself when the client asks for JSON (e.g. Accept: application/ld+json).
         """
+        media_type = negotiated_json_type(self.request.headers.get('Accept', ''))
+        if media_type and self.request.GET.get('format') != 'json':
+            response = JsonResponse(self.object.credential or {}, json_dumps_params={'indent': 2})
+            response['Content-Type'] = f"{media_type}; charset=utf-8" if media_type.endswith('json') else media_type
+            response['Vary'] = 'Accept'
+            return response
+
         if self.request.GET.get('format') == 'json':
             credential_data = self.object.credential or {}
 
@@ -290,7 +304,12 @@ class CredentialDetailView(DetailView):
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
             return response
 
-        return super().render_to_response(context, **response_kwargs)
+        response = super().render_to_response(context, **response_kwargs)
+        patch_vary_headers(response, ['Accept', 'Cookie'])
+        if context.get('issuer_view'):
+            # this copy shows the serial number: no shared cache may keep it and serve it to the public
+            patch_cache_control(response, private=True, no_store=True)
+        return response
 
     def get_template_names(self):
         obj = self.get_object()
@@ -321,7 +340,62 @@ class CredentialDetailView(DetailView):
         service = CredentialService(institution=cred_prop.owner)
         context[ 'verification_url'] = service.get_full_url(append_path = "/verify")
 
+        is_dpp = self.get_template_names() == ["dpp_credential.html"]
+        if is_dpp:
+            page_url = self.request.build_absolute_uri(self.request.path)
+            context['dpp'] = build_presentation(credential, self.facility_records(cred_prop, credential))
+            context['page_url'] = page_url
+            context['qr_svg'] = qr_svg(page_url)
+            context['newer_passport'] = self.newer_passport(cred_prop)
+
+        context['issuer_view'] = self.issuer_view(cred_prop, with_serial=is_dpp)
         return context
+
+    def newer_passport(self, cred_prop):
+        """The latest passport issued afterwards for the same unit, if any: this one is then superseded.
+        Worked out from DeviceHub's records, so a signed passport needs no change to show it."""
+        if not cred_prop.sysprop_id:
+            return None
+        try:
+            device = Device(id=cred_prop.sysprop.value, owner=cred_prop.owner)
+            newer = unit_passports(cred_prop.owner, device.get_properties()).filter(
+                created__gt=cred_prop.created).first()
+        except Exception:  # no evidence left for the device, unreadable snapshot...
+            logger.warning("Could not look for newer passports of credential %s", cred_prop.uuid)
+            return None
+        if not newer:
+            return None
+        return {'url': reverse('evidence:credential_detail', kwargs={'uuid': newer.uuid}), 'date': newer.created}
+
+    def issuer_view(self, cred_prop, with_serial):
+        """For users of the issuing institution only: a link back to the device in DeviceHub and, for a
+        passport, the item's serial number. Neither is in the credential, so the public page stays the same."""
+        if not (cred_prop.sysprop_id and belongs_to_issuer(self.request.user, cred_prop.owner_id)):
+            return None
+        device_id = cred_prop.sysprop.value
+        view = {'device_url': reverse('product:details', args=[device_id])}
+        if with_serial:
+            try:
+                view['serial'] = Device(id=device_id, owner=cred_prop.owner).serial_number or ''
+            except Exception:  # no evidence left for the device, unreadable snapshot...
+                logger.warning("No serial number for device %s of credential %s", device_id, cred_prop.uuid)
+        return view
+
+
+    def facility_records(self, cred_prop, credential):
+        """{facility id: public URL of its Digital Facility Record}, only for a facility of the institution
+        that issued this passport (its latest DFR), so that another institution cannot claim it."""
+        subject = credential.get('credentialSubject') or {}
+        facility_id = (subject.get('producedAtFacility') or {}).get('id') if isinstance(subject, dict) else None
+        dfr = cred_prop.owner.latest_facility_credential if facility_id and cred_prop.owner_id else None
+        if not dfr:
+            return {}
+        dfr_subject = (dfr.credential or {}).get('credentialSubject') or {}
+        dfr_subject = dfr_subject.get('facility', dfr_subject)
+        if facility_id not in (dfr_subject.get('id'), cred_prop.owner.facility_id_uri):
+            return {}
+        return {facility_id: self.request.build_absolute_uri(
+            reverse('evidence:credential_detail', kwargs={'uuid': dfr.uuid}))}
 
 
 class EraseServerView(DashboardView, FormView):
