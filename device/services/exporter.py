@@ -43,18 +43,27 @@ class DeviceExportService:
 
         filter_str = "_".join(filter_parts)
         if len(filter_str) > 60:
-            filter_str = f"{filter_str[:57]}..."
+            filter_str = filter_str[:60].rstrip('-_')
 
         return f"{base_name}_{filter_str}_{date_str}" if filter_str else f"{base_name}_{date_str}"
 
     def _iter_export_rows(self):
         available = str(DeviceBeneficiary.Status.AVAILABLE.label)
-        total_count = self.device_qs.count()
         qs_ordered = self.device_qs.order_by('root')
+        last_root = None
 
-        for i in range(0, total_count, self.EXPORT_CHUNK_SIZE):
-            chunk_qs = list(qs_ordered[i:i + self.EXPORT_CHUNK_SIZE])
-            chunk_ids = [p.root for p in chunk_qs]
+        while True:
+            chunk_qs = (
+                qs_ordered.filter(root__gt=last_root)
+                if last_root is not None
+                else qs_ordered
+            )
+            chunk = list(chunk_qs[:self.EXPORT_CHUNK_SIZE])
+            if not chunk:
+                break
+
+            last_root = chunk[-1].root
+            chunk_ids = [p.root for p in chunk]
 
             # side-load User properties to avoid N+1 queries
             user_props = {}
@@ -67,7 +76,7 @@ class DeviceExportService:
             for up in up_qs:
                 user_props.setdefault(up['device_id'], []).append(f"({up['key']}:{up['value']}) ")
 
-            for p in chunk_qs:
+            for p in chunk:
                 data = p.data or {}
                 state = getattr(p, 'current_state_annotated', '')
                 status = getattr(p, 'beneficiary_status_annotated', None)
@@ -132,3 +141,5 @@ class DeviceExportService:
                 content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 headers={'Content-Disposition': f'attachment; filename="{filename}.xlsx"'},
             )
+
+        raise ValueError(f"Unsupported export format: {export_format}")
