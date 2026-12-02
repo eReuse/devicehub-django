@@ -3,10 +3,10 @@ import operator
 from functools import reduce
 
 from django.core.paginator import Paginator
-from django.db.models import Exists, OuterRef, Q, Subquery
-from django.db.models.expressions import RawSQL
 from django.utils.translation import gettext_lazy as _
+from django.db.models import CharField, Count, Exists, OuterRef, Q, Subquery
 
+from action.models import State
 from django.db import connection
 from device.product_cache import ProductCache
 from evidence.models import UserProperty
@@ -18,16 +18,6 @@ logger = logging.getLogger('django')
 class ProductQueryBuilder:
     UNASSIGNED_LOT_TOKEN = "__unassigned__"
     STANDARD_FIELDS = ['type', 'manufacturer', 'model', 'cpu_model']
-
-    STATE_SQL = """
-        SELECT s.state
-        FROM action_state s
-        INNER JOIN evidence_systemproperty sp ON s.snapshot_uuid = sp.uuid
-        INNER JOIN evidence_rootalias ra ON sp.value = ra.alias
-        WHERE ra.root = device_productcache.root
-        ORDER BY s.date DESC
-        LIMIT 1
-    """
 
     def __init__(self, institution, request_get, allow_lot_filter=False):
         self.institution = institution
@@ -42,7 +32,21 @@ class ProductQueryBuilder:
         """Return the subset of STANDARD_FIELDS + DATA_FIELDS that have at least one
         non-empty value in the current device selection."""
         base_qs = ProductCache.objects.filter(owner=self.institution, root__in=base_chids)
-        available = []
+
+        agg_kwargs = {
+            f"has_{field}": Count(
+                'pk',
+                filter=~Q(**{field: ''}) & Q(**{f"{field}__isnull": False}),
+            )
+            for field in self.STANDARD_FIELDS
+        }
+        agg_kwargs['has_data'] = Count('pk', filter=~Q(data={}))
+        stats = base_qs.aggregate(**agg_kwargs)
+
+        available = [
+            field for field in self.STANDARD_FIELDS
+            if stats.get(f"has_{field}") or self._clean_list(field)
+        ]
 
         for field in self.STANDARD_FIELDS:
             if base_qs.exclude(**{field: ''}).exclude(**{f"{field}__isnull": True}).exists() or self._clean_list(field):
@@ -120,6 +124,14 @@ class ProductQueryBuilder:
             if not base_chids.query.values_select:
                 base_chids = base_chids.values_list('root', flat=True)
 
+        current_state = (
+            State.objects.filter(
+                institution=self.institution,
+                root=OuterRef('root'),
+            )
+            .values('state_definition__state')[:1]
+        )
+
         max_status = (
             DeviceBeneficiary.objects.filter(device_id=OuterRef('root'))
             .order_by('-status')
@@ -127,9 +139,10 @@ class ProductQueryBuilder:
         )
 
         qs = ProductCache.objects.filter(owner=self.institution, root__in=base_chids).annotate(
-            current_state_annotated=RawSQL(self.STATE_SQL, []),
+            current_state_annotated=Subquery(current_state, output_field=CharField()),
             beneficiary_status_annotated=Subquery(max_status),
         )
+
         if not self.has_active_filter_params():
             return qs
 
@@ -199,8 +212,15 @@ class ProductQueryBuilder:
 
         # state Filter
         if f_states := self._clean_list('state', lower=True):
-            state_q = reduce(operator.or_, (Q(current_state_annotated__iexact=s) for s in f_states))
-            qs = qs.filter(state_q)
+            state_q = reduce(operator.or_, (Q(state_definition__state__iexact=s) for s in f_states))
+            qs = qs.filter(
+                Exists(
+                    State.objects.filter(
+                        institution=self.institution,
+                        root=OuterRef('root'),
+                    ).filter(state_q)
+                )
+            )
 
         return qs
 
