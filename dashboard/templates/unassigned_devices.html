@@ -560,7 +560,12 @@
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Cancel" %}</button>
-                                <button type="submit" class="btn btn-green-user" formaction="{% url 'action:bulk_change_state' state.id %}">{% trans "Confirm Local Change" %}</button>
+                                <button type="submit"
+                                        class="btn btn-green-user"
+                                        name="url"
+                                        value="{% url 'action:bulk_change_state' state.id %}">
+                                    {% trans "Confirm Local Change" %}
+                                </button>
                             </div>
                         </div>
                     </div>
