@@ -17,7 +17,6 @@ from django.views import View
 from django.views.generic.base import TemplateView
 
 from action.models import State, StateDefinition
-from dashboard.mixins import DashboardView
 from dashboard.mixins import (
     DashboardView,
     DetailsMixin,
@@ -92,7 +91,13 @@ class AutocompleteFilterView(LoginRequiredMixin, View):
             target_qs = target_qs.filter(**{f"{value_field}__icontains": query})
 
         results = target_qs.values_list(value_field, flat=True).distinct()[: self.max_results]
-        return HttpResponse(format_html_join('', '<option value="{}">', ((val,) for val in results if val)))
+        return HttpResponse(
+            format_html_join(
+                '',
+                '<option value="{}">',
+                ((val,) for val in results if val is not None and str(val).strip() != ''),
+            )
+        )
 
 
 class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
@@ -121,13 +126,29 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
 
     def _get_cached_base_chids(self):
         if not hasattr(self, '_cached_base_chids'):
-            self._cached_base_chids = [self._extract_root(item) for item in self.get_base_chids()]
+            base = self.get_base_chids()
+            if hasattr(base, 'query'):
+                values_select = getattr(base.query, 'values_select', None)
+                if values_select:
+                    field = 'root' if 'root' in values_select else values_select[0]
+                else:
+                    field = 'device_id' if base.model._meta.model_name == 'devicelot' else 'root'
+                self._cached_base_chids = base.order_by().values_list(field, flat=True)
+            else:
+                self._cached_base_chids = [self._extract_root(item) for item in base]
         return self._cached_base_chids
 
     def _get_state_definitions(self):
         return StateDefinition.objects.filter(
             institution=self.request.user.institution
         ).order_by('order')
+
+    def _parse_int_param(self, name, default, minimum=0):
+        try:
+            value = int(self.request.GET.get(name, default))
+            return value if value >= minimum else default
+        except (TypeError, ValueError):
+            return default
 
     def get_query_builder(self):
         if not hasattr(self, '_query_builder'):
@@ -185,11 +206,18 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
             })
         return rows
 
+    def get_all_device_ids(self):
+        return list(
+            self.get_query_builder()
+            .build_queryset(self._get_cached_base_chids())
+            .values_list('root', flat=True)
+        )
+
     def get_table_data(self):
         self.page_obj = self.get_query_builder().get_paginated_queryset(
             self._get_cached_base_chids(),
-            limit=int(self.request.GET.get('limit', self.paginate_by)),
-            page=int(self.request.GET.get('page', 1)),
+            limit=self._parse_int_param('limit', self.paginate_by, minimum=0),
+            page=self._parse_int_param('page', 1, minimum=1),
             sort_param=self.request.GET.get('sort', '-last_updated'),
         )
         return self._build_table_rows(getattr(self.page_obj, 'object_list', self.page_obj))
@@ -213,16 +241,18 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
         qb = self.get_query_builder()
         clean = qb._clean_list
 
-        limit = int(self.request.GET.get('limit', self.paginate_by))
-        page = int(self.request.GET.get('page', 1))
-
+        limit = self._parse_int_param('limit', self.paginate_by, minimum=0)
         page_obj = getattr(self, 'page_obj', None)
         if hasattr(page_obj, 'paginator'):
-            count, total_pages = page_obj.paginator.count, page_obj.paginator.num_pages
+            count, total_pages, page = (
+                page_obj.paginator.count,
+                page_obj.paginator.num_pages,
+                page_obj.number,
+            )
         elif page_obj is not None:
-            count, total_pages = page_obj.count(), 1
+            count, total_pages, page = page_obj.count(), 1, 1
         else:
-            count, total_pages = 0, 1
+            count, total_pages, page = 0, 1, 1
 
         none_label = str(_("None"))
         unassigned_tokens = {qb.UNASSIGNED_LOT_TOKEN.lower(), "none", none_label.lower()}
@@ -343,7 +373,8 @@ class UnassignedDevicesView(FilteredProductCacheMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        base_total = len(self._get_cached_base_chids())
+        base = self._get_cached_base_chids()
+        base_total = base.count() if hasattr(base, 'query') else len(base)
         self.set_unassigned_count(base_total)
         context["unassigned_count"] = base_total
         return context
@@ -440,7 +471,7 @@ class SearchView(DeviceTableMixin, InventaryMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        search_params = self.request.GET.urlencode(),
+        search_params = self.request.GET.urlencode()
         search = self.request.GET.get("gquery")
         if search:
             context.update({
