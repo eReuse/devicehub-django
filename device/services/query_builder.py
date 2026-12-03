@@ -48,13 +48,9 @@ class ProductQueryBuilder:
             if stats.get(f"has_{field}") or self._clean_list(field)
         ]
 
-        for field in self.STANDARD_FIELDS:
-            if base_qs.exclude(**{field: ''}).exclude(**{f"{field}__isnull": True}).exists() or self._clean_list(field):
-                available.append(field)
-
         present_json_keys = set()
-        non_empty_qs = base_qs.exclude(data={})
-        if non_empty_qs.exists():
+        if stats.get('has_data'):
+            non_empty_qs = base_qs.exclude(data={})
             sql, params = non_empty_qs.values_list('root', flat=True).query.sql_with_params()
 
             if connection.vendor == 'postgresql':
@@ -104,7 +100,7 @@ class ProductQueryBuilder:
             if field in present_json_keys or self._clean_list(field):
                 available.append(field)
 
-        return available
+        return list(dict.fromkeys(available))
 
     def has_active_filter_params(self):
         if (self.request_get.get('lquery') or self.request_get.get('gquery') or '').strip():
