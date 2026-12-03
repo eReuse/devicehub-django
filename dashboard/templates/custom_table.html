@@ -12,8 +12,8 @@
           {% for column in table.columns %}
           <th {{ column.attrs.th.as_html }} scope="col">
             {% if column.orderable %}
-              <a href="{% querystring table.prefixed_order_by_field=column.order_by_alias.next %}"
-                 class="text-decoration-none text-dark d-flex align-items-center justify-content-center gap-2">
+              <a href="{% querystring table.prefixed_order_by_field=column.order_by_alias.next page=None %}"
+                class="text-decoration-none text-dark d-flex align-items-center justify-content-center gap-2">
                 {{ column.header }}
                 {% if column.is_ordered %}
                   <i class="fa fa-solid fa-sort-{% if column.order_by_alias.is_descending %}down{% else %}up{% endif %} fs-8"></i>
@@ -22,8 +22,9 @@
                 {% endif %}
               </a>
             {% else %}
-            {{ column.header }}
+              {{ column.header }}
             {% endif %}
+          </th>
           {% endfor %}
         </tr>
       </thead>
@@ -63,7 +64,7 @@
         </div>
         {% if not table.hide_count %}
         <!-- Number of devices info-->
-        <div class="d-flex justify-content-center text-muted align-items-center gap-1 mb-4">
+        <div class="d-flex flex-column justify-content-center text-muted align-items-center gap-2">
             <i class="bi bi-list"></i>
             {% blocktrans with start=table.page.start_index end=table.page.end_index total=table.paginator.count %}
             Showing {{ start }} to {{ end }} of {{ total }}

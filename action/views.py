@@ -173,8 +173,12 @@ class BulkStateChangeView(DashboardView, View):
 
         comment = request.POST.get(f'comment_{state_id}', request.POST.get('comment', '')).strip()
         posted_devices = request.POST.getlist('devices')
-        if posted_devices:
-            request.session['devices'] = posted_devices
+
+        select_all_pages = request.POST.get('select_all_pages', 'false').lower() == 'true'
+        if not select_all_pages:
+            posted_devices = request.POST.getlist('devices')
+            if posted_devices:
+                request.session['devices'] = posted_devices
 
         selected_devices = self.get_session_devices()
 
