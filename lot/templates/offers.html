@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 %}
+
+{% block content %}
+<div class="row g-4 mt-1">
+  <div class="col-12 col-xl-4 order-xl-2">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2 text-secondary">{% translate "Invite a donor" %}</h6>
+        <p class="small text-muted">{% translate "The donor gets a link to a page where it describes the devices it offers. It does not need an account, and nobody without the link can send an offer." %}</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% bootstrap_field form.email %}
+          <button type="submit" class="btn btn-green-admin d-flex align-items-center">
+            <i class="bi bi-envelope me-2"></i> {% translate "Invite" %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8 order-xl-1">
+    {% if offers %}
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">{% translate "Donor" %}</th>
+          <th scope="col">{% translate "Status" %}</th>
+          <th scope="col" class="text-end">{% translate "Devices" %}</th>
+          <th scope="col">{% translate "Sent" %}</th>
+          <th scope="col">{% translate "Lot" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for offer in offers %}
+        <tr>
+          <td>
+            <a href="{% url 'lot:offer' offer.id %}">{{ offer.name|default:offer.email }}</a>
+            {% if offer.name %}<div class="small text-muted">{{ offer.email }}</div>{% endif %}
+          </td>
+          <td>{% include "offer_status.html" %}</td>
+          <td class="text-end">{{ offer.units|default_if_none:"" }}</td>
+          <td class="small">{{ offer.submitted|date:"SHORT_DATE_FORMAT" }}</td>
+          <td>{% if offer.lot %}<a href="{% url 'dashboard:lot' offer.lot.id %}">{{ offer.lot.name }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">{% translate "No offers yet. Invite a donor to offer its devices." %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

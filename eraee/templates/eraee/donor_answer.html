@@ -1,0 +1,27 @@
+{% extends "donor_public_base.html" %}
+{% load i18n django_bootstrap5 %}
+
+{% block content %}
+<h1 class="text-center mb-2" style="color: #545f71;">{{ object.email }}</h1>
+<p class="text-center text-muted mb-4">
+  {% blocktranslate count devices=devices_count with org=object.lot.owner.name %}Before accepting the lot of {{ devices }} device for {{ org }}, tell us how you hand it over.{% plural %}Before accepting the lot of {{ devices }} devices for {{ org }}, tell us how you hand it over.{% endblocktranslate %}
+</p>
+
+{% if form.errors %}
+{# Each field shows its own error below it. #}
+<div class="alert alert-danger" role="alert">
+  <strong>{% translate "Please correct the errors below:" %}</strong>
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "eraee/donor_questions.html" %}
+  <div class="d-flex justify-content-end gap-3">
+    <a class="btn btn-light border" href="{% url 'lot:web_donor' object.lot.id object.id %}">{% translate "Back" %}</a>
+    <button type="submit" class="btn btn-secondary">{% translate "Accept the lot" %}</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}{% include "eraee/donor_questions_script.html" %}{% endblock %}

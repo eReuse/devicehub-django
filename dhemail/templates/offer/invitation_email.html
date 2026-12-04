@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}
+<p>
+  {% blocktranslate with org=offer.owner.name %}{{ org }} invites you to offer the devices you want to donate or hand over.{% endblocktranslate %}
+</p>
+<p>
+  {% translate "Tell them which devices they are and where and when they can be picked up on this page:" %}
+</p>
+<p><a href="{{ web_offer }}">{{ web_offer }}</a></p>
+<p>
+  {% translate "You do not need an account: anyone with this link can see and change your offer, so do not share it." %}
+</p>
+{% endautoescape %}

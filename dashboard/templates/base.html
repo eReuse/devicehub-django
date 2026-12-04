@@ -229,6 +229,13 @@
                     </a>
                   </li>
                   {% endif %}{% endfor %}
+                  {% if user.is_admin %}
+                  <li class="nav-items">
+                    <a class="nav-link{% if path == 'lot:offers' or path == 'lot:offer' %} active2{% endif %}" href="{% url 'lot:offers' %}">
+                      {% trans 'Donation offers' %}
+                    </a>
+                  </li>
+                  {% endif %}
                 </ul>
               </li>
               <li class="nav-item">

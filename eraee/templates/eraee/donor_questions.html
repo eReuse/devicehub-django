@@ -1,0 +1,20 @@
+{% load i18n django_bootstrap5 %}
+{# The questions to the donor, shared by the donor web page and the lot. #}
+<div class="row g-3">
+  <div class="col-md-6">{% bootstrap_field form.handover %}</div>
+  <div class="col-md-6">{% bootstrap_field form.data_erasure %}</div>
+</div>
+<fieldset id="waste-fields" class="border rounded p-3 mb-3">
+  <legend class="fs-6 fw-bold float-none w-auto px-2 mb-0">{% translate "Who hands over the waste" %}</legend>
+  <p class="small text-muted">{% translate "The receiver has to declare every entry of waste on the e-RAEE platform of the Ministry for the Ecological Transition, with these details." %}</p>
+  <div class="row g-3">
+    <div class="col-md-4">{% bootstrap_field form.nif %}</div>
+    <div class="col-md-8">{% bootstrap_field form.name %}</div>
+    <div class="col-md-6">{% bootstrap_field form.depositor_type %}</div>
+    <div class="col-md-6">{% bootstrap_field form.province_code %}</div>
+  </div>
+</fieldset>
+<div class="row g-3">
+  <div class="col-md-6">{% bootstrap_field form.estimated_units %}</div>
+  <div class="col-md-6">{% bootstrap_field form.estimated_weight_kg %}</div>
+</div>

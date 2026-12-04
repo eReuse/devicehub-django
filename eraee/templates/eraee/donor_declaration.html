@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 %}
+
+{% block content %}
+{% include 'tabs.html' %}
+
+{% if form.errors %}
+<div class="alert alert-danger alert-dismissible fade show shadow-sm mt-3" role="alert">
+  <strong>{% translate "Please correct the errors below:" %}</strong>
+  <ul class="mb-0 small mt-1">
+    {% for field, error in form.errors.items %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate 'Close' %}"></button>
+</div>
+{% endif %}
+
+<form method="post" novalidate class="mt-3">
+  {% csrf_token %}
+  {% include "eraee/donor_questions.html" %}
+  <div class="d-flex justify-content-end align-items-center gap-3 mb-5">
+    <a class="btn btn-light text-secondary fw-semibold px-4" href="{% url 'lot:del_donor' lot.id %}">{% translate "Cancel" %}</a>
+    <button class="btn btn-primary px-5 fw-semibold shadow-sm d-flex align-items-center gap-2" type="submit">
+      <i class="bi bi-save"></i> {% translate "Save" %}
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extrascript %}
+{% include "eraee/donor_questions_script.html" %}
+{% endblock %}

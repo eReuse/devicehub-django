@@ -1,0 +1,49 @@
+{% load i18n eraee_tags %}
+{# The donor's answers, on a lot or on a donation offer. Needs: declaration; lot, to correct them. #}
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h6 class="fw-bold text-secondary mb-0">{% translate "Donor answers" %}</h6>
+      {% if lot and user|eraee_can_declare %}
+      <a href="{% url 'eraee:donor_declaration' lot.id %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-pencil me-1"></i>{% if declaration %}{% translate "Correct" %}{% else %}{% translate "Fill in" %}{% endif %}
+      </a>
+      {% endif %}
+    </div>
+    {% if declaration %}
+      <dl class="row small mb-0">
+        <dt class="col-sm-4">{% translate "Handed over as" %}</dt>
+        <dd class="col-sm-8">{{ declaration.get_handover_display }}</dd>
+        <dt class="col-sm-4">{% translate "Data erasure" %}</dt>
+        <dd class="col-sm-8">{{ declaration.get_data_erasure_display }}</dd>
+        {% if declaration.is_waste %}
+          <dt class="col-sm-4">{% translate "Handed over by" %}</dt>
+          <dd class="col-sm-8">{{ declaration.name }} ({{ declaration.nif }})</dd>
+          <dt class="col-sm-4">{% translate "Depositor type" %}</dt>
+          <dd class="col-sm-8">{{ declaration.depositor_type_entry|default:declaration.depositor_type }}</dd>
+          <dt class="col-sm-4">{% translate "Province" %}</dt>
+          <dd class="col-sm-8">{{ declaration.province_entry.label|default:declaration.province_code }}</dd>
+        {% endif %}
+        {% if declaration.estimated_units or declaration.estimated_weight_kg %}
+          <dt class="col-sm-4">{% translate "Estimate" %}</dt>
+          <dd class="col-sm-8">
+            {% if declaration.estimated_units %}{% blocktranslate count units=declaration.estimated_units %}{{ units }} device{% plural %}{{ units }} devices{% endblocktranslate %}{% endif %}
+            {% if declaration.estimated_units and declaration.estimated_weight_kg %}·{% endif %}
+            {% if declaration.estimated_weight_kg %}{{ declaration.estimated_weight_kg|floatformat:"-1" }} kg{% endif %}
+          </dd>
+        {% endif %}
+      </dl>
+      <p class="small text-muted mt-3 mb-0">
+        {% if declaration.answered_at %}
+          {% blocktranslate with date=declaration.answered_at|date:"SHORT_DATETIME_FORMAT" %}Answered by the donor on {{ date }}.{% endblocktranslate %}
+        {% else %}
+          {% translate "Filled in by the organization." %}
+        {% endif %}
+      </p>
+    {% else %}
+      <p class="small text-muted mb-0">
+        {% translate "The donor has not answered yet. They will be asked how the devices are handed over and whether their data has been erased when they accept the lot." %}
+      </p>
+    {% endif %}
+  </div>
+</div>

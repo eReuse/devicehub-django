@@ -78,7 +78,11 @@ INSTALLED_APPS = [
     "api",
     "environmental_impact",
     "dhemail",
+    "eraee",
 ]
+
+# Tools to declare WEEE movements on MITECO's e-RAEE platform (Spain only).
+ERAEE_ENABLED = config("DEVICEHUB_ERAEE", default=False, cast=bool)
 
 DPP = config("DEVICEHUB_DPP", default=False, cast=bool)
 

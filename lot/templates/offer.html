@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 eraee_tags %}
+
+{% block content %}
+<div class="row g-4 mt-1">
+  <div class="col-12 col-xl-4 order-xl-2">
+    {% if offer.is_open %}
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2 text-secondary">{% translate "Link for the donor" %}</h6>
+        <p class="small text-muted">{% translate "Anyone with this link can fill in the offer. If the email did not arrive, copy it and send it to the donor yourself." %}</p>
+        <div class="input-group input-group-sm">
+          <input type="text" class="form-control font-monospace" id="web-offer" value="{{ web_offer }}" readonly />
+          <button class="btn btn-outline-secondary" type="button" id="copy-web-offer" title="{% translate 'Copy to clipboard' %}">
+            <i class="bi bi-clipboard"></i>
+          </button>
+        </div>
+        <a href="{{ web_offer }}" target="_blank" class="small d-inline-block mt-2"><i class="bi bi-box-arrow-up-right me-1"></i>{% translate "Open the donor page" %}</a>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-2 text-secondary">{% translate "Accept the offer" %}</h6>
+        <p class="small text-muted">{% translate "Creates the incoming lot, with the donor already added. Add the devices when they arrive." %}</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% bootstrap_field form.name %}
+          {% bootstrap_field form.type %}
+          <button type="submit" class="btn btn-green-admin d-flex align-items-center">
+            <i class="bi bi-check-lg me-2"></i> {% translate "Accept" %}
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2">
+      {% if offer.is_open %}
+      <form method="post" action="{% url 'lot:reject_offer' offer.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>{% translate "Reject" %}</button>
+      </form>
+      {% endif %}
+      {% if offer.status != offer.Status.ACCEPTED %}
+      <form method="post" action="{% url 'lot:del_offer' offer.id %}" onsubmit="return confirm('{% translate "Delete this offer?" %}');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>{% translate "Delete" %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8 order-xl-1">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h6 class="fw-bold text-secondary mb-0">{% translate "Offer" %}</h6>
+          {% include "offer_status.html" %}
+        </div>
+        <dl class="row small mb-0">
+          <dt class="col-sm-4">{% translate "Email address" %}</dt><dd class="col-sm-8">{{ offer.email }}</dd>
+          <dt class="col-sm-4">{% translate "Invited" %}</dt>
+          <dd class="col-sm-8">{{ offer.created|date:"SHORT_DATETIME_FORMAT" }}{% if offer.user %} · {{ offer.user.email }}{% endif %}</dd>
+          {% if offer.submitted %}
+            <dt class="col-sm-4">{% translate "Sent by the donor" %}</dt><dd class="col-sm-8">{{ offer.submitted|date:"SHORT_DATETIME_FORMAT" }}</dd>
+            <dt class="col-sm-4">{% translate "Organization" %}</dt><dd class="col-sm-8">{{ offer.name }}</dd>
+            <dt class="col-sm-4">{% translate "Contact person" %}</dt><dd class="col-sm-8">{{ offer.contact_name }}{% if offer.phone %} · {{ offer.phone }}{% endif %}</dd>
+            <dt class="col-sm-4">{% translate "Devices" %}</dt>
+            <dd class="col-sm-8">{{ offer.description|linebreaksbr }}{% if offer.units %}<div class="text-muted">{% blocktranslate count units=offer.units %}About {{ units }} device{% plural %}About {{ units }} devices{% endblocktranslate %}</div>{% endif %}</dd>
+            {% if offer.address %}<dt class="col-sm-4">{% translate "Pickup address" %}</dt><dd class="col-sm-8">{{ offer.address|linebreaksbr }}</dd>{% endif %}
+            {% if offer.available_from %}<dt class="col-sm-4">{% translate "Available from" %}</dt><dd class="col-sm-8">{{ offer.available_from|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
+            {% if offer.notes %}<dt class="col-sm-4">{% translate "Notes" %}</dt><dd class="col-sm-8">{{ offer.notes|linebreaksbr }}</dd>{% endif %}
+          {% else %}
+            <dt class="col-sm-4">{% translate "Sent by the donor" %}</dt><dd class="col-sm-8 text-muted">{% translate "Not yet" %}</dd>
+          {% endif %}
+          {% if offer.lot %}
+            <dt class="col-sm-4">{% translate "Lot" %}</dt><dd class="col-sm-8"><a href="{% url 'dashboard:lot' offer.lot.id %}">{{ offer.lot.name }}</a></dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {% if offer.owner|eraee_active and offer.waste_declaration %}
+      {% include "eraee/donor_declaration_summary.html" with declaration=offer.waste_declaration lot=None %}
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.getElementById('copy-web-offer')?.addEventListener('click', function () {
+    const input = document.getElementById('web-offer');
+    input.select();
+    navigator.clipboard.writeText(input.value).then(() => {
+      this.innerHTML = '<i class="bi bi-clipboard-check"></i>';
+    });
+  });
+</script>
+{% endblock %}

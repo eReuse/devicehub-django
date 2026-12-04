@@ -1,0 +1,3 @@
+{% load i18n %}
+{# The status badge of a donation offer. Needs: offer. #}
+<span class="badge {% if offer.status == offer.Status.SUBMITTED %}bg-warning text-dark{% elif offer.status == offer.Status.ACCEPTED %}bg-success{% elif offer.status == offer.Status.REJECTED %}bg-light text-dark border{% else %}bg-secondary{% endif %}">{{ offer.get_status_display }}</span>

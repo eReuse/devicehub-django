@@ -5,8 +5,10 @@ from django import forms
 from user.models import User
 from lot.models import (
     Lot,
+    LotTag,
     LotSubscription,
     Beneficiary,
+    DonationOffer,
     Donor,
 )
 
@@ -247,6 +249,56 @@ class AddDonorForm(forms.Form):
             self.donor.delete()
 
         return
+
+
+class OfferInviteForm(forms.ModelForm):
+    class Meta:
+        model = DonationOffer
+        fields = ['email']
+
+
+class DonationOfferForm(forms.ModelForm):
+    """What the donor fills in on the offer web page."""
+
+    class Meta:
+        model = DonationOffer
+        fields = [
+            'name', 'contact_name', 'phone', 'description', 'units',
+            'address', 'available_from', 'notes',
+        ]
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+            'address': forms.Textarea(attrs={'rows': 2}),
+            'available_from': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'notes': forms.Textarea(attrs={'rows': 2}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in ('name', 'description'):
+            self.fields[field].required = True
+
+
+class OfferAcceptForm(forms.Form):
+    """The incoming lot that an accepted offer becomes."""
+
+    name = forms.CharField(label=_("Lot name"), max_length=255)
+    type = forms.ModelChoiceField(queryset=LotTag.objects.none(), label=_("Lot group"))
+
+    def __init__(self, *args, **kwargs):
+        self.offer = kwargs.pop("offer")
+        super().__init__(*args, **kwargs)
+        tags = LotTag.objects.filter(owner=self.offer.owner, inbox=False).order_by('order')
+        self.fields['type'].queryset = tags
+        self.fields['type'].initial = tags.first()
+        self.fields['name'].initial = self.offer.name or self.offer.email
+
+    def clean(self):
+        cleaned_data = super().clean()
+        name, type = cleaned_data.get('name'), cleaned_data.get('type')
+        if name and type and Lot.objects.filter(owner=self.offer.owner, name=name, type=type).exists():
+            self.add_error('name', _("There is already a lot with this name in this group."))
+        return cleaned_data
 
 
 class PlaceReturnDeviceForm(forms.Form):

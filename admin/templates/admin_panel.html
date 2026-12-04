@@ -60,5 +60,26 @@
     </div>
   </div>
 
+  {% if eraee_enabled %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title mb-3">
+          <i class="bi bi-recycle me-2"></i>{% translate "e-RAEE (WEEE, Spain)" %}
+        </h5>
+        <p class="card-text flex-grow-1">
+          {% translate "Registration as a WEEE manager and e-RAEE codes of your product types." %}
+        </p>
+        <div class="text-end">
+          <a href="{% url 'eraee:registration' %}" class="btn btn-outline-dark btn-sm d-inline-flex align-items-center">
+            <span class="me-2">{% translate 'Edit' %}</span>
+            <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
 </div>
 {% endblock %}

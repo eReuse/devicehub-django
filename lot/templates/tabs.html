@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n eraee_tags %}
 
 <div class="row">
   <div class="col">
@@ -12,10 +12,10 @@
       <li class="nav-item">
         <a href="{% url 'lot:subscription' lot.id %}" class="nav-link {% if path == 'lot:subscription' %}active{% endif %}">{% trans 'Subscriptions' %}</a>
       </li>
-      {% if is_circuit_manager %}
+      {% if is_circuit_manager or user.is_admin %}
       {% if donor %}
       <li class="nav-item">
-        <a href="{% url 'lot:del_donor' lot.id %}" class="nav-link {% if path == 'lot:del_donor' %}active{% endif %}">{% trans 'Donor' %}</a>
+        <a href="{% url 'lot:del_donor' lot.id %}" class="nav-link {% if path == 'lot:del_donor' or path == 'eraee:donor_declaration' %}active{% endif %}">{% trans 'Donor' %}</a>
       </li>
       {% else %}
       <li class="nav-item">
@@ -38,6 +38,11 @@
 	  {% trans 'Environmental Impact' %}
 	</a>
       </li>
+      {% if lot.owner|eraee_active %}
+      <li class="nav-item">
+        <a href="{% url 'eraee:lot' lot.id %}" class="nav-link {% if path == 'eraee:lot' %}active{% endif %}">e-RAEE</a>
+      </li>
+      {% endif %}
     </ul>
   </div>
 </div>

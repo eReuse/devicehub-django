@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if not catalogs_loaded %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  {% translate "The e-RAEE catalogs are not loaded. Run" %} <code>./manage.py load_eraee_catalogs</code>.
+</div>
+{% endif %}
+
+<p class="text-muted mb-2">
+  {% translate "For each product type, the codes e-RAEE needs when such a product comes in as waste and when it leaves: prepared for reuse, or to a recycler. Leave a type empty if it is never declared." %}
+</p>
+<ul class="small text-muted mb-4">
+  <li>{% translate "Choose the use first: household and professional appliances have different codes." %}</li>
+  <li>{% translate "The weight per unit is used when the weight of a product is not known; it can be an estimate." %}</li>
+  <li>{% translate "Reused product: what e-RAEE calls the appliance when it leaves prepared for reuse. Treatment group: when it leaves to a recycler." %}</li>
+</ul>
+
+{% if rows %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="table-responsive">
+  <table class="table align-top mapping-table">
+    <thead class="table-light small">
+      <tr>
+        <th scope="col">{% translate "Product type" %}</th>
+        <th scope="col" style="min-width: 8rem">{% translate "Use" %}</th>
+        <th scope="col" style="min-width: 14rem">{% translate "LER-RAEE code" %}</th>
+        <th scope="col" style="min-width: 12rem">{% translate "e-RAEE appliance type" %}</th>
+        <th scope="col" style="min-width: 6rem">{% translate "kg/unit" %}</th>
+        <th scope="col" style="min-width: 14rem">{% translate "Reused product" %}</th>
+        <th scope="col" style="min-width: 12rem">{% translate "Treatment group" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for device_type, form in rows %}
+      <tr class="mapping-row{% if form.errors %} table-danger{% endif %}">
+        <th scope="row" class="text-nowrap">
+          {% if device_type.icon %}<i class="bi {{ device_type.icon }} me-1"></i>{% endif %}
+          {{ device_type.display_name }}
+          <div>
+            {% if form.errors %}
+              <span class="badge bg-danger">{% translate "Errors" %}</span>
+            {% elif form.instance.pk and form.instance.is_complete %}
+              <span class="badge bg-success">{% translate "Complete" %}</span>
+            {% elif form.instance.pk %}
+              <span class="badge bg-warning text-dark">{% translate "Incomplete" %}</span>
+            {% else %}
+              <span class="badge bg-light text-muted border">{% translate "Not declared" %}</span>
+            {% endif %}
+          </div>
+          {% if form.non_field_errors %}<div class="small text-danger fw-normal">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        </th>
+        {% for field in form %}
+          <td>
+            {{ field }}
+            {% for error in field.errors %}<div class="small text-danger">{{ error }}</div>{% endfor %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="d-flex justify-content-end align-items-center gap-3 mb-5">
+    <a class="btn btn-light text-secondary fw-semibold px-4" href="{% url 'admin:devicetypes_panel' %}">{% translate "Cancel" %}</a>
+    <button class="btn btn-primary px-5 fw-semibold shadow-sm d-flex align-items-center gap-2" type="submit">
+      <i class="bi bi-save"></i> {% translate "Save" %}
+    </button>
+  </div>
+</form>
+{% else %}
+<div class="alert alert-primary text-center mt-5">
+  {% translate "No product types found on current organization" %}
+  <a href="{% url 'admin:devicetypes_panel' %}">{% translate "Product Types" %}</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extrascript %}
+<script>
+// Household and professional products have different codes: once the use of
+// a product type is chosen, only offer the codes for that use.
+(function () {
+  function filterByUse(row) {
+    const use = row.querySelector('.use-select').value;
+    row.querySelectorAll('option[data-use]').forEach(function (option) {
+      const hide = use && option.dataset.use !== use;
+      option.hidden = hide;
+      option.disabled = hide && !option.selected;
+    });
+  }
+  document.querySelectorAll('.mapping-row').forEach(function (row) {
+    const use = row.querySelector('.use-select');
+    if (!use) return;
+    use.addEventListener('change', function () { filterByUse(row); });
+    filterByUse(row);
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "donor_public_base.html" %}
+{% load i18n django_bootstrap5 eraee_tags %}
+
+{% block title %}{{ object.owner.name }}{% endblock %}
+
+{% block content %}
+{% with eraee=object.owner|eraee_active org=object.owner.name %}
+<h1 class="text-center mb-2" style="color: #545f71;">{{ org }}</h1>
+<p class="text-center text-muted mb-1">
+  {% translate "Donation offer" %}{% if eraee and object.is_open %} · {% translate "Step 1 of 2" %}{% endif %}
+</p>
+
+{% if object.status == object.Status.ACCEPTED %}
+  <div class="alert alert-success mt-4" role="alert">
+    {% blocktranslate %}{{ org }} has accepted your offer. They will contact you to pick up the devices.{% endblocktranslate %}
+  </div>
+{% elif object.status == object.Status.REJECTED %}
+  <div class="alert alert-secondary mt-4" role="alert">
+    {% blocktranslate %}{{ org }} cannot accept this offer. Thank you for thinking of them.{% endblocktranslate %}
+  </div>
+{% else %}
+  <p class="text-center text-muted mb-4">
+    {% blocktranslate %}Tell {{ org }} which devices you offer and where and when they can be picked up.{% endblocktranslate %}
+  </p>
+  {% if object.submitted %}
+  <div class="alert alert-success" role="alert">
+    {% blocktranslate with date=object.submitted|date:"SHORT_DATE_FORMAT" %}Your offer was sent on {{ date }}. You can still change it until {{ org }} answers.{% endblocktranslate %}
+  </div>
+  {% endif %}
+  {% if form.errors %}
+  <div class="alert alert-danger" role="alert">
+    <strong>{% translate "Please correct the errors below:" %}</strong>
+  </div>
+  {% endif %}
+{% endif %}
+
+{% if object.is_open %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-md-6">{% bootstrap_field form.name %}</div>
+    <div class="col-md-6">{% bootstrap_field form.contact_name %}</div>
+    <div class="col-md-6">
+      <label class="form-label">{% translate "Email address" %}</label>
+      <input type="email" class="form-control" value="{{ object.email }}" disabled />
+    </div>
+    <div class="col-md-6">{% bootstrap_field form.phone %}</div>
+    <div class="col-md-8">{% bootstrap_field form.description %}</div>
+    <div class="col-md-4">{% bootstrap_field form.units %}</div>
+    <div class="col-md-8">{% bootstrap_field form.address %}</div>
+    <div class="col-md-4">{% bootstrap_field form.available_from %}</div>
+    <div class="col-12">{% bootstrap_field form.notes %}</div>
+  </div>
+  <div class="d-flex justify-content-end gap-3">
+    <button type="submit" class="btn btn-secondary">
+      {% if eraee %}{% translate "Next" %}{% elif object.submitted %}{% translate "Save changes" %}{% else %}{% translate "Send the offer" %}{% endif %}
+    </button>
+  </div>
+</form>
+{% else %}
+<dl class="row mt-4">
+  <dt class="col-sm-4">{% translate "Organization" %}</dt><dd class="col-sm-8">{{ object.name }}</dd>
+  <dt class="col-sm-4">{% translate "Which devices do you offer?" %}</dt><dd class="col-sm-8">{{ object.description|linebreaksbr }}</dd>
+  {% if object.units %}<dt class="col-sm-4">{% translate "Approximate number of devices" %}</dt><dd class="col-sm-8">{{ object.units }}</dd>{% endif %}
+  {% if object.address %}<dt class="col-sm-4">{% translate "Pickup address" %}</dt><dd class="col-sm-8">{{ object.address|linebreaksbr }}</dd>{% endif %}
+</dl>
+{% endif %}
+{% endwith %}
+{% endblock %}

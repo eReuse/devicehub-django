@@ -1,0 +1,14 @@
+<script>
+// The details of who hands over the waste only matter for waste.
+(function () {
+  const fields = document.getElementById('waste-fields');
+  const radios = document.querySelectorAll('input[name$="handover"]');
+  if (!fields || !radios.length) return;
+  function toggle() {
+    const checked = document.querySelector('input[name$="handover"]:checked');
+    fields.hidden = !checked || checked.value !== 'waste';
+  }
+  radios.forEach(function (radio) { radio.addEventListener('change', toggle); });
+  toggle();
+})();
+</script>

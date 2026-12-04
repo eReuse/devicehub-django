@@ -118,6 +118,36 @@ class DonorEmail(NotifyEmail):
         return context
 
 
+class OfferInvitationEmail(NotifyEmail):
+    """To the donor: the link to the page where it describes its offer."""
+    email_template_subject = 'offer/invitation_subject.txt'
+    email_template = 'offer/invitation_email.txt'
+    email_template_html = 'offer/invitation_email.html'
+    offer = None
+
+    def get_email_context(self, user):
+        context = super().get_email_context(user)
+        path = reverse_lazy("lot:web_offer", args=[self.offer.id])
+        context['offer'] = self.offer
+        context['web_offer'] = f"{context['protocol']}://{context['domain']}{path}"
+        return context
+
+
+class OfferSubmittedEmail(NotifyEmail):
+    """To whoever invited the donor: the donor has sent its offer."""
+    email_template_subject = 'offer/submitted_subject.txt'
+    email_template = 'offer/submitted_email.txt'
+    email_template_html = 'offer/submitted_email.html'
+    offer = None
+
+    def get_email_context(self, user):
+        context = super().get_email_context(user)
+        path = reverse_lazy("lot:offer", args=[self.offer.id])
+        context['offer'] = self.offer
+        context['offer_url'] = f"{context['protocol']}://{context['domain']}{path}"
+        return context
+
+
 class BeneficiaryEmail(NotifyEmail):
 
     def get_email_context(self, user):

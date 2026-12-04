@@ -167,6 +167,10 @@ run_demo() {
         ${_RUN} ./manage.py create_default_states "${INIT_ORG}"
         # create demo data to play with users for B2B B2C interactions
         ${_RUN} ./manage.py load_demo_data
+        # and the e-RAEE story, from the donor's offer to the exit to a shop
+        if [ "${DEVICEHUB_ERAEE:-}" = 'true' ]; then
+                ${_RUN} ./manage.py load_eraee_demo_data
+        fi
         ${_RUN} /usr/bin/time ./manage.py up_snapshots example/snapshots/ "${INIT_USER}"
 }
 

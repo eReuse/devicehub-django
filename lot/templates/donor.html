@@ -5,6 +5,7 @@
 {% include 'tabs.html' %}
 
 {% load django_bootstrap5 %}
+{% load eraee_tags %}
 
 <form role="form" method="post">
 {% csrf_token %}
@@ -38,6 +39,42 @@
   </button>
   {% endif %}
 </div>
+
+{% if donor %}
+{# To arrange the pickup with the donor. #}
+{% with offer=lot.donation_offer %}
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-body p-4">
+    <h6 class="fw-bold text-secondary mb-3">{% translate "Contact and pickup" %}</h6>
+    <dl class="row small mb-0">
+      {% if offer.name %}<dt class="col-sm-4">{% translate "Organization" %}</dt><dd class="col-sm-8">{{ offer.name }}</dd>{% endif %}
+      {% if offer.contact_name %}<dt class="col-sm-4">{% translate "Contact person" %}</dt><dd class="col-sm-8">{{ offer.contact_name }}</dd>{% endif %}
+      <dt class="col-sm-4">{% translate "Email address" %}</dt>
+      <dd class="col-sm-8"><a href="mailto:{{ donor.email }}">{{ donor.email }}</a></dd>
+      {% if offer.phone %}<dt class="col-sm-4">{% translate "Phone" %}</dt><dd class="col-sm-8"><a href="tel:{{ offer.phone }}">{{ offer.phone }}</a></dd>{% endif %}
+      {% if offer.address %}<dt class="col-sm-4">{% translate "Pickup address" %}</dt><dd class="col-sm-8">{{ offer.address|linebreaksbr }}</dd>{% endif %}
+      {% if offer.available_from %}<dt class="col-sm-4">{% translate "Available from" %}</dt><dd class="col-sm-8">{{ offer.available_from|date:"SHORT_DATE_FORMAT" }}</dd>{% endif %}
+      {% if offer.description %}
+        <dt class="col-sm-4">{% translate "Devices" %}</dt>
+        <dd class="col-sm-8">{{ offer.description|linebreaksbr }}{% if offer.units %}<div class="text-muted">{% blocktranslate count units=offer.units %}About {{ units }} device{% plural %}About {{ units }} devices{% endblocktranslate %}</div>{% endif %}</dd>
+      {% endif %}
+      {% if offer.notes %}<dt class="col-sm-4">{% translate "Notes" %}</dt><dd class="col-sm-8">{{ offer.notes|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    {% if offer %}
+    <p class="small text-muted mt-3 mb-0">
+      <i class="bi bi-envelope-open me-1"></i>
+      {% blocktranslate with date=offer.submitted|date:"SHORT_DATE_FORMAT" %}This lot comes from a donation offer sent on {{ date }}.{% endblocktranslate %}
+      {% if user.is_admin %}<a href="{% url 'lot:offer' offer.id %}">{% translate "See the offer" %}</a>{% endif %}
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+{% endif %}
+
+{% if donor and lot.owner|eraee_active %}
+  {% include "eraee/donor_declaration_summary.html" with declaration=donor.waste_declaration %}
+{% endif %}
 
 <div class="modal fade" id="delete" tabindex="-1" aria-labelledby="delete" aria-hidden="true">
   <div class="modal-dialog">

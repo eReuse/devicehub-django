@@ -1,5 +1,6 @@
 {% load i18n %}
 {% load django_bootstrap5 %}
+{% load eraee_tags %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -125,7 +126,11 @@
       <div class="row mt-4">
         <div class="col">
           <div class="form-actions-no-box">
+            {% if object.lot.owner|eraee_active %}
+            <a class="btn btn-secondary" href="{% url 'eraee:donor_answer' object.lot.id object.id %}">{% trans 'Accept' %}</a>
+            {% else %}
             <a class="btn btn-secondary" href="{% url 'lot:accept_donor' object.lot.id object.id %}">{% trans 'Accept' %}</a>
+            {% endif %}
           </div>
         </div>
       </div>

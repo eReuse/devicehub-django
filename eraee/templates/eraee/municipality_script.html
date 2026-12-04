@@ -1,0 +1,23 @@
+{# Reloads the municipalities of a select when its province changes. Needs: province_id, municipality_id. #}
+<script>
+(function () {
+  const province = document.getElementById('{{ province_id }}');
+  const municipality = document.getElementById('{{ municipality_id }}');
+  if (!province || !municipality) return;
+  const url = "{% url 'eraee:catalog' 'municipality' %}";
+
+  province.addEventListener('change', async function () {
+    municipality.innerHTML = '<option value="">---------</option>';
+    if (!province.value) return;
+    const response = await fetch(url + '?parent=' + encodeURIComponent(province.value));
+    if (!response.ok) return;
+    const data = await response.json();
+    for (const item of data.results) {
+      const option = document.createElement('option');
+      option.value = item.code;
+      option.textContent = item.label;
+      municipality.appendChild(option);
+    }
+  });
+})();
+</script>

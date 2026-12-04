@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load i18n django_bootstrap5 %}
+
+{% block content %}
+{% if not catalogs_loaded %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  {% translate "The e-RAEE catalogs are not loaded. Run" %} <code>./manage.py load_eraee_catalogs</code>.
+</div>
+{% endif %}
+
+{% if form.errors %}
+<div class="alert alert-danger alert-dismissible fade show shadow-sm mt-3" role="alert">
+  <strong>{% translate "Please correct the errors below:" %}</strong>
+  <ul class="mb-0 small mt-1">
+    {% for field, error in form.errors.items %}<li>{{ error }}</li>{% endfor %}
+  </ul>
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate 'Close' %}"></button>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          {% bootstrap_field form.enabled %}
+          <p class="small text-muted mb-0">
+            {% translate "e-RAEE is the platform of the Spanish Ministry for the Ecological Transition (MITECO) where WEEE managers, including preparation for reuse centres, record every entry and exit of waste electrical and electronic equipment." %}
+          </p>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3 pb-2 border-bottom text-secondary">{% translate "Registration as a waste manager" %}</h6>
+          <div class="row g-3">
+            <div class="col-md-4">{% bootstrap_field form.nima %}</div>
+            <div class="col-md-8">{% bootstrap_field form.registration_number %}</div>
+            <div class="col-md-6">{% bootstrap_field form.registration_type %}</div>
+            <div class="col-md-6">{% bootstrap_field form.center_type %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3 pb-2 border-bottom text-secondary">{% translate "Location of the facility" %}</h6>
+          <div class="row g-3">
+            <div class="col-md-6">{% bootstrap_field form.ccaa_code %}</div>
+            <div class="col-md-6">{% bootstrap_field form.province_code %}</div>
+            <div class="col-12">{% bootstrap_field form.municipality_code %}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3 pb-2 border-bottom text-secondary">{% translate "Activity" %}</h6>
+          {% bootstrap_field form.default_entry_operation %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3 pb-2 border-bottom text-secondary">{% translate "Who can declare" %}</h6>
+          <p class="small text-muted">
+            {% translate "Declarations to e-RAEE are made on behalf of the organization. Admins can always prepare and send them; choose which other users can too." %}
+          </p>
+          {% if form.declarants.field.queryset.exists %}
+            {% bootstrap_field form.declarants show_label=False show_help=False %}
+          {% else %}
+            <p class="small mb-0">{% translate "The organization has no other users: only admins can declare." %}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end align-items-center gap-3">
+        <a class="btn btn-light text-secondary fw-semibold px-4" href="{% url 'admin:panel' %}">{% translate "Cancel" %}</a>
+        <button class="btn btn-primary px-5 fw-semibold shadow-sm d-flex align-items-center gap-2" type="submit">
+          <i class="bi bi-save"></i> {% translate "Save" %}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 text-secondary">{% translate "Status" %}</h6>
+        {% if missing %}
+          <p class="small mb-2"><i class="bi bi-exclamation-circle text-warning me-1"></i>{% translate "Still missing to declare to e-RAEE:" %}</p>
+          <ul class="small mb-0">
+            {% for item in missing %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        {% else %}
+          <p class="small mb-0"><i class="bi bi-check-circle text-success me-1"></i>{% translate "The registration data is complete." %}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 text-secondary">{% translate "From the organization profile" %}</h6>
+        <dl class="row small mb-2">
+          <dt class="col-5">{% translate "Name" %}</dt><dd class="col-7">{{ institution.name }}</dd>
+          <dt class="col-5">{% translate "Tax ID (NIF)" %}</dt><dd class="col-7">{{ institution.registered_id|default:"—" }}</dd>
+          <dt class="col-5">{% translate "Country" %}</dt><dd class="col-7">{{ institution.country|default:"—" }}</dd>
+          <dt class="col-5">{% translate "Address" %}</dt><dd class="col-7">{{ institution.street_address|default:"—" }}{% if institution.postal_code %}, {{ institution.postal_code }}{% endif %}</dd>
+        </dl>
+        <a href="{% url 'admin:institution' institution.pk %}" class="small">{% translate "Edit organization" %} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h6 class="fw-bold mb-3 text-secondary">{% translate "Product types" %}</h6>
+        <p class="small mb-2">
+          {% blocktranslate with mapped=mapped_types total=total_types %}{{ mapped }} of {{ total }} product types have e-RAEE codes.{% endblocktranslate %}
+        </p>
+        <a href="{% url 'eraee:device_types' %}" class="small">{% translate "Edit e-RAEE codes" %} <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extrascript %}
+{% include "eraee/municipality_script.html" with province_id="id_province_code" municipality_id="id_municipality_code" %}
+{% endblock %}

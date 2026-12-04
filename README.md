@@ -229,6 +229,12 @@ For lots:
 python manage.py add_demo_devices example-org user@example.org 200
 ```
 
+For e-RAEE (with `DEVICEHUB_ERAEE=true`), after `load_demo_data`: the registration of the organization, donation offers in every status and lots from the donor's offer to the exit to a shop. The demo entrypoint runs it when `DEVICEHUB_DEMO` and `DEVICEHUB_ERAEE` are `true`:
+
+```bash
+python manage.py load_eraee_demo_data
+```
+
 ## License
 
 DeviceHub is released under the [GNU Affero General Public License v3.0](LICENSE).

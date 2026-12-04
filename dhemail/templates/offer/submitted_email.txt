@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}
+{% blocktranslate with name=offer email=offer.email %}{{ name }} ({{ email }}) has sent its donation offer.{% endblocktranslate %}
+
+{% translate "Review it and accept or reject it on this page:" %}
+{{ offer_url }}
+{% endautoescape %}

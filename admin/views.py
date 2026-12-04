@@ -1,6 +1,7 @@
 import logging
 from smtplib import SMTPException
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
@@ -52,6 +53,7 @@ class PanelView(AdminView, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['eraee_enabled'] = settings.ERAEE_ENABLED
         return context
 
 
@@ -448,6 +450,7 @@ class DeviceTypeContextMixin(ContextMixin):
             "device_types": DeviceType.objects.filter(
                 institution=self.request.user.institution
             ).order_by('order'),
+            "eraee_enabled": settings.ERAEE_ENABLED,
         })
         return context
 

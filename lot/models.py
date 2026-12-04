@@ -1,7 +1,8 @@
 import uuid
 
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Max
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from utils.constants import (
     STR_SIZE,
@@ -127,6 +128,81 @@ class Donor(models.Model):
         _('Email address'),
         max_length=255,
     )
+
+
+class DonationOffer(models.Model):
+    """Devices that a donor offers to the organization, before they arrive.
+
+    An admin invites the donor by email and the donor describes the offer
+    on a web page with no login: like the donor web, the link is the
+    credential. If the organization accepts it, it becomes an incoming lot
+    with this donor.
+    """
+
+    class Status(models.TextChoices):
+        INVITED = 'invited', _('Invited')
+        SUBMITTED = 'submitted', _('Pending')
+        ACCEPTED = 'accepted', _('Accepted')
+        REJECTED = 'rejected', _('Rejected')
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    owner = models.ForeignKey(Institution, on_delete=models.CASCADE)
+    # Who invited the donor, and is told when the donor sends the offer.
+    user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    email = models.EmailField(_('Email address'), max_length=255)
+    status = models.CharField(
+        _("Status"), max_length=10, choices=Status.choices, default=Status.INVITED,
+    )
+    submitted = models.DateTimeField(_("Sent by the donor"), null=True, blank=True)
+    lot = models.OneToOneField(
+        Lot, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='donation_offer',
+    )
+
+    # What the donor fills in.
+    name = models.CharField(_("Organization"), max_length=STR_SIZE, blank=True, default='')
+    contact_name = models.CharField(_("Contact person"), max_length=STR_SIZE, blank=True, default='')
+    phone = models.CharField(_("Phone"), max_length=STR_SIZE, blank=True, default='')
+    description = models.TextField(
+        _("Which devices do you offer?"), blank=True, default='',
+        help_text=_("For example: 20 laptops and 5 desktops, about 5 years old, with chargers."),
+    )
+    units = models.PositiveIntegerField(_("Approximate number of devices"), null=True, blank=True)
+    address = models.TextField(_("Pickup address"), blank=True, default='')
+    available_from = models.DateField(_("Available from"), null=True, blank=True)
+    notes = models.TextField(_("Notes"), blank=True, default='')
+
+    class Meta:
+        ordering = ['-created']
+
+    def __str__(self):
+        return self.name or self.email
+
+    @property
+    def is_open(self):
+        """The donor can still fill it in or change it."""
+        return self.status in (self.Status.INVITED, self.Status.SUBMITTED)
+
+    def submit(self):
+        if not self.submitted:
+            self.submitted = timezone.now()
+        self.status = self.Status.SUBMITTED
+        self.save()
+
+    def accept(self, name, type, user):
+        """The incoming lot of this offer, with the donor already added."""
+        with transaction.atomic():
+            self.lot = Lot.objects.create(name=name, type=type, owner=self.owner, user=user)
+            self.status = self.Status.ACCEPTED
+            self.save()
+            Donor.objects.create(lot=self.lot, email=self.email)
+        return self.lot
+
+    def reject(self):
+        self.status = self.Status.REJECTED
+        self.save()
 
 
 class Beneficiary(models.Model):

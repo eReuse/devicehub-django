@@ -1,0 +1,29 @@
+{% extends "donor_public_base.html" %}
+{% load i18n django_bootstrap5 %}
+
+{% block title %}{{ object.owner.name }}{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-2" style="color: #545f71;">{{ object.owner.name }}</h1>
+<p class="text-center text-muted mb-1">{% translate "Donation offer" %} · {% translate "Step 2 of 2" %}</p>
+<p class="text-center text-muted mb-4">
+  {% translate "Last step: how you hand the devices over. With these details the organization can declare their entry as the law requires." %}
+</p>
+
+{% if form.errors %}
+<div class="alert alert-danger" role="alert">
+  <strong>{% translate "Please correct the errors below:" %}</strong>
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "eraee/donor_questions.html" %}
+  <div class="d-flex justify-content-end gap-3">
+    <a class="btn btn-light border" href="{% url 'lot:web_offer' object.id %}">{% translate "Back" %}</a>
+    <button type="submit" class="btn btn-secondary">{% translate "Send the offer" %}</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}{% include "eraee/donor_questions_script.html" %}{% endblock %}

@@ -1,0 +1,36 @@
+code,label,parent_code,use
+16021041,Grandes aparatos. Con una dimensión exterior superior a 50cm. Con componentes peligrosos. Profesional,,P
+16021111,"Grandes electrodomésticos con intercambio de temperatura con CFC, HCFC, HC, NH3. Profesional",,P
+16021112,Grandes electrodomésticos. Aire acondicionado. Profesional,,P
+16021141,"Grandes aparatos desechados que contienen CFC, HCFC, HFC, HC. Profesional",,P
+16021241,Grandes aparatos. Con una dimensión exterior superior a 50cm. Con componentes peligrosos. Profesional,,P
+16021251,"Pequeños aparatos, sin ninguna dimensión exterior superior a 50cm. Con componentes peligrosos y pilas incorporadas. Profesional",,P
+16021313,Grandes electrodomésticos con aceite en circuitos o condensadores. Profesional,,P
+16021321,Monitores y pantallas CRT. Profesional,,P
+16021322,"Equipos de informática y comunicaciones. Monitores y pantallas: No CRT, no LED",,P
+16021341,Grandes aparatos. Con una dimensión exterior superior a 50cm. Con componentes peligrosos. Profesional,,P
+16021351,Pequeños aparatos. Sin ninguna dimensión exterior superior a 50cm.Con componentes peligrosos y pilas incorporadas. Profesional.,,P
+16021361,Aparatos de informática y telecomunicaciones pequeños con componentes peligrosos. Profesional,,P
+16021373,Paneles solares grandes (con una dimensión exterior superior a 50cm). Paneles fotovoltaicos. Profesional,,P
+16021423,Otros monitores y pantallas LED. Profesional,,P
+16021432,"Aparatos de alumbrado, lámparas LED. Profesional",,P
+16021442,Grandes aparatos con una dimensión exterior superior a 50cm. Resto. Profesional,,P
+16021452,Pequeños aparatos. Sin ninguna dimensión exterior superior a 50cm.Resto. Profesional,,P
+16021462,Aparatos de informática y telecomunicaciones pequeños sin componentes peligrosos. Profesional,,P
+16021471,Paneles solares grandes (con una dimensión exterior superior a 50cm). Paneles fotovoltaicos no peligrosos de silicio. Profesional,,P
+16021472,Paneles solares grandes (con una dimensión exterior superior a 50cm). Otros paneles fotovoltaicos no peligrosos. Profesional,,P
+20012131,Lámparas de descarga no LED. Lámparas Fluorescentes Domestico y Profesional,,D
+20012311,"Grandes electrodomésticos con intercambio de temperatura con CFC, HCFC, HC, NH3. Doméstico",,D
+20012312,Grandes electrodomésticos. Aire acondicionado. Domestico,,D
+20012341,"Grandes aparatos desechados que contienen CFC, HCFC, HFC, HC. Doméstico.",,D
+20013513,Grandes electrodomésticos con aceite en circuitos o condensadores. Doméstico,,D
+20013521,Monitores y pantallas CRT. Domestico,,D
+20013522,Monitores y pantallas no CRT no LED Domestico.,,D
+20013541,Grandes aparatos incluidos los equipos de informática y telecomunicaciones. Con dimensión exterior superior a 50cm. Con componentes peligrosos. Doméstico,,D
+20013551,Pequeños aparatos. Sin ninguna dimensión exterior superior a 50cm. Con componentes peligrosos y pilas incorporadas Domestico,,D
+20013561,Aparatos de informática y telecomunicaciones pequeños con componentes peligrosos. Doméstico,,D
+20013623,Monitores y pantallas LD. Doméstico,,D
+20013632,Lámparas LED. Doméstico.,,D
+20013642,Grandes aparatos. Con una dimensión exterior superior a 50 cm.Resto. Domestico,,D
+20013652,Pequeños aparatos. Sin ninguna dimensión exterior superior a 50cm.Resto. Doméstico,,D
+20013662,Aparatos de informática y telecomunicaciones pequeños sin componentes peligrosos. Domestico,,D

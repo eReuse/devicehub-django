@@ -2,6 +2,7 @@ import ast
 import logging
 import datetime
 
+from django.conf import settings
 from django.db import IntegrityError
 from utils.icons import get_icon_by_type
 from django.urls import reverse_lazy, reverse
@@ -19,8 +20,10 @@ from django.views.generic.edit import (
     FormView,
 )
 from django_tables2 import SingleTableView, RequestConfig
+from admin.views import AdminWriteView
 from dashboard.mixins import DashboardView
 from environmental_impact.models import EnvironmentalImpact
+from eraee.models import InstitutionWasteRegistration
 from lot.tables import LotTable, BeneficiaryTable
 from device.models import Device
 from evidence.models import SystemProperty, RootAlias
@@ -30,6 +33,9 @@ from lot.forms import (
     LotSubscriptionForm,
     AddDonorForm,
     BeneficiaryForm,
+    DonationOfferForm,
+    OfferAcceptForm,
+    OfferInviteForm,
     PlaceReturnDeviceForm,
     SelectFormSet
 )
@@ -40,6 +46,7 @@ from lot.models import (
     LotSubscription,
     Beneficiary,
     Donor,
+    DonationOffer,
     DeviceBeneficiary,
 )
 from dhemail.views import (
@@ -48,6 +55,8 @@ from dhemail.views import (
     DonorEmail,
     BeneficiaryInterestedEmail,
     BeneficiaryEmail,
+    OfferInvitationEmail,
+    OfferSubmittedEmail,
 )
 
 
@@ -732,7 +741,9 @@ class AddDonorView(DonorMixing, DonorEmail):
 
 
 class DelDonorView(DonorMixing):
-    title = _("Remove Donor")
+    # The page of the lot's donor: its contact, its answers and, from here,
+    # removing it.
+    title = _("Donor")
 
     def form_valid(self, form):
         form.remove()
@@ -746,7 +757,7 @@ class DelDonorView(DonorMixing):
             (_("Lots"), reverse("dashboard:unassigned")),
             (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
             (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-            (_("Remove Donor"), None),
+            (_("Donor"), None),
         ]
         return context
 
@@ -828,6 +839,152 @@ class AcceptDonorView(TemplateView, NotifyEmail):
         self.email_template_html = 'subscription/incoming_lot_ready_email.html'
         self.email_template = 'subscription/incoming_lot_ready_email.txt'
         self.email_template_subject = 'subscription/incoming_lot_ready_subject.txt'
+
+
+class OffersView(AdminWriteView, OfferInvitationEmail, FormView):
+    """The donation offers of the organization, and the invitation to a new
+    donor: offers are by invitation only, never open to anyone."""
+
+    template_name = "offers.html"
+    title = _("Donation offers")
+    breadcrumb = [
+        (_("Lots"), reverse_lazy("dashboard:unassigned")),
+        (_("Donation offers"), None),
+    ]
+    form_class = OfferInviteForm
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["offers"] = DonationOffer.objects.filter(
+            owner=self.request.user.institution
+        ).select_related("lot")
+        return context
+
+    def form_valid(self, form):
+        self.offer = form.save(commit=False)
+        self.offer.owner = self.request.user.institution
+        self.offer.user = self.request.user
+        self.offer.save()
+        self.send_email(self.offer)
+        logger.info(f"User {self.request.user.id} invited a donor to offer devices (offer {self.offer.id}).")
+        if settings.ENABLE_EMAIL:
+            messages.success(self.request, _("The invitation has been emailed to %(email)s.") % {"email": self.offer.email})
+        else:
+            messages.info(self.request, _("This site does not send emails: copy the link and send it to the donor yourself."))
+        return redirect("lot:offer", self.offer.id)
+
+
+class OfferMixin:
+    """A donation offer of the user's organization."""
+
+    offer = None
+
+    def get_offer(self):
+        if not self.offer:
+            self.offer = get_object_or_404(
+                DonationOffer,
+                id=self.kwargs["id"],
+                owner=self.request.user.institution,
+            )
+        return self.offer
+
+
+class OfferView(AdminWriteView, OfferMixin, FormView):
+    """An offer, the link of its donor page and, while it is open, the
+    incoming lot that it becomes if the organization accepts it."""
+
+    template_name = "offer.html"
+    title = _("Donation offer")
+    form_class = OfferAcceptForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["offer"] = self.get_offer()
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["offer"] = self.offer
+        context["web_offer"] = self.request.build_absolute_uri(
+            reverse("lot:web_offer", args=[self.offer.id])
+        )
+        context["breadcrumb"] = [
+            (_("Lots"), reverse("dashboard:unassigned")),
+            (_("Donation offers"), reverse("lot:offers")),
+            (str(self.offer), None),
+        ]
+        return context
+
+    def form_valid(self, form):
+        if not self.offer.is_open:
+            raise Http404
+        lot = self.offer.accept(
+            form.cleaned_data["name"], form.cleaned_data["type"], self.request.user
+        )
+        logger.info(f"User {self.request.user.id} accepted the donation offer {self.offer.id} as lot {lot.id}.")
+        messages.success(self.request, _("Offer accepted. The donor is already added to the new lot."))
+        return redirect("dashboard:lot", lot.id)
+
+
+class RejectOfferView(AdminWriteView, OfferMixin, View):
+
+    def post(self, request, *args, **kwargs):
+        offer = self.get_offer()
+        if not offer.is_open:
+            raise Http404
+        offer.reject()
+        logger.info(f"User {request.user.id} rejected the donation offer {offer.id}.")
+        messages.success(request, _("Offer rejected."))
+        return redirect("lot:offers")
+
+
+class DeleteOfferView(AdminWriteView, OfferMixin, View):
+
+    def post(self, request, *args, **kwargs):
+        offer = self.get_offer()
+        # The offer of a lot is part of the lot's history.
+        if offer.status == DonationOffer.Status.ACCEPTED:
+            raise Http404
+        offer.delete()
+        logger.info(f"User {request.user.id} deleted the donation offer {offer.id}.")
+        messages.success(request, _("Offer deleted."))
+        return redirect("lot:offers")
+
+
+class SubmitOfferMixin(OfferSubmittedEmail):
+    """Marks an offer as sent by the donor and tells who invited it, the
+    first time."""
+
+    def submit_offer(self, offer):
+        first_time = not offer.submitted
+        offer.submit()
+        logger.info(f"The donor of offer {offer.id} sent it.")
+        if first_time and offer.user:
+            self.offer = offer
+            self.send_email(offer.user)
+
+
+class OfferWebView(SubmitOfferMixin, UpdateView):
+    """The page where the donor describes its offer. No login: like the
+    donor web, the link is the credential."""
+
+    template_name = "offer_web.html"
+    model = DonationOffer
+    form_class = DonationOfferForm
+    pk_url_kwarg = "id"
+
+    def post(self, request, *args, **kwargs):
+        if not self.get_object().is_open:
+            raise Http404
+        return super().post(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        self.object = form.save()
+        if InstitutionWasteRegistration.is_active(self.object.owner):
+            # Before sending it, the questions to declare it in e-RAEE.
+            return redirect("eraee:offer_answer", self.object.id)
+        self.submit_offer(self.object)
+        return redirect("lot:web_offer", self.object.id)
 
 
 class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):

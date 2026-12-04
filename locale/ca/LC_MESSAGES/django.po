@@ -1310,3 +1310,1264 @@ msgstr "Baixa la configuració"
 
 #~ msgid "Add new lot"
 #~ msgstr "Afegeix un lot nou"
+
+#: admin/templates/admin_panel.html:68
+msgid "e-RAEE (WEEE, Spain)"
+msgstr "e-RAEE (RAEE, Espanya)"
+
+#: admin/templates/admin_panel.html:71
+msgid "Registration as a WEEE manager and e-RAEE codes of your product types."
+msgstr ""
+"Inscripció com a gestor de RAEE i codis e-RAEE dels teus tipus de producte."
+
+#: admin/templates/device_types_panel.html:12 eraee/views.py:98
+msgid "e-RAEE codes"
+msgstr "Codis e-RAEE"
+
+#: dashboard/templates/base.html:235 lot/views.py:847 lot/views.py:850
+#: lot/views.py:911
+msgid "Donation offers"
+msgstr "Ofertes de donació"
+
+#: dhemail/templates/offer/invitation_email.html:3
+#: dhemail/templates/offer/invitation_email.txt:2
+#, python-format
+msgid ""
+"%(org)s invites you to offer the devices you want to donate or hand over."
+msgstr "%(org)s et convida a oferir els equips que vols donar o lliurar."
+
+#: dhemail/templates/offer/invitation_email.html:6
+#: dhemail/templates/offer/invitation_email.txt:4
+msgid ""
+"Tell them which devices they are and where and when they can be picked up on"
+" this page:"
+msgstr ""
+"Indica quins equips són i on i quan es poden recollir en aquesta pàgina:"
+
+#: dhemail/templates/offer/invitation_email.html:10
+#: dhemail/templates/offer/invitation_email.txt:7
+msgid ""
+"You do not need an account: anyone with this link can see and change your "
+"offer, so do not share it."
+msgstr ""
+"No necessites cap compte: qualsevol amb aquest enllaç pot veure i canviar la"
+" teva oferta, així que no el comparteixis."
+
+#: dhemail/templates/offer/invitation_subject.txt:1
+#, python-format
+msgid "Offer your devices to %(org)s"
+msgstr "Ofereix els teus equips a %(org)s"
+
+#: dhemail/templates/offer/submitted_email.html:3
+#: dhemail/templates/offer/submitted_email.txt:2
+#, python-format
+msgid "%(name)s (%(email)s) has sent its donation offer."
+msgstr "%(name)s (%(email)s) ha enviat la seva oferta de donació."
+
+#: dhemail/templates/offer/submitted_email.html:5
+#: dhemail/templates/offer/submitted_email.txt:4
+msgid "Review it and accept or reject it on this page:"
+msgstr "Revisa-la i accepta-la o rebutja-la en aquesta pàgina:"
+
+#: dhemail/templates/offer/submitted_subject.txt:1
+#, python-format
+msgid "New donation offer from %(name)s"
+msgstr "Nova oferta de donació de %(name)s"
+
+#: eraee/exporter.py:61 eraee/exporter.py:85 eraee/models.py:341
+#: eraee/models.py:441 eraee/templates/eraee/registration.html:109
+msgid "Tax ID (NIF)"
+msgstr "NIF"
+
+#: eraee/exporter.py:62 eraee/exporter.py:87 eraee/models.py:116
+#: eraee/models.py:444
+msgid "NIMA"
+msgstr "NIMA"
+
+#: eraee/exporter.py:63 eraee/exporter.py:88 eraee/models.py:121
+#: eraee/models.py:447
+msgid "Registration number"
+msgstr "Número d'inscripció"
+
+#: eraee/exporter.py:64 eraee/exporter.py:89 eraee/models.py:42
+#: eraee/models.py:127 eraee/models.py:450
+msgid "Registration type"
+msgstr "Tipus d'inscripció"
+
+#: eraee/exporter.py:65 eraee/models.py:43 eraee/models.py:131
+msgid "Facility type"
+msgstr "Tipus de centre"
+
+#: eraee/exporter.py:66 eraee/models.py:39 eraee/models.py:135
+msgid "Autonomous community"
+msgstr "Comunitat autònoma"
+
+#: eraee/exporter.py:67 eraee/exporter.py:90 eraee/models.py:40
+#: eraee/models.py:136 eraee/models.py:348 eraee/models.py:452
+#: eraee/templates/eraee/donor_declaration_summary.html:24
+msgid "Province"
+msgstr "Província"
+
+#: eraee/exporter.py:68 eraee/exporter.py:91 eraee/models.py:41
+#: eraee/models.py:137 eraee/models.py:454
+msgid "Municipality"
+msgstr "Municipi"
+
+#: eraee/exporter.py:70 eraee/exporter.py:177 eraee/models.py:427
+#: eraee/templates/eraee/lot_eraee.html:71
+msgid "Movement"
+msgstr "Moviment"
+
+#: eraee/exporter.py:74 eraee/models.py:430
+msgid "Comes in as waste"
+msgstr "Entra com a residu"
+
+#: eraee/exporter.py:74
+msgid "No"
+msgstr "No"
+
+#: eraee/exporter.py:75 eraee/models.py:49 eraee/models.py:344
+#: eraee/models.py:437 eraee/templates/eraee/donor_declaration_summary.html:22
+msgid "Depositor type"
+msgstr "Tipus de dipositari"
+
+#: eraee/exporter.py:80 eraee/models.py:463
+msgid "Operation at the destination"
+msgstr "Operació a la destinació"
+
+#: eraee/exporter.py:84 eraee/models.py:459
+msgid "Operation at the facility"
+msgstr "Operació a la instal·lació"
+
+#: eraee/exporter.py:86 eraee/models.py:342 eraee/models.py:442
+msgid "Legal name"
+msgstr "Raó social"
+
+#: eraee/exporter.py:92 eraee/models.py:456
+#: eraee/templates/eraee/registration.html:111
+msgid "Address"
+msgstr "Adreça"
+
+#: eraee/exporter.py:93 eraee/models.py:466
+msgid "Transporter tax ID (NIF)"
+msgstr "NIF del transportista"
+
+#: eraee/exporter.py:94 eraee/models.py:467
+msgid "Transporter name"
+msgstr "Nom del transportista"
+
+#: eraee/exporter.py:95 eraee/models.py:469
+msgid "Transporter NIMA"
+msgstr "NIMA del transportista"
+
+#: eraee/exporter.py:96 eraee/models.py:472
+msgid "Transporter registration number"
+msgstr "Número d'inscripció del transportista"
+
+#: eraee/exporter.py:97 eraee/models.py:475
+msgid "Transporter registration type"
+msgstr "Tipus d'inscripció del transportista"
+
+#: eraee/exporter.py:99 eraee/models.py:479
+msgid "Identification document (DI)"
+msgstr "Document d'identificació (DI)"
+
+#: eraee/exporter.py:100 eraee/models.py:482
+msgid "Delivery notes"
+msgstr "Albarans"
+
+#: eraee/exporter.py:101 eraee/models.py:487
+msgid "Measured weight (kg)"
+msgstr "Pes mesurat (kg)"
+
+#: eraee/exporter.py:102 eraee/models.py:492
+msgid "e-RAEE reference"
+msgstr "Referència e-RAEE"
+
+#: eraee/exporter.py:103 eraee/models.py:495
+msgid "Observations"
+msgstr "Observacions"
+
+#: eraee/exporter.py:109 eraee/exporter.py:133 eraee/models.py:45
+#: eraee/models.py:241 eraee/templates/eraee/device_type_mapping.html:30
+msgid "LER-RAEE code"
+msgstr "Codi LER-RAEE"
+
+#: eraee/exporter.py:109 eraee/exporter.py:133 eraee/models.py:46
+#: eraee/models.py:245 eraee/templates/eraee/device_type_mapping.html:31
+msgid "e-RAEE appliance type"
+msgstr "Tipus d'aparell e-RAEE"
+
+#: eraee/exporter.py:109 eraee/exporter.py:133 eraee/models.py:248
+#: eraee/templates/eraee/device_type_mapping.html:29
+msgid "Use"
+msgstr "Ús"
+
+#: eraee/exporter.py:109 eraee/exporter.py:134 eraee/models.py:48
+#: eraee/models.py:255 eraee/templates/eraee/device_type_mapping.html:33
+#: eraee/templates/eraee/lot_eraee.html:154
+msgid "Reused product"
+msgstr "Producte reutilitzat"
+
+#: eraee/exporter.py:110 eraee/exporter.py:134 eraee/models.py:47
+#: eraee/models.py:251 eraee/templates/eraee/device_type_mapping.html:34
+#: eraee/templates/eraee/lot_eraee.html:155
+msgid "Treatment group"
+msgstr "Grup de tractament"
+
+#: eraee/exporter.py:110 eraee/templates/eraee/lot_eraee.html:142
+msgid "Units"
+msgstr "Unitats"
+
+#: eraee/exporter.py:110 eraee/exporter.py:134
+#: eraee/templates/eraee/lot_eraee.html:143
+#: eraee/templates/eraee/lot_eraee.html:186
+msgid "Weight (kg)"
+msgstr "Pes (kg)"
+
+#: eraee/exporter.py:110
+msgid "Brands (e-RAEE code: units)"
+msgstr "Marques (codi e-RAEE: unitats)"
+
+#: eraee/exporter.py:111
+msgid "Other brands (name: units)"
+msgstr "Altres marques (nom: unitats)"
+
+#: eraee/exporter.py:111
+msgid "Weight per unit (kg: units)"
+msgstr "Pes per unitat (kg: unitats)"
+
+#: eraee/exporter.py:111 eraee/templates/eraee/lot_eraee.html:145
+msgid "Serial numbers"
+msgstr "Números de sèrie"
+
+#: eraee/exporter.py:132 eraee/exporter.py:139
+#: eraee/templates/eraee/device_type_mapping.html:28
+#: eraee/templates/eraee/lot_eraee.html:182
+msgid "Product type"
+msgstr "Tipus de producte"
+
+#: eraee/exporter.py:132 eraee/templates/eraee/lot_eraee.html:185
+msgid "Serial number"
+msgstr "Número de sèrie"
+
+#: eraee/exporter.py:133
+msgid "e-RAEE brand"
+msgstr "Marca e-RAEE"
+
+#: eraee/exporter.py:134
+msgid "Weight from"
+msgstr "Origen del pes"
+
+#: eraee/exporter.py:140
+msgid "Scaled to the measured weight"
+msgstr "Reescalat al pes mesurat"
+
+#: eraee/exporter.py:153
+msgid "Warning"
+msgstr "Avís"
+
+#: eraee/exporter.py:178 eraee/templates/eraee/lot_eraee.html:26
+#: eraee/templates/eraee/lot_eraee.html:135
+msgid "e-RAEE lines"
+msgstr "Línies e-RAEE"
+
+#: eraee/exporter.py:180
+msgid "Validation"
+msgstr "Validació"
+
+#: eraee/exporter.py:180
+msgid "Level"
+msgstr "Nivell"
+
+#: eraee/exporter.py:180
+msgid "e-RAEE code"
+msgstr "Codi e-RAEE"
+
+#: eraee/exporter.py:180
+msgid "Message"
+msgstr "Missatge"
+
+#: eraee/models.py:26 eraee/templates/eraee/lot_eraee.html:156
+msgid "Household"
+msgstr "Domèstic"
+
+#: eraee/models.py:27 eraee/templates/eraee/lot_eraee.html:156
+msgid "Professional"
+msgstr "Professional"
+
+#: eraee/models.py:44
+msgid "Operation"
+msgstr "Operació"
+
+#: eraee/models.py:50
+msgid "Brand"
+msgstr "Marca"
+
+#: eraee/models.py:96
+msgid "A NIMA has 10 digits: the 2-digit province code and 8 more."
+msgstr "Un NIMA té 10 dígits: els 2 del codi de província i 8 més."
+
+#: eraee/models.py:111
+msgid "Use e-RAEE"
+msgstr "Fer servir e-RAEE"
+
+#: eraee/models.py:113
+msgid "Show the e-RAEE tools to the users of this organization."
+msgstr "Mostrar les eines d'e-RAEE als usuaris d'aquesta organització."
+
+#: eraee/models.py:118
+msgid "Environmental identification number of the facility (10 digits)."
+msgstr "Número d'identificació mediambiental del centre (10 dígits)."
+
+#: eraee/models.py:123
+msgid ""
+"Number in the Waste Production and Management Register (RPGR), e.g. "
+"09G04000000000000."
+msgstr ""
+"Número al Registre de Producció i Gestió de Residus (RPGR), p. ex. "
+"09G04000000000000."
+
+#: eraee/models.py:128
+msgid "Type of the RPGR registration, e.g. G04."
+msgstr "Tipus de la inscripció al RPGR, p. ex. G04."
+
+#: eraee/models.py:132
+msgid ""
+"How e-RAEE classifies the facility. Preparation for reuse centres are "
+"treatment managers (04)."
+msgstr ""
+"Com classifica e-RAEE el centre. Els centres de preparació per a la "
+"reutilització són gestors de tractament (04)."
+
+#: eraee/models.py:139
+msgid "Default operation for entries"
+msgstr "Operació per defecte de les entrades"
+
+#: eraee/models.py:140
+msgid ""
+"Operation the facility applies to what comes in. R1401 is preparation for "
+"reuse."
+msgstr ""
+"Operació que aplica el centre al que entra. R1401 és preparació per a la "
+"reutilització."
+
+#: eraee/models.py:146
+msgid "Users authorized to declare"
+msgstr "Usuaris autoritzats a declarar"
+
+#: eraee/models.py:147
+msgid ""
+"Besides the admins, who can prepare, correct and send e-RAEE declarations, "
+"including the answers of donors."
+msgstr ""
+"A més dels administradors, qui pot preparar, corregir i enviar declaracions "
+"a e-RAEE, incloses les respostes dels donants."
+
+#: eraee/models.py:175 eraee/models.py:281 eraee/models.py:391
+#: eraee/models.py:532
+msgid "Not a valid e-RAEE code."
+msgstr "No és un codi vàlid d'e-RAEE."
+
+#: eraee/models.py:179 eraee/models.py:536
+msgid "The municipality is not in the selected province."
+msgstr "El municipi no és a la província triada."
+
+#: eraee/models.py:183
+msgid "A NIMA starts with the code of the province of the facility."
+msgstr "Un NIMA comença pel codi de la província del centre."
+
+#: eraee/models.py:190
+msgid ""
+"The registration number starts with the code of another autonomous "
+"community."
+msgstr ""
+"El número d'inscripció comença pel codi d'una altra comunitat autònoma."
+
+#: eraee/models.py:194
+msgid "The registration number is for another registration type."
+msgstr "El número d'inscripció correspon a un altre tipus d'inscripció."
+
+#: eraee/models.py:199
+msgid "Required to use e-RAEE."
+msgstr "Obligatori per fer servir e-RAEE."
+
+#: eraee/models.py:225
+msgid "The country of the organization must be Spain (ES)."
+msgstr "El país de l'organització ha de ser Espanya (ES)."
+
+#: eraee/models.py:227
+msgid "The organization has no tax ID (NIF)."
+msgstr "L'organització no té NIF."
+
+#: eraee/models.py:242
+msgid "Waste code of the appliance when it comes in."
+msgstr "Codi de residu de l'aparell quan entra."
+
+#: eraee/models.py:252
+msgid "For appliances that leave to a recycler."
+msgstr "Per a aparells que surten cap a un reciclador."
+
+#: eraee/models.py:256
+msgid "For appliances that leave prepared for reuse."
+msgstr "Per a aparells que surten preparats per a la reutilització."
+
+#: eraee/models.py:259
+msgid "Default weight per unit (kg)"
+msgstr "Pes per unitat per defecte (kg)"
+
+#: eraee/models.py:262
+msgid "Used when the weight of a product is not known."
+msgstr "S'utilitza quan no es coneix el pes d'un producte."
+
+#: eraee/models.py:287
+msgid "Appliance type and use go together: fill in both or neither."
+msgstr "El tipus d'aparell i l'ús van junts: omple'ls tots dos o cap."
+
+#: eraee/models.py:295
+#, python-format
+msgid "This code is for %(use)s use."
+msgstr "Aquest codi és d'ús %(use)s."
+
+#: eraee/models.py:318
+msgid "As products, to be reused"
+msgstr "Com a productes, per reutilitzar"
+
+#: eraee/models.py:319
+msgid "As waste (WEEE)"
+msgstr "Com a residu (RAEE)"
+
+#: eraee/models.py:322
+msgid "Already erased, with an erasure certificate"
+msgstr "Ja esborrades, amb certificat d'esborrat"
+
+#: eraee/models.py:323
+msgid "Already erased, without a certificate"
+msgstr "Ja esborrades, sense certificat"
+
+#: eraee/models.py:324
+msgid "Not erased: the receiver has to erase them"
+msgstr "No esborrades: les ha d'esborrar qui les rep"
+
+#: eraee/models.py:335
+msgid "How are the devices handed over?"
+msgstr "Com es lliuren els dispositius?"
+
+#: eraee/models.py:338
+msgid "Has the data on the devices been erased?"
+msgstr "S'han esborrat les dades dels dispositius?"
+
+#: eraee/models.py:345
+msgid ""
+"A company that hands over its own equipment is usually a producer of "
+"professional WEEE (05)."
+msgstr ""
+"Una empresa que lliura els seus propis equips sol ser productor de RAEE "
+"professional (05)."
+
+#: eraee/models.py:350 lot/models.py:172 lot/templates/offer_web.html:64
+msgid "Approximate number of devices"
+msgstr "Nombre aproximat de dispositius"
+
+#: eraee/models.py:353
+msgid "Approximate total weight (kg)"
+msgstr "Pes total aproximat (kg)"
+
+#: eraee/models.py:359
+msgid "Answered by the donor"
+msgstr "Respost pel donant"
+
+#: eraee/models.py:397
+msgid "Required when the devices are handed over as waste."
+msgstr "Obligatori si els dispositius es lliuren com a residu."
+
+#: eraee/models.py:417
+msgid "Entry"
+msgstr "Entrada"
+
+#: eraee/models.py:418
+msgid "Exit"
+msgstr "Sortida"
+
+#: eraee/models.py:421
+msgid "Another waste manager"
+msgstr "Un altre gestor de residus"
+
+#: eraee/models.py:422
+msgid "Shop or final user, prepared for reuse"
+msgstr "Comerç o usuari final, preparat per reutilitzar"
+
+#: eraee/models.py:423
+msgid "Abroad"
+msgstr "Estranger"
+
+#: eraee/models.py:431
+msgid ""
+"Devices donated as products, which were never waste, are not declared to "
+"e-RAEE."
+msgstr ""
+"Els dispositius donats com a productes, que mai no han estat residu, no es "
+"declaren a e-RAEE."
+
+#: eraee/models.py:460
+msgid "Empty: the default operation of the organization."
+msgstr "Buit: l'operació per defecte de l'organització."
+
+#: eraee/models.py:483
+msgid ""
+"References of the delivery notes, separated by commas, when there is no DI."
+msgstr "Referències dels albarans, separades per comes, si no hi ha DI."
+
+#: eraee/models.py:489
+msgid "Total weight on a scale ticket, if the lot was weighed."
+msgstr "Pes total del tiquet de bàscula, si s'ha pesat el lot."
+
+#: eraee/models.py:493
+msgid ""
+"Batch or container code of e-RAEE that comes with the material, if any."
+msgstr ""
+"Codi de lot o contenidor d'e-RAEE que acompanya el material, si n'hi ha."
+
+#: eraee/report.py:316
+msgid "The organization has not enabled its e-RAEE registration."
+msgstr "L'organització no ha activat la seva inscripció e-RAEE."
+
+#: eraee/report.py:319
+#, python-format
+msgid "The e-RAEE registration is incomplete: %(missing)s."
+msgstr "La inscripció e-RAEE és incompleta: %(missing)s."
+
+#: eraee/report.py:332
+msgid ""
+"The lot comes in as products, not as waste: it is not declared to e-RAEE."
+msgstr ""
+"El lot entra com a productes, no com a residu: no es declara a e-RAEE."
+
+#: eraee/report.py:335
+msgid "Who hands over the waste: the depositor type is missing."
+msgstr "Qui lliura el residu: falta el tipus de dipositari."
+
+#: eraee/report.py:337
+msgid ""
+"Who hands over the waste: the tax ID (NIF) or the legal name is missing."
+msgstr "Qui lliura el residu: falta el NIF o la raó social."
+
+#: eraee/report.py:339
+msgid "This depositor type needs the province."
+msgstr "Aquest tipus de dipositari necessita la província."
+
+#: eraee/report.py:343
+msgid ""
+"A treatment manager can only take waste from a private person to prepare it "
+"for reuse (R1401)."
+msgstr ""
+"Un gestor de tractament només pot rebre residus d'un particular per "
+"preparar-los per a la reutilització (R1401)."
+
+#: eraee/report.py:347
+msgid "The destination of the exit is missing."
+msgstr "Falta la destinació de la sortida."
+
+#: eraee/report.py:349
+msgid "Destination: the tax ID (NIF) or the legal name is missing."
+msgstr "Destinació: falta el NIF o la raó social."
+
+#: eraee/report.py:352
+msgid ""
+"A reused product can only leave from a preparation for reuse operation "
+"(R1401)."
+msgstr ""
+"Un producte reutilitzat només pot sortir d'una operació de preparació per a "
+"la reutilització (R1401)."
+
+#: eraee/report.py:355
+msgid "Destination: a shop needs its address and province."
+msgstr "Destinació: un comerç necessita la seva adreça i província."
+
+#: eraee/report.py:358
+msgid "Destination: a waste manager needs its NIMA and registration number."
+msgstr ""
+"Destinació: un gestor de residus necessita el seu NIMA i número "
+"d'inscripció."
+
+#: eraee/report.py:360
+msgid "The operation at the destination is missing."
+msgstr "Falta l'operació a la destinació."
+
+#: eraee/report.py:368
+msgid ""
+"Transporter: a treatment manager has to give its tax ID (NIF), NIMA and "
+"registration number."
+msgstr ""
+"Transportista: un gestor de tractament ha d'indicar el seu NIF, NIMA i "
+"número d'inscripció."
+
+#: eraee/report.py:372
+msgid "Give the identification document (DI) or the delivery notes."
+msgstr "Indica el document d'identificació (DI) o els albarans."
+
+#: eraee/report.py:386
+msgid "The lot has no devices."
+msgstr "El lot no té dispositius."
+
+#: eraee/report.py:391
+#, python-format
+msgid "%(count)d device has no product type: %(ids)s."
+msgid_plural "%(count)d devices have no product type: %(ids)s."
+msgstr[0] "%(count)d dispositiu no té tipus de producte: %(ids)s."
+msgstr[1] "%(count)d dispositius no tenen tipus de producte: %(ids)s."
+
+#: eraee/report.py:397
+#, python-format
+msgid "Product types that the organization does not have: %(types)s."
+msgstr "Tipus de producte que l'organització no té: %(types)s."
+
+#: eraee/report.py:403
+#, python-format
+msgid "Product types without the e-RAEE codes this movement needs: %(types)s."
+msgstr ""
+"Tipus de producte sense els codis e-RAEE que necessita aquest moviment: "
+"%(types)s."
+
+#: eraee/report.py:410
+#, python-format
+msgid ""
+"Appliance type and use go together: fill in both or neither for %(types)s."
+msgstr ""
+"El tipus d'aparell i l'ús van junts: indica'ls tots dos o cap per a "
+"%(types)s."
+
+#: eraee/report.py:416
+#, python-format
+msgid ""
+"No weight for %(types)s: give a default weight per unit to the product type."
+msgstr ""
+"Sense pes per a %(types)s: indica un pes per unitat al tipus de producte."
+
+#: eraee/report.py:421
+#, python-format
+msgid ""
+"Brands that are not in the e-RAEE catalog, declared as free text: "
+"%(brands)s."
+msgstr ""
+"Marques que no són al catàleg d'e-RAEE, que es declaren com a text lliure: "
+"%(brands)s."
+
+#: eraee/report.py:427
+#, python-format
+msgid ""
+"Serial numbers that appear more than once: %(serials)s. Check that they are "
+"not the same device."
+msgstr ""
+"Números de sèrie que apareixen més d'una vegada: %(serials)s. Comprova que "
+"no siguin el mateix dispositiu."
+
+#: eraee/report.py:432
+#, python-format
+msgid "%(count)d device has no serial number."
+msgid_plural "%(count)d devices have no serial number."
+msgstr[0] "%(count)d dispositiu no té número de sèrie."
+msgstr[1] "%(count)d dispositius no tenen número de sèrie."
+
+#: eraee/report.py:448
+#, python-format
+msgid ""
+"The measured weight (%(measured)s kg) is more than 10%% away from the "
+"estimate (%(estimated)s kg); e-RAEE raises an alarm. The weights have been "
+"scaled to the measured one."
+msgstr ""
+"El pes mesurat (%(measured)s kg) s'allunya més d'un 10%% de l'estimat "
+"(%(estimated)s kg); e-RAEE donarà una alarma. Els pesos s'han reescalat al "
+"mesurat."
+
+#: eraee/report.py:456
+#, python-format
+msgid "The donor said about %(estimated)d devices and the lot has %(count)d."
+msgstr ""
+"El donant va indicar uns %(estimated)d dispositius i el lot en té %(count)d."
+
+#: eraee/report.py:468
+msgid "The e-RAEE details of the movement are missing."
+msgstr "Falten les dades e-RAEE del moviment."
+
+#: eraee/templates/eraee/device_type_mapping.html:8
+#: eraee/templates/eraee/registration.html:8
+msgid "The e-RAEE catalogs are not loaded. Run"
+msgstr "Els catàlegs d'e-RAEE no estan carregats. Executa"
+
+#: eraee/templates/eraee/device_type_mapping.html:13
+msgid ""
+"For each product type, the codes e-RAEE needs when such a product comes in "
+"as waste and when it leaves: prepared for reuse, or to a recycler. Leave a "
+"type empty if it is never declared."
+msgstr ""
+"Per a cada tipus de producte, els codis que demana e-RAEE quan un producte "
+"d'aquest tipus entra com a residu i quan surt: preparat per a la "
+"reutilització o cap a un reciclador. Deixa buit un tipus si mai no es "
+"declara."
+
+#: eraee/templates/eraee/device_type_mapping.html:16
+msgid ""
+"Choose the use first: household and professional appliances have different "
+"codes."
+msgstr ""
+"Tria primer l'ús: els aparells domèstics i professionals tenen codis "
+"diferents."
+
+#: eraee/templates/eraee/device_type_mapping.html:17
+msgid ""
+"The weight per unit is used when the weight of a product is not known; it "
+"can be an estimate."
+msgstr ""
+"El pes per unitat s'utilitza quan no es coneix el pes d'un producte; pot ser"
+" una estimació."
+
+#: eraee/templates/eraee/device_type_mapping.html:18
+msgid ""
+"Reused product: what e-RAEE calls the appliance when it leaves prepared for "
+"reuse. Treatment group: when it leaves to a recycler."
+msgstr ""
+"Producte reutilitzat: com anomena e-RAEE l'aparell quan surt preparat per a "
+"la reutilització. Grup de tractament: quan surt cap a un reciclador."
+
+#: eraee/templates/eraee/device_type_mapping.html:32
+msgid "kg/unit"
+msgstr "kg/unitat"
+
+#: eraee/templates/eraee/device_type_mapping.html:45
+msgid "Errors"
+msgstr "Errors"
+
+#: eraee/templates/eraee/device_type_mapping.html:47
+msgid "Complete"
+msgstr "Complet"
+
+#: eraee/templates/eraee/device_type_mapping.html:49
+msgid "Incomplete"
+msgstr "Incomplet"
+
+#: eraee/templates/eraee/device_type_mapping.html:51
+msgid "Not declared"
+msgstr "No es declara"
+
+#: eraee/templates/eraee/donor_answer.html:7
+#, python-format
+msgid ""
+"Before accepting the lot of %(devices)s device for %(org)s, tell us how you "
+"hand it over."
+msgid_plural ""
+"Before accepting the lot of %(devices)s devices for %(org)s, tell us how you"
+" hand it over."
+msgstr[0] ""
+"Abans d'acceptar el lot de %(devices)s dispositiu per a %(org)s, indica'ns "
+"com el lliures."
+msgstr[1] ""
+"Abans d'acceptar el lot de %(devices)s dispositius per a %(org)s, indica'ns "
+"com el lliures."
+
+#: eraee/templates/eraee/donor_answer.html:22
+msgid "Accept the lot"
+msgstr "Accepta el lot"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:6 eraee/views.py:264
+#: eraee/views.py:289
+msgid "Donor answers"
+msgstr "Respostes del donant"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:9
+msgid "Correct"
+msgstr "Corregeix"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:9
+msgid "Fill in"
+msgstr "Omple"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:15
+msgid "Handed over as"
+msgstr "Es lliura com a"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:17
+msgid "Data erasure"
+msgstr "Esborrat de dades"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:20
+msgid "Handed over by"
+msgstr "El lliura"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:28
+msgid "Estimate"
+msgstr "Estimació"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:30
+#, python-format
+msgid "%(units)s device"
+msgid_plural "%(units)s devices"
+msgstr[0] "%(units)s dispositiu"
+msgstr[1] "%(units)s dispositius"
+
+#: eraee/templates/eraee/donor_declaration_summary.html:38
+#, python-format
+msgid "Answered by the donor on %(date)s."
+msgstr "Respost pel donant el %(date)s."
+
+#: eraee/templates/eraee/donor_declaration_summary.html:40
+msgid "Filled in by the organization."
+msgstr "Omplert per l'organització."
+
+#: eraee/templates/eraee/donor_declaration_summary.html:45
+msgid ""
+"The donor has not answered yet. They will be asked how the devices are "
+"handed over and whether their data has been erased when they accept the lot."
+msgstr ""
+"El donant encara no ha respost. En acceptar el lot se li preguntarà com "
+"lliura els dispositius i si se n'han esborrat les dades."
+
+#: eraee/templates/eraee/donor_questions.html:8
+#: eraee/templates/eraee/lot_eraee.html:84
+msgid "Who hands over the waste"
+msgstr "Qui lliura el residu"
+
+#: eraee/templates/eraee/donor_questions.html:9
+msgid ""
+"The receiver has to declare every entry of waste on the e-RAEE platform of "
+"the Ministry for the Ecological Transition, with these details."
+msgstr ""
+"Qui el rep ha de declarar cada entrada de residus a la plataforma e-RAEE del"
+" Ministeri per a la Transició Ecològica amb aquestes dades."
+
+#: eraee/templates/eraee/lot_eraee.html:22
+msgid "To declare"
+msgstr "Per declarar"
+
+#: eraee/templates/eraee/lot_eraee.html:25
+msgid "Estimated weight"
+msgstr "Pes estimat"
+
+#: eraee/templates/eraee/lot_eraee.html:30
+msgid "To fix before declaring"
+msgstr "Per corregir abans de declarar"
+
+#: eraee/templates/eraee/lot_eraee.html:35
+msgid "Ready to declare."
+msgstr "A punt per declarar."
+
+#: eraee/templates/eraee/lot_eraee.html:38
+msgid "To check"
+msgstr "Per revisar"
+
+#: eraee/templates/eraee/lot_eraee.html:54
+msgid ""
+"The sheet has what to type into the e-RAEE web site for this lot: the "
+"movement, the lines, the devices and the validation."
+msgstr ""
+"El full té el que cal introduir al web d'e-RAEE per a aquest lot: el "
+"moviment, les línies, els dispositius i la validació."
+
+#: eraee/templates/eraee/lot_eraee.html:64
+msgid ""
+"Only admins and the users authorized to declare can change these details."
+msgstr ""
+"Només els administradors i els usuaris autoritzats a declarar poden canviar "
+"aquestes dades."
+
+#: eraee/templates/eraee/lot_eraee.html:105
+msgid "Transport and documents"
+msgstr "Transport i documents"
+
+#: eraee/templates/eraee/lot_eraee.html:141
+msgid "Codes"
+msgstr "Codis"
+
+#: eraee/templates/eraee/lot_eraee.html:144
+msgid "Brands"
+msgstr "Marques"
+
+#: eraee/templates/eraee/lot_eraee.html:153
+msgid "Appliance type"
+msgstr "Tipus d'aparell"
+
+#: eraee/templates/eraee/lot_eraee.html:171
+msgid "No device of the lot has the e-RAEE codes this movement needs yet."
+msgstr ""
+"Cap dispositiu del lot no té encara els codis e-RAEE que necessita aquest "
+"moviment."
+
+#: eraee/templates/eraee/lot_eraee.html:176
+#, python-format
+msgid "%(devices)s device"
+msgid_plural "%(devices)s devices"
+msgstr[0] "%(devices)s dispositiu"
+msgstr[1] "%(devices)s dispositius"
+
+#: eraee/templates/eraee/lot_eraee.html:199
+msgid "Weight of the device"
+msgstr "Pes del dispositiu"
+
+#: eraee/templates/eraee/offer_answer.html:6 lot/templates/offer_web.html:10
+#: lot/views.py:895
+msgid "Donation offer"
+msgstr "Oferta de donació"
+
+#: eraee/templates/eraee/offer_answer.html:6
+msgid "Step 2 of 2"
+msgstr "Pas 2 de 2"
+
+#: eraee/templates/eraee/offer_answer.html:8
+msgid ""
+"Last step: how you hand the devices over. With these details the "
+"organization can declare their entry as the law requires."
+msgstr ""
+"Darrer pas: com lliures els equips. Amb aquestes dades l'organització pot "
+"declarar-ne l'entrada com exigeix la llei."
+
+#: eraee/templates/eraee/offer_answer.html:22 lot/templates/offer_web.html:56
+msgid "Send the offer"
+msgstr "Enviar l'oferta"
+
+#: eraee/templates/eraee/registration.html:31
+msgid ""
+"e-RAEE is the platform of the Spanish Ministry for the Ecological Transition"
+" (MITECO) where WEEE managers, including preparation for reuse centres, "
+"record every entry and exit of waste electrical and electronic equipment."
+msgstr ""
+"e-RAEE és la plataforma del Ministeri per a la Transició Ecològica (MITECO) "
+"on els gestors de RAEE, inclosos els centres de preparació per a la "
+"reutilització, registren cada entrada i sortida de residus d'aparells "
+"elèctrics i electrònics."
+
+#: eraee/templates/eraee/registration.html:38
+msgid "Registration as a waste manager"
+msgstr "Inscripció com a gestor de residus"
+
+#: eraee/templates/eraee/registration.html:50
+msgid "Location of the facility"
+msgstr "Ubicació del centre"
+
+#: eraee/templates/eraee/registration.html:68
+msgid "Who can declare"
+msgstr "Qui pot declarar"
+
+#: eraee/templates/eraee/registration.html:70
+msgid ""
+"Declarations to e-RAEE are made on behalf of the organization. Admins can "
+"always prepare and send them; choose which other users can too."
+msgstr ""
+"Les declaracions a e-RAEE es fan en nom de l'organització. Els "
+"administradors sempre poden preparar-les i enviar-les; tria quins altres "
+"usuaris també poden."
+
+#: eraee/templates/eraee/registration.html:75
+msgid "The organization has no other users: only admins can declare."
+msgstr ""
+"L'organització no té altres usuaris: només els administradors poden "
+"declarar."
+
+#: eraee/templates/eraee/registration.html:94
+msgid "Still missing to declare to e-RAEE:"
+msgstr "Falta per poder declarar a e-RAEE:"
+
+#: eraee/templates/eraee/registration.html:99
+msgid "The registration data is complete."
+msgstr "Les dades d'inscripció són completes."
+
+#: eraee/templates/eraee/registration.html:106
+msgid "From the organization profile"
+msgstr "Del perfil de l'organització"
+
+#: eraee/templates/eraee/registration.html:113
+msgid "Edit organization"
+msgstr "Editar organització"
+
+#: eraee/templates/eraee/registration.html:119
+msgid "Product types"
+msgstr "Tipus de producte"
+
+#: eraee/templates/eraee/registration.html:121
+#, python-format
+msgid "%(mapped)s of %(total)s product types have e-RAEE codes."
+msgstr "%(mapped)s de %(total)s tipus de producte tenen codis e-RAEE."
+
+#: eraee/templates/eraee/registration.html:123
+msgid "Edit e-RAEE codes"
+msgstr "Editar codis e-RAEE"
+
+#: eraee/views.py:55 eraee/views.py:57
+msgid "e-RAEE registration"
+msgstr "Inscripció e-RAEE"
+
+#: eraee/views.py:56
+msgid "How the organization is registered as a WEEE manager"
+msgstr "Com està inscrita l'organització com a gestora de RAEE"
+
+#: eraee/views.py:85
+msgid "e-RAEE registration saved."
+msgstr "Inscripció e-RAEE desada."
+
+#: eraee/views.py:93
+msgid "e-RAEE codes of product types"
+msgstr "Codis e-RAEE dels tipus de producte"
+
+#: eraee/views.py:94
+msgid "What each product type is for e-RAEE"
+msgstr "Què és cada tipus de producte per a e-RAEE"
+
+#: eraee/views.py:131
+msgid "Some product types have errors. Nothing was saved."
+msgstr "Alguns tipus de producte tenen errors. No s'ha desat res."
+
+#: eraee/views.py:145
+msgid "e-RAEE codes saved."
+msgstr "Codis e-RAEE desats."
+
+#: eraee/views.py:295
+msgid "Donor answers saved."
+msgstr "Respostes del donant desades."
+
+#: eraee/views.py:308 eraee/views.py:390
+msgid "e-RAEE"
+msgstr "e-RAEE"
+
+#: eraee/views.py:347
+msgid "The e-RAEE details of the movement are not saved yet."
+msgstr "Les dades e-RAEE del moviment encara no s'han desat."
+
+#: eraee/views.py:358
+msgid "Fix the errors before downloading the e-RAEE sheet."
+msgstr "Corregeix els errors abans de descarregar el full e-RAEE."
+
+#: eraee/views.py:398
+msgid "e-RAEE details saved."
+msgstr "Dades e-RAEE desades."
+
+#: lot/forms.py:285
+msgid "Lot name"
+msgstr "Nom del lot"
+
+#: lot/forms.py:300
+msgid "There is already a lot with this name in this group."
+msgstr "Ja hi ha un lot amb aquest nom en aquest grup."
+
+#: lot/models.py:143 lot/templates/offer.html:63
+msgid "Invited"
+msgstr "Convidada"
+
+#: lot/models.py:144
+msgid "Pending"
+msgstr "Pendent"
+
+#: lot/models.py:145
+msgid "Accepted"
+msgstr "Acceptada"
+
+#: lot/models.py:146
+msgid "Rejected"
+msgstr "Rebutjada"
+
+#: lot/models.py:158 lot/templates/offer.html:66 lot/templates/offer.html:75
+msgid "Sent by the donor"
+msgstr "Enviada pel donant"
+
+#: lot/models.py:166 lot/templates/offer.html:68
+msgid "Contact person"
+msgstr "Persona de contacte"
+
+#: lot/models.py:167
+msgid "Phone"
+msgstr "Telèfon"
+
+#: lot/models.py:169 lot/templates/offer_web.html:63
+msgid "Which devices do you offer?"
+msgstr "Quins equips ofereixes?"
+
+#: lot/models.py:170
+msgid ""
+"For example: 20 laptops and 5 desktops, about 5 years old, with chargers."
+msgstr ""
+"Per exemple: 20 portàtils i 5 ordinadors de sobretaula, d'uns 5 anys, amb "
+"carregadors."
+
+#: lot/models.py:173 lot/templates/offer.html:71
+#: lot/templates/offer_web.html:65
+msgid "Pickup address"
+msgstr "Adreça de recollida"
+
+#: lot/models.py:174 lot/templates/offer.html:72
+msgid "Available from"
+msgstr "Disponible a partir de"
+
+#: lot/models.py:175 lot/templates/offer.html:73
+msgid "Notes"
+msgstr "Notes"
+
+#: lot/templates/donor.html:46
+#, python-format
+msgid "This lot comes from a donation offer sent on %(date)s."
+msgstr "Aquest lot ve d'una oferta de donació enviada el %(date)s."
+
+#: lot/templates/donor.html:47
+msgid "See the offer"
+msgstr "Veure l'oferta"
+
+#: lot/templates/offer.html:10
+msgid "Link for the donor"
+msgstr "Enllaç per al donant"
+
+#: lot/templates/offer.html:11
+msgid ""
+"Anyone with this link can fill in the offer. If the email did not arrive, "
+"copy it and send it to the donor yourself."
+msgstr ""
+"Qualsevol amb aquest enllaç pot omplir l'oferta. Si el correu no ha arribat,"
+" copia'l i envia'l tu al donant."
+
+#: lot/templates/offer.html:18
+msgid "Open the donor page"
+msgstr "Obrir la pàgina del donant"
+
+#: lot/templates/offer.html:24
+msgid "Accept the offer"
+msgstr "Acceptar l'oferta"
+
+#: lot/templates/offer.html:25
+msgid ""
+"Creates the incoming lot, with the donor already added. Add the devices when"
+" they arrive."
+msgstr ""
+"Crea el lot d'entrada, amb el donant ja afegit. Afegeix els equips quan "
+"arribin."
+
+#: lot/templates/offer.html:42
+msgid "Reject"
+msgstr "Rebutjar"
+
+#: lot/templates/offer.html:46
+msgid "Delete this offer?"
+msgstr "Esborrar aquesta oferta?"
+
+#: lot/templates/offer.html:58
+msgid "Offer"
+msgstr "Oferta"
+
+#: lot/templates/offer.html:70
+#, python-format
+msgid "About %(units)s device"
+msgid_plural "About %(units)s devices"
+msgstr[0] "Uns %(units)s equip"
+msgstr[1] "Uns %(units)s equips"
+
+#: lot/templates/offer.html:75
+msgid "Not yet"
+msgstr "Encara no"
+
+#: lot/templates/offer_web.html:10
+msgid "Step 1 of 2"
+msgstr "Pas 1 de 2"
+
+#: lot/templates/offer_web.html:15
+#, python-format
+msgid ""
+"%(org)s has accepted your offer. They will contact you to pick up the "
+"devices."
+msgstr ""
+"%(org)s ha acceptat la teva oferta. Es posarà en contacte amb tu per "
+"recollir els equips."
+
+#: lot/templates/offer_web.html:19
+#, python-format
+msgid "%(org)s cannot accept this offer. Thank you for thinking of them."
+msgstr "%(org)s no pot acceptar aquesta oferta. Gràcies per haver-hi pensat."
+
+#: lot/templates/offer_web.html:23
+#, python-format
+msgid ""
+"Tell %(org)s which devices you offer and where and when they can be picked "
+"up."
+msgstr ""
+"Indica a %(org)s quins equips ofereixes i on i quan es poden recollir."
+
+#: lot/templates/offer_web.html:27
+#, python-format
+msgid ""
+"Your offer was sent on %(date)s. You can still change it until %(org)s "
+"answers."
+msgstr ""
+"La teva oferta es va enviar el %(date)s. Encara la pots canviar fins que "
+"%(org)s respongui."
+
+#: lot/templates/offers.html:9
+msgid "Invite a donor"
+msgstr "Convidar un donant"
+
+#: lot/templates/offers.html:10
+msgid ""
+"The donor gets a link to a page where it describes the devices it offers. It"
+" does not need an account, and nobody without the link can send an offer."
+msgstr ""
+"El donant rep un enllaç a una pàgina on descriu els equips que ofereix. No "
+"necessita cap compte, i ningú sense l'enllaç pot enviar una oferta."
+
+#: lot/templates/offers.html:15
+msgid "Invite"
+msgstr "Convidar"
+
+#: lot/templates/offers.html:30
+msgid "Sent"
+msgstr "Enviada"
+
+#: lot/templates/offers.html:50
+msgid "No offers yet. Invite a donor to offer its devices."
+msgstr "Encara no hi ha ofertes. Convida un donant a oferir els seus equips."
+
+#: lot/views.py:869
+#, python-format
+msgid "The invitation has been emailed to %(email)s."
+msgstr "S'ha enviat la invitació per correu a %(email)s."
+
+#: lot/views.py:871
+msgid ""
+"This site does not send emails: copy the link and send it to the donor "
+"yourself."
+msgstr "Aquest lloc no envia correus: copia l'enllaç i envia'l tu al donant."
+
+#: lot/views.py:923
+msgid "Offer accepted. The donor is already added to the new lot."
+msgstr "Oferta acceptada. El donant ja està afegit al nou lot."
+
+#: lot/views.py:935
+msgid "Offer rejected."
+msgstr "Oferta rebutjada."
+
+#: lot/views.py:948
+msgid "Offer deleted."
+msgstr "Oferta esborrada."
+
+#: evidence/templates/credential_base.html:187
+#: evidence/templates/credential_base.html:223 lot/templates/offer.html:14
+msgid "Copy to clipboard"
+msgstr "Copiar al porta-retalls"
+
+#: admin/templates/admin_panel.html:11 eraee/exporter.py:60 lot/models.py:165
+#: lot/templates/offer.html:67 lot/templates/offer_web.html:62
+msgid "Organization"
+msgstr "Organització"
+
+#: dashboard/views.py:318 eraee/exporter.py:69 lot/templates/offer.html:78
+#: lot/templates/offers.html:31 lot/views.py:173 lot/views.py:210
+#: lot/views.py:385
+msgid "Lot"
+msgstr "Lot"
+
+#: lot/templates/beneficiary_agreement.html:106
+#: lot/templates/donor_web.html:130 lot/templates/donor_web.html:132
+#: lot/templates/offer.html:31
+msgid "Accept"
+msgstr "Acceptar"
+
+#: lot/templates/offers.html:27 lot/templates/participants.html:27
+#: lot/templates/tabs.html:18 lot/templates/tabs.html:22
+msgid "Donor"
+msgstr "Donant"
+
+#: lot/templates/donor.html:48
+msgid "Contact and pickup"
+msgstr "Contacte i recollida"
