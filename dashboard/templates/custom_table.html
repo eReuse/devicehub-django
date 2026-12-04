@@ -16,9 +16,9 @@
                 class="text-decoration-none text-dark d-flex align-items-center justify-content-center gap-2">
                 {{ column.header }}
                 {% if column.is_ordered %}
-                  <i class="fa fa-solid fa-sort-{% if column.order_by_alias.is_descending %}down{% else %}up{% endif %} fs-8"></i>
+                  <i class="bi bi-caret-{% if column.order_by_alias.is_descending %}down{% else %}up{% endif %}-fill fs-8"></i>
                 {% else %}
-                  <i class="fa fa-solid fa-sort fs-8 text-muted opacity-50"></i>
+                  <i class="bi bi-chevron-expand fs-8 text-muted opacity-50"></i>
                 {% endif %}
               </a>
             {% else %}
