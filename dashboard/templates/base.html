@@ -149,7 +149,7 @@
 
               <li><hr class="dropdown-divider"></li>
               <li>
-                  <a class="dropdown-item" href="{% firstof help_url help_home_url 'https://docs.ereuse.org/help/' %}" target="_blank" rel="noopener noreferrer">
+                  <a class="dropdown-item" href="{% firstof help_url help_home_url %}" target="_blank" rel="noopener noreferrer">
                       <i class="bi bi-question-circle me-2"></i>{% trans 'Help' %}
                   </a>
               </li>
@@ -282,7 +282,7 @@
             <h1 class="h2">{{ title }}
               {% if help_url %}
               {% blocktrans asvar help_label with page=title %}Help: {{ page }}{% endblocktrans %}
-              <a href="{{ help_url }}" class="ms-1 text-decoration-none" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="right" title="{% if help_text %}{{ help_text }} – {% endif %}{{ help_label }}" aria-label="{{ help_label }}">
+              <a href="{{ help_url }}" class="ms-1 text-decoration-none" target="_blank" rel="noopener noreferrer" data-bs-toggle="tooltip" data-bs-placement="right" title="{% if help_text %}{{ help_text }} - {% endif %}{{ help_label }}" aria-label="{{ help_label }}">
                 <i class="fas fa-question-circle text-secondary h6 align-top"></i>
               </a>
               {% elif help_text %}

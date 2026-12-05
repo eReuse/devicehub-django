@@ -132,14 +132,13 @@ class DeleteLotsView(LotSuccessUrlMixin, DashboardView, TemplateView ):
             messages.error(request, _("No lots selected for deletion."))
             return redirect(self.success_url)
 
-        context = {
+        context = self.get_context_data(**kwargs)
+        context.update({
             'lots': lots_to_delete,
             'lots_with_devices': any(lot.devices.exists() for lot in lots_to_delete),
             'selected_ids': selected_ids,
-            'breadcrumb': self.breadcrumb,
-            'title': self.title,
-        }
-        return render(request, self.template_name, context)
+        })
+        return self.render_to_response(context)
 
     def post(self, request, *args, **kwargs):
         selected_ids = request.POST.getlist('selected_ids')

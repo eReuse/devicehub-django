@@ -1,11 +1,15 @@
-from django.test import SimpleTestCase, TestCase
+import re
+
+from django.conf import settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
 from dashboard.help import help_url
+from lot.models import Lot, LotTag
 from user.models import Institution, User
 
-BASE = "https://docs.ereuse.org/help/"
+BASE = settings.HELP_BASE_URL
 
 
 class HelpUrlTests(SimpleTestCase):
@@ -37,6 +41,12 @@ class HelpUrlTests(SimpleTestCase):
     def test_leading_slash_in_page_is_ignored(self):
         self.assertEqual(help_url("/lot/", language="en"), BASE + "lot/")
 
+    @override_settings(HELP_BASE_URL="https://help.example.org/docs")
+    def test_base_url_comes_from_settings(self):
+        self.assertEqual(
+            help_url("lot/", language="es"),
+            "https://help.example.org/docs/es/lot/")
+
     def test_uses_the_active_language_by_default(self):
         with translation.override("ca"):
             self.assertEqual(help_url("lot/"), BASE + "ca/lot/")
@@ -49,6 +59,9 @@ class ContextualHelpLinkTests(TestCase):
     entry of the user menu follows it and falls back to the help home."""
 
     ICON = "fas fa-question-circle text-secondary h6 align-top"
+    # The element that wraps the help icon next to the title.
+    ICON_WRAPPER = re.compile(
+        r'<(a|span) ([^>]*)>\s*<i class="' + re.escape(ICON) + '"')
 
     def setUp(self):
         self.institution = Institution.objects.create(name="Inst")
@@ -57,15 +70,30 @@ class ContextualHelpLinkTests(TestCase):
             is_admin=True)
         self.client.force_login(self.admin)
 
-    def _get(self, name, lang="en"):
-        return self.client.get(reverse(name), HTTP_ACCEPT_LANGUAGE=lang)
+    def _get(self, name, lang="en", **params):
+        return self.client.get(
+            reverse(name), params, HTTP_ACCEPT_LANGUAGE=lang)
+
+    def _icon_wrapper(self, html):
+        match = self.ICON_WRAPPER.search(html)
+        self.assertIsNotNone(match, "help icon not found next to the title")
+        return match.group(1), match.group(2)
 
     def test_states_panel_icon_is_a_link_to_the_states_help(self):
         html = self._get("admin:states_panel").content.decode()
-        self.assertIn(f'href="{BASE}admin/#states"', html)
-        self.assertIn('target="_blank"', html)
-        self.assertIn('rel="noopener noreferrer"', html)
-        self.assertIn(self.ICON, html)
+        tag, attrs = self._icon_wrapper(html)
+        self.assertEqual(tag, "a")
+        self.assertIn(f'href="{BASE}admin/#states"', attrs)
+        self.assertIn('target="_blank"', attrs)
+        self.assertIn('rel="noopener noreferrer"', attrs)
+
+    def test_view_with_help_text_and_no_help_page_keeps_a_plain_tooltip(self):
+        html = self._get("admin:add_state_definition").content.decode()
+        tag, attrs = self._icon_wrapper(html)
+        self.assertEqual(tag, "span")
+        self.assertIn(
+            "State definitions are the custom finite states", attrs)
+        self.assertNotIn("href=", attrs)
 
     def test_states_panel_keeps_its_help_text_in_the_tooltip(self):
         html = self._get("admin:states_panel").content.decode()
@@ -88,6 +116,16 @@ class ContextualHelpLinkTests(TestCase):
         html = self._get("admin:panel").content.decode()
         self.assertNotIn(self.ICON, html)
         self.assertIn(f'class="dropdown-item" href="{BASE}"', html)
+
+    def test_delete_lots_page_keeps_the_general_context(self):
+        tag = LotTag.objects.create(name="t", owner=self.institution)
+        lot = Lot.objects.create(
+            name="Old donations", owner=self.institution, type=tag)
+        response = self._get("lot:delete", select=[lot.id])
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn(f'class="dropdown-item" href="{BASE}"', html)
+        self.assertIn("Old donations", html)
 
     def test_menu_help_home_follows_the_user_language(self):
         html = self._get("admin:panel", lang="ca").content.decode()
