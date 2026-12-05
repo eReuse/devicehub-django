@@ -1,473 +1,430 @@
+from collections import Counter
 import json
 import logging
 import re
 from urllib.parse import parse_qsl
 
-from tablib import Dataset
-
-from django.db.models import Count
-from collections import Counter
-from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
-from django.contrib import messages
-from django.views.generic.edit import FormView
-from django.shortcuts import Http404, get_object_or_404, redirect
+from django.db.models import Count, Q
+from django.http import HttpResponse, HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
-from django.utils.dateparse import parse_datetime
 from django.utils import timezone
-from django.http import HttpResponse
-from dashboard.tables import ProductCacheTable
-from dashboard.mixins import DashboardView
+from django.utils.html import format_html_join
+from django.utils.translation import gettext_lazy as _
+from django.views import View
 from django.views.generic.base import TemplateView
 
-from django_tables2 import RequestConfig
-from django_tables2.views import SingleTableMixin
-from django_tables2.export.export import TableExport
-from django_tables2.export.views import ExportMixin
-
-from action.models import StateDefinition, State
-from django.db.models import Q, Subquery, OuterRef
-
-from dashboard.mixins import InventaryMixin, DetailsMixin, DeviceTableMixin, ProductCacheTableMixin
-from evidence.models import SystemProperty, RootAlias, UserProperty
-from user.models import UserProfile
-from evidence.xapian import search
+from action.models import State, StateDefinition
+from dashboard.mixins import (
+    DashboardView,
+    DetailsMixin,
+    DeviceTableMixin,
+    InventaryMixin,
+)
+from dashboard.tables import ProductCacheTable
 from device.models import Device, DeviceType
 from device.product_cache import ProductCache
-from lot.models import Lot, LotSubscription, Donor, DeviceLot, DeviceBeneficiary
+from device.services.exporter import DeviceExportService
+from device.services.query_builder import ProductQueryBuilder
+from django_tables2.export.views import ExportMixin
+from django_tables2.views import SingleTableMixin
+from evidence.models import RootAlias, SystemProperty, UserProperty
+from evidence.xapian import search
+from lot.models import DeviceBeneficiary, DeviceLot, Donor, Lot, LotSubscription
+from user.models import UserProfile
 
 logger = logging.getLogger('django')
 
-class UnassignedDevicesView(ProductCacheTableMixin, InventaryMixin):
-    template_name = "unassigned_devices.html"
-    section = _("Inbox")
-    title = _("Inbox")
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Inbox'), None)]
 
-    def get_device_ids(self, offset=0, limit=None):
-        institution = self.request.user.institution
-        qry = Device.queryset_orm_unassigned(institution)
-        # Counted off the same queryset that yields the rows, so the paginator
-        # total can never disagree with what the list actually holds.
-        count = qry.count()
-        qry = self.sorted_roots(qry, institution)
-        rows = qry[offset:] if limit is None else qry[offset:offset + limit]
-        root_ids = [r["root"] for r in rows]
-        return root_ids, count
+class AutocompleteFilterView(LoginRequiredMixin, View):
+    """HTMX endpoint that returns global <option> tags for datalists dynamically
+    across the entire institution, with cached cardinality checks and dynamic min-length thresholds."""
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # The paginator total is the badge value, so refresh it for free here.
-        self.set_unassigned_count(context["count"])
-        context["unassigned_count"] = context["count"]
-        return context
+    max_results = 15
+    low_cardinality_limit = 30
+    medium_cardinality_limit = 200
+    cache_timeout = 600
 
+    def get_target_queryset(self, field, institution):
+        if field == 'lot':
+            qs, value_field = Lot.objects.filter(owner=institution), 'name'
+        elif field in ('up_key', 'up_val'):
+            qs = UserProperty.objects.filter(owner=institution, type=UserProperty.Type.USER)
+            value_field = 'key' if field == 'up_key' else 'value'
+        elif field in ProductQueryBuilder.STANDARD_FIELDS:
+            qs, value_field = ProductCache.objects.filter(owner=institution), field
+        elif field in ProductCache.DATA_FIELDS:
+            qs, value_field = ProductCache.objects.filter(owner=institution), f"data__{field}"
+        else:
+            return None, None
 
-class AllDevicesView(ProductCacheTableMixin, InventaryMixin):
-    template_name = "unassigned_devices.html"
-    section = _("All")
-    title = _("All Products")
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('All'), None)]
+        qs = qs.exclude(**{f"{value_field}__isnull": True}).exclude(**{value_field: ''})
+        return qs, value_field
 
-    def get_device_ids(self, offset=0, limit=None):
-        institution = self.request.user.institution
-        qry = Device._roots_queryset(institution)
-        qry = self.sorted_roots(qry, institution)
-        rows = qry[offset:] if limit is None else qry[offset:offset + limit]
-        root_ids = [r["root"] for r in rows]
-        count = (
-            RootAlias.objects.filter(owner=institution)
-            .values("root").distinct().count()
+    def get_min_length(self, distinct_count):
+        if distinct_count <= self.low_cardinality_limit:
+            return 0
+        if distinct_count <= self.medium_cardinality_limit:
+            return 1
+        return 3
+
+    def get(self, request, field):
+        query = request.GET.get(field, '').strip()
+        institution = request.user.institution
+
+        target_qs, value_field = self.get_target_queryset(field, institution)
+        if target_qs is None:
+            return HttpResponse("")
+
+        cache_key = f"autocomplete_count_{institution.pk}_{field}"
+        distinct_count = cache.get(cache_key)
+        if distinct_count is None:
+            distinct_count = target_qs.values_list(value_field).distinct().count()
+            cache.set(cache_key, distinct_count, self.cache_timeout)
+
+        if len(query) < self.get_min_length(distinct_count):
+            return HttpResponse("")
+
+        if query:
+            target_qs = target_qs.filter(**{f"{value_field}__icontains": query})
+
+        results = target_qs.values_list(value_field, flat=True).distinct()[: self.max_results]
+        return HttpResponse(
+            format_html_join(
+                '',
+                '<option value="{}">',
+                ((val,) for val in results if val is not None and str(val).strip() != ''),
+            )
         )
-        return root_ids, count
 
 
-class LotDashboardView(ExportMixin, SingleTableMixin, InventaryMixin, DetailsMixin):
+class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
     template_name = "unassigned_devices.html"
-    section = "dashboard_lot"
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Products'), None)]
     paginate_by = 10
     paginate_choices = [10, 20, 50, 100, 0]
     table_class = ProductCacheTable
-    model = Lot
-    export_formats = ['csv']
-    export_name = 'lot_devices_export'
-    table_pagination = {
-        'per_page': paginate_by,
-        'page': 1
-    }
+    export_formats = ['csv', 'xlsx']
+    export_name = 'devices_export'
+    allow_lot_filter = False
 
-    def _get_chids_qs(self):
-        return self.object.devicelot_set.all().values_list(
-            "device_id", flat=True
-        ).distinct()
+    def get_base_chids(self):
+        raise NotImplementedError
 
-    def get_context_data(self, **kwargs):
-        # super() creates and paginates the table via SingleTableMixin
-        context = super().get_context_data(**kwargs)
-        lot = context.get('object')
-        subscriptions = LotSubscription.objects.filter(
-            lot=lot,
-            user=self.request.user
-        )
-        is_shop = subscriptions.filter(type=LotSubscription.Type.SHOP).first()
-        is_circuit_manager = subscriptions.filter(
-            type=LotSubscription.Type.CIRCUIT_MANAGER
-        ).first()
+    @staticmethod
+    def _extract_root(item):
+        if isinstance(item, dict):
+            return item.get("root") or item.get("device_id") or next(iter(item.values()))
+        if hasattr(item, "root"):
+            return item.root
+        if hasattr(item, "pk"):
+            return item.pk
+        if isinstance(item, (list, tuple)) and item:
+            return item[0]
+        return str(item)
 
-        donor = Donor.objects.filter(lot=lot).first()
-
-        # Rows are fully populated by get_table_data from the projection read
-        # model; no per-row Device construction (and thus no Xapian) here.
-
-        limit = int(self.request.GET.get('limit', self.paginate_by))
-        page = int(self.request.GET.get('page', 1))
-        search = self.request.GET.get('lquery', '')
-        if search:
-            count = getattr(self, '_search_count', None)
-            if count is None:
-                count = len(list(context['table'].rows))
-        else:
-            count = getattr(self, '_total_count', 0)
-        total_pages = (count + limit - 1) // limit if limit else 1
-
-        context.update({
-            'title': "{} {} - {}".format(_("Lot"), lot.name, _("Products")),
-            'lot': lot,
-            'count': count,
-            'page': page,
-            'total_pages': total_pages,
-            'paginate_choices': self.paginate_choices,
-            'state_definitions': self._get_state_definitions(),
-            'limit': limit,
-            'search': search,
-            'query_param': 'lquery',
-            'sort': self.request.GET.get('sort', ''),
-            'breadcrumb': [
-                (_("Lots"), reverse_lazy("dashboard:unassigned")),
-                (lot.type.name, reverse_lazy("lot:tags", args=[lot.type.pk])),
-                (lot.name, None),
-            ],
-            'subscripted': subscriptions.first(),
-            'is_circuit_manager': is_circuit_manager,
-            'is_shop': is_shop,
-            'donor': donor,
-        })
-        return context
-
-    def get_table_data(self):
-        search = self.request.GET.get('lquery', '').lower()
-        chids = list(self._get_chids_qs())
-
-        # Both paths read the ProductCache read model (no per-device Device
-        # construction, and thus no Xapian read/parse per row). Search just
-        # narrows the canonical roots before the shared sort + pagination.
-        if search:
-            device_ids = self._search_roots(chids, search)
-            self._search_count = len(device_ids)
-        else:
-            device_ids = chids
-            self._total_count = len(device_ids)
-
-        if not device_ids:
-            return []
-
-        rows_by_id, sort_keys = self._build_table_rows(device_ids)
-
-        # Phase 3: sort in Python
-        sort_param = self.request.GET.get('sort', '-last_updated')
-        reverse = sort_param.startswith('-')
-        sort_field = sort_param.lstrip('-')
-
-        def get_sort_val(did):
-            keys = sort_keys[did]
-            if sort_field in keys:
-                return keys[sort_field]
-            return rows_by_id[did]['shortid']  # shortid fallback
-
-        none_ids = [did for did in device_ids if get_sort_val(did) is None]
-        val_ids  = [did for did in device_ids if get_sort_val(did) is not None]
-        sorted_ids = sorted(val_ids, key=get_sort_val, reverse=reverse) + none_ids
-
-        limit = int(self.request.GET.get('limit', self.paginate_by))
-        page  = int(self.request.GET.get('page', 1))
-        offset = (page - 1) * limit if limit else 0
-        page_ids = sorted_ids[offset:offset + limit] if limit else sorted_ids
-
-        return [rows_by_id[did] for did in page_ids]
-
-    def get_table_kwargs(self):
-        kwargs = super().get_table_kwargs()
-        # Pagination is handled at SQL level; disable django-tables2 pagination
-        self.table_pagination = False
-        kwargs['type_display'] = DeviceType.display_map(
-            self.request.user.institution
-        )
-
-        if not self.object.beneficiary_set.exists():
-            kwargs['exclude'] = ('status_beneficiary',)
-
-        # Rows are already ordered in get_table_data; mirror the request sort
-        # onto the table so the header arrows point at the active column.
-        sort = self.request.GET.get('sort', '')
-        if sort:
-            kwargs['order_by'] = sort
-
-        return kwargs
+    def _get_cached_base_chids(self):
+        if not hasattr(self, '_cached_base_chids'):
+            base = self.get_base_chids()
+            if hasattr(base, 'query'):
+                values_select = getattr(base.query, 'values_select', None)
+                if values_select:
+                    field = 'root' if 'root' in values_select else values_select[0]
+                else:
+                    field = 'device_id' if base.model._meta.model_name == 'devicelot' else 'root'
+                self._cached_base_chids = base.order_by().values_list(field, flat=True)
+            else:
+                self._cached_base_chids = [self._extract_root(item) for item in base]
+        return self._cached_base_chids
 
     def _get_state_definitions(self):
         return StateDefinition.objects.filter(
             institution=self.request.user.institution
         ).order_by('order')
 
-    def get_all_device_ids(self):
-        if not hasattr(self, 'object') or self.object is None:
-            self.object = get_object_or_404(
-                self.model,
-                pk=self.kwargs['pk'],
-                owner=self.request.user.institution,
+    def _parse_int_param(self, name, default, minimum=0):
+        try:
+            value = int(self.request.GET.get(name, default))
+            return value if value >= minimum else default
+        except (TypeError, ValueError):
+            return default
+
+    def get_query_builder(self):
+        if not hasattr(self, '_query_builder'):
+            self._query_builder = ProductQueryBuilder(
+                institution=self.request.user.institution,
+                request_get=self.request.GET,
+                allow_lot_filter=self.allow_lot_filter,
             )
-        chids = list(self._get_chids_qs())
-        search = self.request.GET.get('lquery', '').lower()
-        if search:
-            chids = self._search_roots(chids, search)
-        return chids
+        return self._query_builder
 
-    def _search_roots(self, device_ids, search_query):
-        """Filter canonical roots by ``search_query`` against the ProductCache
-        read model, matching the same device fields without constructing
-        Device objects (no Xapian read/parse per device).
-
-        Whitespace separates terms and a device must match all of them (AND).
-        A ``term:field`` token restricts that term to one field; a bare term
-        matches any field plus the device's user properties.
-        """
-        projections, state_by_root, status_by_root = self._batch_device_data(
-            device_ids)
-        available = DeviceBeneficiary.Status.AVAILABLE.label
-
-        # (value, field) per whitespace-separated term; field is None for a
-        # bare term (matches any field + user properties).
-        terms = []
-        for token in search_query.lower().split():
-            value, field = token, None
-            if ':' in token:
-                value, field = token.rsplit(':', 1)
-                field = field.strip()
-            value = value.strip()
-            if value:
-                terms.append((value, field))
-        if not terms:
-            return list(device_ids)
-
-        # User properties are only consulted when a bare (fieldless) term exists.
-        user_props = {}
-        if any(field is None for _, field in terms):
-            for up in UserProperty.objects.filter(
-                owner=self.request.user.institution, device_id__in=device_ids,
-                type=UserProperty.Type.USER,
-            ).values('device_id', 'key', 'value'):
-                user_props.setdefault(up['device_id'], []).extend(
-                    [str(up['key']).lower(), str(up['value']).lower()])
-
-        matched = []
-        for did in device_ids:
-            p = projections.get(did)
-            data = p.data if p else {}
-            status = status_by_root.get(did)
-            fields = {
-                'shortid': (p.shortid if p else '').lower(),
-                'type': (p.type if p else '').lower(),
-                'manufacturer': (p.manufacturer if p else '').lower(),
-                'model': (p.model if p else '').lower(),
-                'current_state': (state_by_root.get(did) or '').lower(),
-                'status_beneficiary': (
-                    DeviceBeneficiary.Status(status).label
-                    if status is not None else available).lower(),
-                'serial': (p.serial if p else '').lower(),
-                'cpu': (p.cpu_model if p else '').lower(),
-                'total_ram': str(data.get('ram_total', '')).lower(),
-            }
-            props = user_props.get(did, [])
-
-            def term_matches(value, field):
-                if field is not None:
-                    val = fields.get(field)
-                    return val is not None and value in val
-                return (any(value in v for v in fields.values())
-                        or any(value in v for v in props))
-
-            if all(term_matches(value, field) for value, field in terms):
-                matched.append(did)
-        return matched
-
-    def _batch_device_data(self, device_ids):
-        """Batch the projection + relational data for ``device_ids`` (canonical
-        roots), resolving evidence aliases. Fixed query count, no Xapian.
-        Returns three dicts keyed by root: projection rows, current state and
-        beneficiary status. Shared by the list view and the export.
-        """
-        institution = self.request.user.institution
-
-        projections = {
-            p.root: p for p in ProductCache.objects.filter(
-                owner=institution, root__in=device_ids)
-        }
-
-        # alias -> root, plus the full physical-id set, in one query.
-        alias_to_root = {}
-        alias_ids = set(device_ids)
-        for ra in RootAlias.objects.filter(
-            owner=institution, root__in=device_ids
-        ).values('alias', 'root'):
-            alias_to_root[ra['alias']] = ra['root']
-            alias_ids.add(ra['alias'])
-
-        # newest evidence uuid per root (across its physical aliases).
-        root_latest_uuid = {}
-        for sp in SystemProperty.objects.filter(
-            owner=institution, value__in=alias_ids
-        ).order_by('-created').values('value', 'uuid'):
-            root = alias_to_root.get(sp['value'], sp['value'])
-            root_latest_uuid.setdefault(root, sp['uuid'])
-
-        # current state per root via its latest uuid.
-        uuid_to_root = {uuid: root for root, uuid in root_latest_uuid.items()}
-        state_by_root = {}
-        for st in State.objects.filter(
-            snapshot_uuid__in=root_latest_uuid.values()
-        ).order_by('-date').values('snapshot_uuid', 'state'):
-            root = uuid_to_root.get(st['snapshot_uuid'])
-            if root is not None:
-                state_by_root.setdefault(root, st['state'])
-
-        # beneficiary status per root (any physical id may carry the row).
-        status_by_root = {}
-        for db in DeviceBeneficiary.objects.filter(
-            device_id__in=alias_ids,
-        ).values('device_id', 'status'):
-            root = alias_to_root.get(db['device_id'], db['device_id'])
-            if root not in status_by_root or db['status'] > status_by_root[root]:
-                status_by_root[root] = db['status']
-
-        return projections, state_by_root, status_by_root
-
-    def _build_table_rows(self, device_ids):
-        """Full list-view rows from the projection, keyed by root. Returns
-        (rows_by_id, sort_keys); sort_keys holds the raw sortable values
-        (datetime / state string / status int) for the Python sort."""
-        projections, state_by_root, status_by_root = self._batch_device_data(
-            device_ids)
-
-        available = DeviceBeneficiary.Status.AVAILABLE.label
-        rows_by_id, sort_keys = {}, {}
-        for did in device_ids:
-            p = projections.get(did)
-            state = state_by_root.get(did)
-            status = status_by_root.get(did)
-            rows_by_id[did] = {
-                'id': did,
-                'link_pk': did,
-                'shortid': p.shortid if p else did.split(':')[1][:6].upper(),
-                'type': p.type if p else '',
-                'manufacturer': p.manufacturer if p else '',
-                'model': p.model if p else '',
-                'cpu': p.cpu_model if p else '',
-                'current_state': state or '--',
-                'status_beneficiary': (
-                    DeviceBeneficiary.Status(status).label
-                    if status is not None else available),
-                'last_updated': (p.last_updated if p else None) or '--',
-            }
-            sort_keys[did] = {
-                'type': p.type if p else None,
-                'manufacturer': p.manufacturer if p else None,
-                'model': p.model if p else None,
-                'last_updated': p.last_updated if p else None,
-                'current_state': state,
-                'status_beneficiary': status if status is not None else 0,
-            }
-        return rows_by_id, sort_keys
-
-    def _export_rows(self, device_ids):
-        """Assemble export rows for ``device_ids`` (canonical roots) using the
-        ProductCache read model plus batched relational queries. Reads no
-        evidence (Xapian): hardware fields come from the projection, the rest
-        from Postgres in a fixed number of queries regardless of device count.
-        """
-        institution = self.request.user.institution
-        projections, state_by_root, status_by_root = self._batch_device_data(
-            device_ids)
-
-        # user properties per canonical device id.
-        user_props = {}
-        for up in UserProperty.objects.filter(
-            owner=institution, device_id__in=device_ids,
-            type=UserProperty.Type.USER,
-        ).values('device_id', 'key', 'value'):
-            user_props.setdefault(up['device_id'], []).append(
-                "({}:{}) ".format(up['key'], up['value']))
-
-        available = DeviceBeneficiary.Status.AVAILABLE.label
-        rows = []
-        for did in device_ids:
-            p = projections.get(did)
-            data = p.data if p else {}
-            state = state_by_root.get(did)
-            status = status_by_root.get(did)
-            # openpyxl (xlsx export) rejects tz-aware datetimes, so strip the
-            # tzinfo at this export boundary.
-            last_updated = p.last_updated if p else None
-            if last_updated and timezone.is_aware(last_updated):
-                last_updated = timezone.make_naive(last_updated)
-            rows.append([
-                p.shortid if p else did.split(':')[1][:6].upper(),
-                p.type if p else '',
-                p.manufacturer if p else '',
-                p.model if p else '',
-                p.cpu_model if p else '',
-                data.get('cpu_cores', ''),
-                state or '',
-                data.get('ram_total', ''),
-                data.get('ram_type', ''),
-                data.get('ram_slots', ''),
-                data.get('slots_used', ''),
-                data.get('drive', ''),
-                data.get('gpu_model', ''),
-                "".join(user_props.get(did, [])),
-                p.serial if p else '',
-                last_updated or '',
-                DeviceBeneficiary.Status(status).label
-                if status is not None else available,
-            ])
-        return rows
+    def can_export(self):
+        is_unscoped_system_view = self.allow_lot_filter and not getattr(self, 'object', None)
+        return not (is_unscoped_system_view and not self.get_query_builder().has_active_filter_params())
 
     def create_export(self, export_format):
-        if export_format in ('csv', 'xlsx'):
-            device_ids = list(self.get_all_device_ids())
+        device_queryset = self.get_query_builder().build_queryset(self._get_cached_base_chids())
+        lot = getattr(self, 'object', None)
+        base_name = f"{lot.name}_lot" if lot and lot.name else self.export_name
 
-            headers = [
-                'ID', 'type', 'manufacturer', 'model', 'cpu_model', 'cpu_cores', 'current_state',
-                'ram_total', 'ram_type', 'ram_slots', 'slots_used', 'drive', 'gpu_model', 'user_properties','serial', 'last_updated', 'beneficiary_status'
-            ]
-            data = Dataset(headers=headers)
-            for row in self._export_rows(device_ids):
-                data.append(row)
+        return DeviceExportService(
+            institution=self.request.user.institution,
+            device_qs=device_queryset,
+            request_get=self.request.GET,
+            base_name=base_name,
+        ).create_export(export_format)
 
-            content_types = {
-                'csv': 'text/csv',
-                'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-            }
-            response = HttpResponse(
-                content=data.export(export_format),
-                content_type=content_types[export_format],
-                headers={
-                    'Content-Disposition': f'attachment; filename="{self.object.name}_lot.{export_format}"'
-                }
+    def get(self, request, *args, **kwargs):
+        export_format = request.GET.get(self.export_trigger_param)
+        if export_format in self.export_formats:
+            if not self.can_export():
+                return HttpResponseForbidden(
+                    _("Exporting all system devices without filters is not allowed.")
+                )
+            return self.create_export(export_format)
+        return super().get(request, *args, **kwargs)
+
+    def _build_table_rows(self, cache_objects):
+        available_label = DeviceBeneficiary.Status.AVAILABLE.label
+        rows = []
+        for pc in cache_objects:
+            status = getattr(pc, 'beneficiary_status_annotated', None)
+            rows.append({
+                'id': pc.root,
+                'link_pk': pc.root,
+                'shortid': pc.shortid or pc.root.split(':')[-1][:6].upper(),
+                'type': pc.type or '',
+                'manufacturer': pc.manufacturer or '',
+                'model': pc.model or '',
+                'cpu': pc.cpu_model or '',
+                'current_state': getattr(pc, 'current_state_annotated', None) or '--',
+                'status_beneficiary': (
+                    DeviceBeneficiary.Status(status).label if status is not None else available_label
+                ),
+                'last_updated': pc.last_updated or '--',
+            })
+        return rows
+
+    def get_all_device_ids(self):
+        return list(
+            self.get_query_builder()
+            .build_queryset(self._get_cached_base_chids())
+            .values_list('root', flat=True)
+        )
+
+    def get_table_data(self):
+        self.page_obj = self.get_query_builder().get_paginated_queryset(
+            self._get_cached_base_chids(),
+            limit=self._parse_int_param('limit', self.paginate_by, minimum=0),
+            page=self._parse_int_param('page', 1, minimum=1),
+            sort_param=self.request.GET.get('sort', '-last_updated'),
+        )
+        return self._build_table_rows(getattr(self.page_obj, 'object_list', self.page_obj))
+
+    def get_table_kwargs(self):
+        kwargs = super().get_table_kwargs()
+        self.table_pagination = False
+        kwargs['type_display'] = DeviceType.display_map(self.request.user.institution)
+
+        lot = getattr(self, 'object', None)
+        if not lot or not lot.beneficiary_set.exists():
+            kwargs['exclude'] = ('status_beneficiary',)
+
+        if sort_param := self.request.GET.get('sort', ''):
+            kwargs['order_by'] = sort_param
+
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        qb = self.get_query_builder()
+        clean = qb._clean_list
+
+        limit = self._parse_int_param('limit', self.paginate_by, minimum=0)
+        page_obj = getattr(self, 'page_obj', None)
+        if hasattr(page_obj, 'paginator'):
+            count, total_pages, page = (
+                page_obj.paginator.count,
+                page_obj.paginator.num_pages,
+                page_obj.number,
             )
-            return response
+        elif page_obj is not None:
+            count, total_pages, page = page_obj.count(), 1, 1
+        else:
+            count, total_pages, page = 0, 1, 1
 
-        return super().create_export(export_format)
+        none_label = str(_("None"))
+        unassigned_tokens = {qb.UNASSIGNED_LOT_TOKEN.lower(), "none", none_label.lower()}
+        active_lots = []
+        lot_op = 'and' if self.request.GET.get('lot_op', 'or').strip().lower() == 'and' else 'or'
+
+        if self.allow_lot_filter:
+            for lot_value in clean('lot'):
+                normalized = none_label if lot_value.lower() in unassigned_tokens else lot_value
+                if normalized not in active_lots:
+                    active_lots.append(normalized)
+
+        filter_blocks = [
+            {
+                'name': field_name,
+                'title': field_name.replace('_', ' ').title(),
+                'active': clean(field_name),
+            }
+            for field_name in qb.get_available_fields(self._get_cached_base_chids())
+        ]
+
+        def make_remove_url(param_name, value_to_remove):
+            query_dict = self.request.GET.copy()
+            query_dict.pop('page', None)
+
+            if param_name in ('lquery', 'gquery'):
+                query_dict.pop('lquery', None)
+                query_dict.pop('gquery', None)
+            else:
+                target = str(value_to_remove).strip().lower()
+                target_is_unassigned = param_name == 'lot' and target in unassigned_tokens
+                retained = [
+                    curr.strip()
+                    for curr in query_dict.getlist(param_name)
+                    if curr.strip()
+                    and curr.strip().lower() != target
+                    and not (target_is_unassigned and curr.strip().lower() in unassigned_tokens)
+                ]
+                if retained:
+                    query_dict.setlist(param_name, retained)
+                else:
+                    query_dict.pop(param_name, None)
+
+            encoded = query_dict.urlencode()
+            return f"?{encoded}" if encoded else "?"
+
+        search_query = (self.request.GET.get('lquery') or self.request.GET.get('gquery') or '').strip()
+        active_states = clean('state', lower=True)
+        active_up_keys = clean('up_key')
+        active_up_vals = clean('up_val')
+        active_device_ids = clean('device_id')
+
+        active_filters = []
+        def add_filter_chips(category, param_name, values):
+            active_filters.extend(
+                {'category': category, 'value': val, 'remove_url': make_remove_url(param_name, val)}
+                for val in values
+            )
+
+        if search_query:
+            add_filter_chips(_('Search'), 'lquery', [search_query])
+
+        lot_label = _("Lot (AND)") if (lot_op == 'and' and len(active_lots) > 1) else _("Lot")
+        add_filter_chips(_('ID'), 'device_id', active_device_ids)
+        add_filter_chips(lot_label, 'lot', active_lots)
+        add_filter_chips(_('State'), 'state', active_states)
+        add_filter_chips(_('Key'), 'up_key', active_up_keys)
+        add_filter_chips(_('Value'), 'up_val', active_up_vals)
+        for block in filter_blocks:
+            add_filter_chips(block['title'], block['name'], block['active'])
+
+        clear_query_dict = self.request.GET.copy()
+        for key in list(clear_query_dict.keys()):
+            if key not in ('limit', 'sort'):
+                clear_query_dict.pop(key, None)
+
+        encoded_clear = clear_query_dict.urlencode()
+
+        context.update({
+            'count': count,
+            'page': page,
+            'total_pages': total_pages,
+            'paginate_choices': self.paginate_choices,
+            'state_definitions': self._get_state_definitions(),
+            'limit': limit,
+            'search': search_query,
+            'sort': self.request.GET.get('sort', ''),
+            'can_export': self.can_export(),
+            'show_filter_bar': True,
+            'allow_lot_filter': self.allow_lot_filter,
+            'unassigned_lot_token': qb.UNASSIGNED_LOT_TOKEN,
+            'none_lot_label': none_label,
+            'lot_op': lot_op,
+            'active_lots': active_lots,
+            'active_device_ids': active_device_ids,
+            'filter_blocks': filter_blocks,
+            'active_states': active_states,
+            'active_up_keys': active_up_keys,
+            'active_up_vals': active_up_vals,
+            'lquery': search_query,
+            'active_filters': active_filters,
+            'active_filter_count': len(active_filters),
+            'has_active_filters': bool(active_filters),
+            'clear_all_url': f"?{encoded_clear}" if encoded_clear else "?",
+        })
+        return context
+
+
+class UnassignedDevicesView(FilteredProductCacheMixin):
+    section = _("Inbox")
+    title = _("Inbox")
+    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Inbox'), None)]
+    export_name = "inbox_devices"
+    allow_lot_filter = False
+
+    def get_base_chids(self):
+        return Device.queryset_orm_unassigned(self.request.user.institution)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        base = self._get_cached_base_chids()
+        base_total = base.count() if hasattr(base, 'query') else len(base)
+        self.set_unassigned_count(base_total)
+        context["unassigned_count"] = base_total
+        return context
+
+
+class AllDevicesView(FilteredProductCacheMixin):
+    section = _("All")
+    title = _("All Products")
+    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('All'), None)]
+    export_name = "all_devices"
+    allow_lot_filter = True
+
+    def get_base_chids(self):
+        return Device._roots_queryset(self.request.user.institution)
+
+
+class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):
+    section = "dashboard_lot"
+    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Products'), None)]
+    model = Lot
+    export_name = 'lot_devices_export'
+    allow_lot_filter = False
+
+    def get_base_chids(self):
+        if getattr(self, 'object', None) is None:
+            self.object = get_object_or_404(
+                self.model, pk=self.kwargs['pk'], owner=self.request.user.institution
+            )
+        return self.object.devicelot_set.values_list("device_id", flat=True).distinct()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        lot = context.get('object') or self.object
+
+        subscriptions = LotSubscription.objects.filter(lot=lot, user=self.request.user)
+
+        context.update({
+            'title': f"{_('Lot')} {lot.name} - {_('Products')}",
+            'lot': lot,
+            'breadcrumb': [
+                (_("Lots"), reverse_lazy("dashboard:unassigned")),
+                (lot.type.name, reverse_lazy("lot:tags", args=[lot.type.pk])),
+                (lot.name, None),
+            ],
+            'subscripted': subscriptions.first(),
+            'is_circuit_manager': subscriptions.filter(type=LotSubscription.Type.CIRCUIT_MANAGER).first(),
+            'is_shop': subscriptions.filter(type=LotSubscription.Type.SHOP).first(),
+            'donor': Donor.objects.filter(lot=lot).first(),
+        })
+        return context
 
 
 class SearchView(DeviceTableMixin, InventaryMixin):
@@ -514,7 +471,7 @@ class SearchView(DeviceTableMixin, InventaryMixin):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        search_params = self.request.GET.urlencode(),
+        search_params = self.request.GET.urlencode()
         search = self.request.GET.get("gquery")
         if search:
             context.update({
@@ -741,19 +698,13 @@ class InventoryOverviewView(DashboardView, TemplateView):
             else:
                 assigned_types_counter[dtype] += 1
 
-        # get states
-        # currently everything is tied to an evidence uuid it should be a better way
-        sys_props = SystemProperty.objects.filter(owner=institution).order_by('-created').values_list('value', 'uuid')
-        root_to_uuid = {}
-        for val, uuid in sys_props.iterator(chunk_size=2000):
-            if val not in root_to_uuid:
-                root_to_uuid[val] = uuid
-
-        states = State.objects.filter(snapshot_uuid__in=root_to_uuid.values()).order_by('-date').values_list('snapshot_uuid', 'state')
-        uuid_to_state = {}
-        for uuid, state in states.iterator(chunk_size=2000):
-            if uuid not in uuid_to_state:
-                uuid_to_state[uuid] = state
+        # current state per root; dormant rows (merged aliases) are never
+        # looked up because only live roots from device_info are used.
+        root_to_state = dict(
+            State.objects.filter(institution=institution)
+            .values_list('root', 'state_definition__state')
+            .iterator(chunk_size=2000)
+        )
 
         # determine states
         target_state_names = None
@@ -762,8 +713,7 @@ class InventoryOverviewView(DashboardView, TemplateView):
 
         states_breakdown = {}
         for root, dtype in device_info:
-            uuid = root_to_uuid.get(root)
-            state_name = uuid_to_state.get(uuid, 'Unknown')
+            state_name = root_to_state.get(root, 'Unknown')
 
             # if user pinned states, ignore counting devices in non-pinned states
             if target_state_names is not None and state_name not in target_state_names:
