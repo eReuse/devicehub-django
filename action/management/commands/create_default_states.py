@@ -12,14 +12,24 @@ logger = logging.getLogger('django')
 # INITIAL_STATE is not here: add_institution (and the data migration for
 # older institutions) already creates it. State names are user-defined
 # data, so they are not translated.
+#
+# A state is a stable condition of the device, not an action: actions
+# (inspect, repair, install...) are the transitions between states. Each
+# name says what the last action achieved (REPAIRED) or, after a decision,
+# which action comes next (FOR REPAIR); the description says what is
+# pending.
 DEFAULT_STATES = [
-    ("VISUAL INSPECTION", _("Physical assessment and cosmetic grading of the device.")),
-    ("REPAIR", _("Device is undergoing hardware repairs or component replacements.")),
-    ("INSTALL", _("Operating system and required software are being installed.")),
-    ("TEST", _("Quality assurance, stress testing, and functional verification.")),
-    ("PACKAGING", _("Device is cleaned, boxed, and prepared for final delivery.")),
-    ("DONATION", _("Device has been successfully delivered or donated to a beneficiary.")),
-    ("DISMANTLE", _("Device is being disassembled for spare parts or e-waste recycling.")),
+    ("INSPECTED", _("Inspected and graded, working; pending upgrade or software installation.")),
+    ("FOR REPAIR", _("Not working; candidate for repair.")),
+    ("REPAIRED", _("Repaired; pending verification.")),
+    ("FOR UPGRADE", _("Working; candidate for upgrade (memory, storage...).")),
+    ("UPGRADED", _("Upgraded; pending verification.")),
+    ("SOFTWARE INSTALLED", _("Operating system and software installed; pending testing.")),
+    ("TESTED", _("Passed functional testing; pending cleaning, labelling and packing.")),
+    ("FOR DELIVERY", _("Prepared for reuse: cleaned, labelled and packed; pending delivery.")),
+    ("DELIVERED", _("Delivered or donated to a beneficiary.")),
+    ("FOR RECYCLING", _("Not fit for reuse; to be dismantled for spare parts or sent to e-waste treatment.")),
+    ("RECYCLED", _("Handed over to an authorised recycler, who takes charge of its treatment.")),
 ]
 
 

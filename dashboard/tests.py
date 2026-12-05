@@ -162,7 +162,7 @@ class LotExportGoldenTests(TestCase):
     GOLDEN_ROWS = sorted([
         "AAAAAA,Laptop,Dell,Latitude,i7,4,Repaired,8,DDR4,2,1,SSD,Intel,"
         "(color:blue) ,SN-A,,Available",
-        "BBBBBB,Laptop,HP,EliteBook,i5,2,INBOX,16,DDR4,2,2,NVMe,AMD,,SN-B,,Confirmed",
+        "BBBBBB,Laptop,HP,EliteBook,i5,2,RECEIVED,16,DDR4,2,2,NVMe,AMD,,SN-B,,Confirmed",
     ])
 
     def setUp(self):
@@ -288,7 +288,7 @@ class LotTableDataTests(TestCase):
             user=self.user)
 
         rows = self._view(sort="current_state").get_table_data()
-        # B is "Repaired", A keeps the initial "INBOX": sorted by name.
+        # B is "Repaired", A keeps the initial "RECEIVED": sorted by name.
         self.assertEqual(rows[0]['id'], 'ereuse24:aaaaaa')
         rows = self._view(sort="-current_state").get_table_data()
         self.assertEqual(rows[0]['id'], 'ereuse24:bbbbbb')
