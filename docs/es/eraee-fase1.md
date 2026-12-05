@@ -1,12 +1,14 @@
 # Integración con e-RAEE — Fase 1: datos y exportación por lote
 
-Estado (2026-12-04): pasos 1 a 5 de la fase 1 implementados en la rama
+Estado (2026-12-05): pasos 1 a 5 de la fase 1 implementados en la rama
 `feature/eraee-fase1` (catálogos, registro de la organización, códigos de los
 tipos de producto, preguntas al donante, movimiento del lote, `report.py` y
 pestaña e-RAEE del lote con su hoja descargable), más las ofertas de donación
-por invitación y los datos de demo. Pasos 6 y 7 pendientes. El documento describe también
-cómo encaja en el flujo B2B de lotes de entrada y salida y el plan de la
-fase 2 (envío por servicio web).
+por invitación, la respuesta del donante a lo recibido (aceptar o indicar
+diferencias) y los datos de demo. La página de ayuda (paso 7) está publicada
+pero oculta; falta enlazarla desde las pantallas. El resumen anual (paso 6)
+está pendiente. El documento describe también cómo encaja en el flujo B2B de
+lotes de entrada y salida y el plan de la fase 2 (envío por servicio web).
 
 ## Objetivo
 
@@ -324,7 +326,9 @@ inscripción, si la organización tiene su registro activo. Selectores con búsq
 municipios y marcas (catálogos grandes).
 
 Ayuda contextual: una página nueva en el sitio de ayuda (ereuse-doc3) y el
-icono de ayuda de cada pantalla enlazando a ella.
+icono de ayuda de cada pantalla enlazando a ella. La página ya existe, oculta
+mientras dura la prueba piloto (véase el paso 7); los iconos aún no enlazan
+a ella.
 
 ## Pruebas
 
@@ -379,8 +383,9 @@ donante.
    (nombre y grupo a elegir) con el `Donor` ya añadido y sus respuestas, y el
    movimiento e-RAEE del lote sale propuesto con el NIF, el nombre, el tipo
    de entregador y la dirección de recogida.
-4. **Sigue el flujo de siempre:** recogida, inventario, el donante confirma
-   los equipos en su página y se prepara la declaración.
+4. **Sigue el flujo de siempre:** recogida, inventario, el donante acepta
+   los equipos en su página o indica diferencias (véase la sección
+   siguiente) y se prepara la declaración.
 
 ### Lo recibido frente a lo ofrecido: el donante acepta o indica diferencias
 
@@ -414,9 +419,10 @@ del lote, que la enlaza desde la página del donante.
 
 ### Lote de entrada (donante → reacondicionador)
 
-1. **El donante responde en la página que ya usa** (fase 1, paso 3). Hoy el
-   donante abre un enlace, ve los dispositivos del lote y acepta (`Donor`,
-   `AcceptDonorView`). Se añaden unas pocas preguntas:
+1. **El donante responde en la página que ya usa** (fase 1, paso 3). El
+   donante abre su enlace, ve los dispositivos del lote y los acepta o indica
+   diferencias (`Donor`, `DonorView`). Al aceptar se añaden unas pocas
+   preguntas:
    - **Cómo se entrega:** como producto (donación o transferencia para
      reutilizar) o como residuo (RAEE).
    - **Borrado de datos:** ya borrados con certificado, ya borrados sin
@@ -576,21 +582,24 @@ se le puede transferir digitalmente.
    de administración) y «Códigos e-RAEE» (botón en Tipos de producto), en
    castellano y catalán. Ocultas si `DEVICEHUB_ERAEE` no está activo.
 3. ✅ **Preguntas al donante.** Si la organización tiene el registro e-RAEE
-   activo, el botón «Aceptar» de la página del donante lleva a un formulario
-   de `eraee` con las preguntas (`DonorWasteDeclaration`). Al guardarlo se
-   sigue con la aceptación de siempre (`lot:accept_donor`: marca la
-   conciliación y avisa a los suscriptores), así que de la app `lot` solo
-   cambia el enlace del botón en `donor_web.html`. El reacondicionador ve las
-   respuestas en la página del donante del lote; las pueden corregir los
-   administradores y los usuarios autorizados a declarar, que se eligen en
-   «Inscripción e-RAEE». Sin
-   registro e-RAEE, la página del donante no cambia.
+   activo, el botón «Aceptar» de la página del donante (`DonorView`, que
+   guarda antes el comentario) lleva a un formulario de `eraee` con las
+   preguntas (`DonorWasteDeclaration`). Al guardarlo se sigue con la
+   aceptación de siempre (`DonorAnswerMixin.accept_donor`: marca la
+   conciliación y avisa a los suscritos al lote y a quien invitó al
+   donante). El reacondicionador ve las respuestas en la pestaña Donante del
+   lote; las pueden corregir los administradores y los usuarios autorizados
+   a declarar, que se eligen en «Inscripción e-RAEE». Sin registro e-RAEE,
+   «Aceptar» acepta directamente, sin preguntas.
 4. ✅ Modelo `LotWasteMovement` (sin pantalla) y `report.py` con validación y
    agrupación, y sus pruebas.
 5. ✅ Pestaña del lote, con el formulario del movimiento, y exportación
    xlsx/csv.
 6. Resumen anual.
-7. Página de ayuda.
+7. ✅ en parte: **página de ayuda.** Publicada como página oculta en
+   https://docs.ereuse.org/help/es/eraee/ (fuera del menú, de la búsqueda y
+   del sitemap, con `noindex`), en la rama `docs/eraee-fase1` del repositorio
+   de la ayuda. Falta enlazar el icono de ayuda de cada pantalla.
 
 Además, para enseñarlo a un reacondicionador:
 
