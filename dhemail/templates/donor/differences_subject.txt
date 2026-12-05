@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktranslate with lot=lot.name %}The donor of lot {{ lot }} reports differences{% endblocktranslate %}

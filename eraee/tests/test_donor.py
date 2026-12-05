@@ -5,6 +5,7 @@
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from device.tests.test_device_type import make_admin, make_institution, make_user
 from eraee.models import DonorWasteDeclaration, InstitutionWasteRegistration
@@ -84,24 +85,27 @@ class DonorAnswerViewTest(TestCase):
         self.client = Client()
         self.url = reverse('eraee:donor_answer', args=[self.lot.pk, self.donor.id])
         self.web = reverse('lot:web_donor', args=[self.lot.pk, self.donor.id])
-        self.accept = reverse('lot:accept_donor', args=[self.lot.pk, self.donor.id])
 
     def test_donor_web_accept_asks_the_questions(self):
-        r = self.client.get(self.web)
-        self.assertContains(r, self.url)
-        self.assertNotContains(r, self.accept)
+        r = self.client.post(self.web, {'accept': '', 'comment': 'Todo bien'})
+        self.assertRedirects(r, self.url, fetch_redirect_response=False)
+        self.donor.refresh_from_db()
+        self.assertIsNone(self.donor.reconciliation)
+        self.assertEqual(self.donor.comment, 'Todo bien')
 
     def test_donor_web_unchanged_without_eraee(self):
         self.institution.waste_registration.delete()
-        r = self.client.get(self.web)
-        self.assertContains(r, self.accept)
-        self.assertNotContains(r, self.url)
+        r = self.client.post(self.web, {'accept': ''})
+        self.assertRedirects(r, self.web, fetch_redirect_response=False)
+        self.donor.refresh_from_db()
+        self.assertIsNotNone(self.donor.reconciliation)
         self.assertEqual(self.client.get(self.url).status_code, 404)
 
     @override_settings(ERAEE_ENABLED=False)
     def test_flag_off(self):
-        r = self.client.get(self.web)
-        self.assertContains(r, self.accept)
+        self.client.post(self.web, {'accept': ''})
+        self.donor.refresh_from_db()
+        self.assertIsNotNone(self.donor.reconciliation)
         self.assertEqual(self.client.get(self.url).status_code, 404)
 
     def test_get(self):
@@ -114,14 +118,13 @@ class DonorAnswerViewTest(TestCase):
 
     def test_answer_then_accept(self):
         r = self.client.post(self.url, WASTE_ANSWERS)
-        self.assertRedirects(r, self.accept, fetch_redirect_response=False)
+        self.assertRedirects(r, self.web, fetch_redirect_response=False)
         declaration = DonorWasteDeclaration.objects.get(donor=self.donor)
         self.assertTrue(declaration.is_waste)
         self.assertIsNotNone(declaration.answered_at)
         self.assertEqual(declaration.estimated_units, 40)
 
         # The usual acceptance follows.
-        self.client.get(self.accept)
         self.donor.refresh_from_db()
         self.assertIsNotNone(self.donor.reconciliation)
 
@@ -132,7 +135,7 @@ class DonorAnswerViewTest(TestCase):
         self.assertContains(r, "Required when the devices are handed over as waste.")
 
     def test_accepted_lot_cannot_change_answers(self):
-        self.client.get(self.accept)
+        Donor.objects.filter(id=self.donor.id).update(reconciliation=timezone.now())
         r = self.client.post(self.url, PRODUCT_ANSWERS)
         self.assertRedirects(r, self.web, fetch_redirect_response=False)
         self.assertFalse(DonorWasteDeclaration.objects.exists())

@@ -67,6 +67,10 @@ ENTRY_TAG = "Entrada"
 EXIT_TAG = "Salida"
 UNCONFIRMED_LOT = "donante-orgB"
 UNCONFIRMED_DONOR = "donor@example.org"
+# The donor of that lot checked the devices received and reports a
+# difference with what it offered, to clarify by email.
+DIFFERENCES = "Ofrecimos 4 portátiles ThinkPad T470 y en la lista hay 3."
+ACCEPTED_COMMENT = "Todo correcto. Los cargadores van aparte, en una caja."
 
 INVITED = "nueva-empresa@example.org"
 
@@ -197,7 +201,7 @@ class Command(BaseCommand):
         lot = offer.accept(ACCEPTED_LOT, self.tag(ENTRY_TAG), self.admin)
         devices = self.add_devices(lot, ACCEPTED_DEVICES)
         # The donor confirmed the devices that arrived.
-        Donor.objects.filter(lot=lot).update(reconciliation=timezone.now())
+        Donor.objects.filter(lot=lot).update(reconciliation=timezone.now(), comment=ACCEPTED_COMMENT)
         movement = LotWasteMovement.from_donor(lot)
         movement.date = timezone.localdate()
         movement.delivery_notes = "ALB-DEMO-0001"
@@ -216,7 +220,9 @@ class Command(BaseCommand):
         if not lot or Donor.objects.filter(lot=lot).exists():
             return
         self.add_devices(lot, UNCONFIRMED_DEVICES)
-        Donor.objects.get_or_create(lot=lot, email=UNCONFIRMED_DONOR)
+        Donor.objects.get_or_create(
+            lot=lot, email=UNCONFIRMED_DONOR,
+            defaults={'comment': DIFFERENCES, 'differences': timezone.now()})
 
     def offer(self, email, **values):
         offer, _created = DonationOffer.objects.update_or_create(

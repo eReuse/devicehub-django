@@ -26,6 +26,7 @@ from eraee.models import (
     WasteCatalogEntry,
 )
 from evidence.models import UserProperty
+from lot.models import Donor
 
 # User property with the weight of one device, when it is known. It wins over
 # the default weight of its product type.
@@ -455,6 +456,10 @@ def _weight_issues(lot, lines, movement):
         issues.append(Issue(Issue.WARNING, _(
             "The donor said about %(estimated)d devices and the lot has %(count)d.")
             % {'estimated': declaration.estimated_units, 'count': len(lines)}))
+    if Donor.objects.filter(lot=lot, differences__isnull=False, reconciliation__isnull=True).exists():
+        issues.append(Issue(Issue.WARNING, _(
+            "The donor reported differences with what it offered, and has not accepted "
+            "the devices yet: see the Donor tab.")))
     return issues
 
 

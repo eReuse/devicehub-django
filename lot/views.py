@@ -8,6 +8,7 @@ from utils.icons import get_icon_by_type
 from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404, redirect, Http404, render
 from django.contrib import messages
+from django.utils import timezone
 from django.core.cache import cache
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Q, Count, Case, When, IntegerField
@@ -32,6 +33,7 @@ from lot.forms import (
     LotsForm,
     LotSubscriptionForm,
     AddDonorForm,
+    DonorAnswerForm,
     BeneficiaryForm,
     DonationOfferForm,
     OfferAcceptForm,
@@ -57,6 +59,7 @@ from dhemail.views import (
     BeneficiaryEmail,
     OfferInvitationEmail,
     OfferSubmittedEmail,
+    DonorAnswerEmail,
 )
 
 
@@ -800,7 +803,37 @@ class WebMixing(TemplateView):
         return [Device(id=x, lot=self.object.lot) for x in chids_ordered]
 
 
-class DonorView(WebMixing):
+class DonorAnswerMixin(DonorAnswerEmail):
+    """What the donor answers about the devices received, and the email to
+    who manages the lot: the users subscribed to it and, if the lot comes
+    from a donation offer, whoever invited the donor."""
+
+    def notify_donor_answer(self, donor, templates):
+        self.donor = donor
+        self.lot = donor.lot
+        self.email_template_subject, self.email_template, self.email_template_html = templates
+        users = {s.user for s in LotSubscription.objects.filter(lot=donor.lot).select_related('user')}
+        offer = DonationOffer.objects.filter(lot=donor.lot).select_related('user').first()
+        if offer and offer.user:
+            users.add(offer.user)
+        for user in users:
+            self.send_email(user)
+
+    def accept_donor(self, donor):
+        donor.reconciliation = timezone.now()
+        donor.save()
+        logger.info(f"Donor {donor.id} accepted the devices of lot {donor.lot_id}.")
+        self.notify_donor_answer(donor, (
+            'subscription/incoming_lot_ready_subject.txt',
+            'subscription/incoming_lot_ready_email.txt',
+            'subscription/incoming_lot_ready_email.html',
+        ))
+
+
+class DonorView(DonorAnswerMixin, WebMixing):
+    """The donor web: the devices received, to accept them or to report
+    differences with what was offered. No login: the link is the
+    credential."""
     template_name = "donor_web.html"
     model = Donor
 
@@ -809,36 +842,46 @@ class DonorView(WebMixing):
             "device_id", flat=True
         ).distinct()
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if not self.object.reconciliation:
+            context.setdefault("form", DonorAnswerForm(instance=self.object))
+        return context
 
-class AcceptDonorView(TemplateView, NotifyEmail):
-    template_name = "donor_web.html"
+    def post(self, request, *args, **kwargs):
+        self.get_object()
+        donor = self.object
+        if donor.reconciliation:
+            raise Http404
+        differences = "differences" in request.POST
+        form = DonorAnswerForm(request.POST, instance=donor, differences=differences)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(form=form))
+        donor = form.save(commit=False)
+        if differences:
+            donor.differences = timezone.now()
+            donor.save()
+            logger.info(f"Donor {donor.id} reported differences in lot {donor.lot_id}.")
+            self.notify_donor_answer(donor, (
+                'donor/differences_subject.txt',
+                'donor/differences_email.txt',
+                'donor/differences_email.html',
+            ))
+        elif InstitutionWasteRegistration.is_active(donor.lot.owner):
+            # The e-RAEE questions come before accepting.
+            donor.save()
+            return redirect('eraee:donor_answer', donor.lot_id, donor.id)
+        else:
+            self.accept_donor(donor)
+        return redirect('lot:web_donor', donor.lot_id, donor.id)
 
-    def get(self, *args, **kwargs):
-        super().get(*args, **kwargs)
-        pk = self.kwargs.get('pk')
-        id = self.kwargs.get('id')
-        self.success_url = reverse_lazy('lot:web_donor', args=[pk, id])
 
-        self.object = get_object_or_404(
-            Donor,
-            id=id,
-            lot_id=pk
-        )
-        self.object.reconciliation = datetime.datetime.now()
-        self.object.save()
-        self.get_templates_email()
-        subscriptors = LotSubscription.objects.filter(
-            lot_id=pk,
-        )
-        for s in subscriptors:
-            self.send_email(s.user)
+class AcceptDonorView(View):
+    """Former link to accept: accepting is a form on the donor web now, so
+    that opening a link never accepts by itself."""
 
-        return redirect(self.success_url)
-
-    def get_templates_email(self):
-        self.email_template_html = 'subscription/incoming_lot_ready_email.html'
-        self.email_template = 'subscription/incoming_lot_ready_email.txt'
-        self.email_template_subject = 'subscription/incoming_lot_ready_subject.txt'
+    def get(self, request, pk, id):
+        return redirect('lot:web_donor', pk, id)
 
 
 class OffersView(AdminWriteView, OfferInvitationEmail, FormView):

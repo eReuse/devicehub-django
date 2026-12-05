@@ -12,7 +12,7 @@ from device.tests.test_device_type import make_admin, make_institution
 from eraee import report
 from eraee.models import DonorWasteDeclaration, LotWasteMovement
 from eraee.tests.test_donor import WASTE_ANSWERS, enable_eraee
-from lot.models import DonationOffer, Lot, LotTag
+from lot.models import DonationOffer, Donor, Lot, LotTag
 from lot.tests.test_offer import OFFER
 
 
@@ -91,6 +91,9 @@ class DemoDataTest(TestCase):
         make_admin(self.institution)
         for name in ("Entrada", "Salida"):
             LotTag.objects.create(name=name, owner=self.institution)
+        # As the demo of the instance creates it.
+        Lot.objects.create(name="donante-orgB", owner=self.institution,
+                           type=LotTag.objects.get(name="Entrada"))
         for name in ("Laptop", "Desktop"):
             DeviceType.objects.create(institution=self.institution, name=name)
 
@@ -105,6 +108,10 @@ class DemoDataTest(TestCase):
             issues = report.validate(lot, lot.waste_movement, lines)
             self.assertEqual(len(lines), units)
             self.assertEqual([i.message for i in issues if i.is_error], [], name)
+
+        # A donor accepted with a comment, and another reports differences.
+        self.assertTrue(Donor.objects.filter(reconciliation__isnull=False).exclude(comment='').exists())
+        self.assertTrue(Donor.objects.filter(reconciliation__isnull=True, differences__isnull=False).exists())
 
         # Run twice, as a demo that restarts may do.
         call_command('load_eraee_demo_data', stdout=StringIO())

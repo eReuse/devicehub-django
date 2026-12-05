@@ -121,6 +121,10 @@ class LotSubscription(models.Model):
 
 
 class Donor(models.Model):
+    """The donor of an incoming lot. On its web page it checks the devices
+    that the organization registered when they arrived, and accepts them
+    (reconciliation) or reports differences with what it offered, to be
+    clarified outside DeviceHub, by email or phone."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     reconciliation = models.DateTimeField(_("Reconciliation"), null=True, blank=True)
     lot = models.ForeignKey(Lot, on_delete=models.CASCADE)
@@ -128,6 +132,9 @@ class Donor(models.Model):
         _('Email address'),
         max_length=255,
     )
+    comment = models.TextField(_("Comment"), blank=True)
+    # Kept once the donor accepts, as a record that there were differences.
+    differences = models.DateTimeField(_("Differences reported"), null=True, blank=True)
 
 
 class DonationOffer(models.Model):

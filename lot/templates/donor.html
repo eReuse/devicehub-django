@@ -41,6 +41,24 @@
 </div>
 
 {% if donor %}
+{# What the donor said about the devices received. #}
+<div class="card shadow-sm border-0 mt-4">
+  <div class="card-body p-4">
+    <h6 class="fw-bold text-secondary mb-3">{% translate "Donor's confirmation" %}</h6>
+    {% if donor.reconciliation %}
+      <p class="mb-2"><i class="bi bi-shield-check text-primary me-1"></i>{% blocktranslate with date=donor.reconciliation|date:"SHORT_DATE_FORMAT" %}The donor accepted the devices on {{ date }}.{% endblocktranslate %}</p>
+      {% if donor.differences %}<p class="small text-muted mb-2">{% blocktranslate with date=donor.differences|date:"SHORT_DATE_FORMAT" %}It had reported differences on {{ date }}.{% endblocktranslate %}</p>{% endif %}
+    {% elif donor.differences %}
+      <p class="mb-2"><i class="bi bi-exclamation-triangle text-warning me-1"></i>{% blocktranslate with date=donor.differences|date:"SHORT_DATE_FORMAT" %}On {{ date }} the donor reported differences with what it offered. Clarify them with the donor: it can accept the devices afterwards.{% endblocktranslate %}</p>
+    {% else %}
+      <p class="mb-2"><i class="bi bi-shield-slash text-danger me-1"></i>{% translate "The donor has not accepted the devices yet." %}</p>
+    {% endif %}
+    {% if donor.comment %}
+      <div class="small"><strong>{% translate "Donor's comment:" %}</strong><br>{{ donor.comment|linebreaksbr }}</div>
+    {% endif %}
+  </div>
+</div>
+
 {# To arrange the pickup with the donor. #}
 {% with offer=lot.donation_offer %}
 <div class="card shadow-sm border-0 mt-4">

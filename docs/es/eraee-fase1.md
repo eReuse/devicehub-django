@@ -281,6 +281,7 @@ Avisos (permiten exportar):
 - Números de serie repetidos en el lote (puede ser el mismo equipo
   registrado dos veces).
 - El número de dispositivos no coincide con el que estimó el donante.
+- El donante indicó diferencias con lo ofrecido y aún no ha aceptado.
 
 ## Exportaciones
 
@@ -314,7 +315,7 @@ Adelanta la mitad de la fase 2 sin conectar con el Ministerio.
 | Administración → Tipos de producto → botón «Códigos e-RAEE» ✅ | Tabla con los códigos de todos los tipos, con selectores filtrados por uso | Administradores |
 | Lotes → «Ofertas de donación» ✅ | Invitar a un donante por email, lista de ofertas, y en cada una el enlace para copiar, sus respuestas y aceptar (crea el lote), rechazar o borrar | Administradores |
 | Página de la oferta (`/lot/offer/<uuid>/`) ✅ | El donante describe los equipos, la recogida y, si la organización usa e-RAEE, contesta las preguntas en un segundo paso | El donante, sin cuenta |
-| Página web del donante → «Aceptar» | Preguntas al donante (`DonorWasteDeclaration`) antes de aceptar | El donante, sin cuenta |
+| Página web del donante → «Aceptar» o «Indicar diferencias» ✅ | Comentario opcional; diferencias con lo ofrecido, a aclarar por correo; preguntas al donante (`DonorWasteDeclaration`) antes de aceptar | El donante, sin cuenta |
 | Lote → pestaña «Donante» ✅ | Contacto y recogida (email, y de la oferta: organización, persona, teléfono, dirección, fecha y equipos) y respuestas del donante, que se pueden corregir | Administradores y gestores de circuito del lote (antes, solo los gestores de circuito veían la pestaña) |
 | Lote → pestaña «e-RAEE» ✅ | Formulario del movimiento (propuesto con las respuestas del donante mientras no se guarda), lo que hay que corregir y revisar, las líneas a declarar, los dispositivos y la descarga | La ven los usuarios de la organización; editan y descargan los autorizados a declarar |
 
@@ -380,6 +381,32 @@ donante.
    de entregador y la dirección de recogida.
 4. **Sigue el flujo de siempre:** recogida, inventario, el donante confirma
    los equipos en su página y se prepara la declaración.
+
+### Lo recibido frente a lo ofrecido: el donante acepta o indica diferencias
+
+La página del donante ya existía: lista los equipos que la organización ha
+registrado al recibirlos (lo que de verdad ha llegado) y el donante los
+aceptaba con un enlace (`AcceptDonorView`, que marcaba `reconciliation` y
+avisaba a los suscritos al lote). Ahora es un formulario en la misma página,
+con un **comentario** opcional y dos botones:
+
+- **Aceptar**, con o sin comentario: marca `reconciliation` y avisa como
+  antes (si la organización usa e-RAEE, pasa antes por sus preguntas). El
+  aviso lleva el comentario.
+- **Indicar diferencias**, con el comentario obligatorio (faltan equipos,
+  hay equipos que no son suyos...): guarda la fecha en `Donor.differences`,
+  avisa por correo y no acepta. Las diferencias se aclaran fuera de
+  DeviceHub (correo, teléfono); después el donante acepta desde la misma
+  página. La fecha se conserva como constancia.
+
+Avisa a los suscritos al lote y, si viene de una oferta, a quien invitó al
+donante. La pestaña Donante muestra el estado (aceptado, diferencias por
+aclarar o pendiente) y el comentario; Participantes marca las diferencias, y
+la pestaña e-RAEE avisa mientras no se acepte. Abrir el enlace antiguo de
+aceptar ya no acepta (lleva a la página): así ningún programa que abra
+enlaces puede aceptar por el donante. No se genera un albarán de recepción:
+la propia lista de la página hace ese papel, y el número de albarán o DI va
+en el movimiento e-RAEE.
 
 Estados: invitada, pendiente (enviada por el donante), aceptada y
 rechazada. Una oferta aceptada no se puede borrar: es parte de la historia
@@ -585,7 +612,8 @@ día. Crea:
 - La oferta aceptada como lote «Donación Empresa Ejemplo»: 10 portátiles y 3
   sobremesas, el donante ya ha confirmado y el movimiento guardado. Está
   listo para descargar la hoja.
-- El lote `donante-orgB` con 3 equipos y un donante que aún no ha confirmado.
+- El lote `donante-orgB` con 3 equipos y un donante que ha indicado una
+  diferencia (ofreció 4) y aún no ha aceptado.
 - El lote de salida «Venta Botiga Exemple»: 6 de los portátiles donados,
   hacia una tienda de segunda mano.
 

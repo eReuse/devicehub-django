@@ -1,0 +1,7 @@
+{% load i18n %}
+<p>
+  {% blocktranslate with email=donor.email lot=lot.name %}The donor {{ email }} has checked the devices received in lot {{ lot }} and reports differences with what it offered:{% endblocktranslate %}
+</p>
+<blockquote>{{ donor.comment|linebreaksbr }}</blockquote>
+<p>{% translate "Contact the donor to clarify them. The donor can accept the lot afterwards. Its details are on this page:" %}</p>
+<p><a href="{{ donor_url }}">{{ donor_url }}</a></p>

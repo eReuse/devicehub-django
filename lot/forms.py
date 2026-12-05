@@ -251,6 +251,30 @@ class AddDonorForm(forms.Form):
         return
 
 
+class DonorAnswerForm(forms.ModelForm):
+    """The donor accepts the devices received, with an optional comment,
+    or reports differences with what it offered, explained in the
+    comment."""
+
+    class Meta:
+        model = Donor
+        fields = ['comment']
+        widgets = {'comment': forms.Textarea(attrs={'rows': 3})}
+        help_texts = {'comment': _(
+            "Optional when you accept. To report differences, explain them: for example, "
+            "devices that you offered and are missing, or devices that are not yours.")}
+
+    def __init__(self, *args, differences=False, **kwargs):
+        self.differences = differences
+        super().__init__(*args, **kwargs)
+
+    def clean_comment(self):
+        comment = self.cleaned_data['comment'].strip()
+        if self.differences and not comment:
+            raise ValidationError(_("Explain the differences in the comment."))
+        return comment
+
+
 class OfferInviteForm(forms.ModelForm):
     class Meta:
         model = DonationOffer

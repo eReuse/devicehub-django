@@ -32,7 +32,7 @@ from eraee.models import (
     WasteCatalogEntry,
 )
 from lot.models import DonationOffer, Donor
-from lot.views import DashboardLotMixing, SubmitOfferMixin
+from lot.views import DashboardLotMixing, DonorAnswerMixin, SubmitOfferMixin
 
 logger = logging.getLogger('django')
 
@@ -182,7 +182,7 @@ class DonorDeclarationMixin:
             return DonorWasteDeclaration(donor=self.donor)
 
 
-class DonorAnswerView(EraeeEnabledMixin, DonorDeclarationMixin, FormView):
+class DonorAnswerView(EraeeEnabledMixin, DonorDeclarationMixin, DonorAnswerMixin, FormView):
     """The questions on the donor web page, before accepting the lot. No
     login: like the rest of the donor web, the link is the credential."""
 
@@ -213,7 +213,8 @@ class DonorAnswerView(EraeeEnabledMixin, DonorDeclarationMixin, FormView):
         declaration.save()
         logger.info(f"Donor {self.donor.id} answered the e-RAEE questions of lot {self.donor.lot_id}.")
         # Go on with the usual acceptance: reconciliation and notifications.
-        return redirect('lot:accept_donor', self.donor.lot_id, self.donor.id)
+        self.accept_donor(self.donor)
+        return redirect('lot:web_donor', self.donor.lot_id, self.donor.id)
 
 
 class OfferAnswerView(EraeeEnabledMixin, SubmitOfferMixin, FormView):

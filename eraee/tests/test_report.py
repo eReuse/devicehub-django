@@ -4,6 +4,7 @@
 from decimal import Decimal
 
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from device.models import DeviceType
 from device.product_cache import ProductCache
@@ -272,6 +273,19 @@ class ValidateTest(ReportTestCase):
         DonorWasteDeclaration.objects.create(donor=self.donor, **dict(WASTE_ANSWERS, estimated_units=40))
         issues = report.validate(self.lot, self.movement())
         self.assertIn("The donor said about 40 devices and the lot has 3.", messages(issues, 'warning'))
+
+    def test_donor_differences(self):
+        self.add(n=1)
+        message = ("The donor reported differences with what it offered, and has not "
+                   "accepted the devices yet: see the Donor tab.")
+        self.donor.differences = timezone.now()
+        self.donor.save()
+        movement = self.movement()
+        self.assertIn(message, messages(report.validate(self.lot, movement), 'warning'))
+        # Clarified and accepted, it is only a record.
+        self.donor.reconciliation = timezone.now()
+        self.donor.save()
+        self.assertNotIn(message, messages(report.validate(self.lot, movement)))
 
     def test_devices_without_serial(self):
         self.add(serial='', n=2)

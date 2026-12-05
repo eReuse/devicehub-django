@@ -125,18 +125,31 @@
       {% if not object.reconciliation %}
       <div class="row mt-4">
         <div class="col">
-          <div class="form-actions-no-box">
-            {% if object.lot.owner|eraee_active %}
-            <a class="btn btn-secondary" href="{% url 'eraee:donor_answer' object.lot.id object.id %}">{% trans 'Accept' %}</a>
-            {% else %}
-            <a class="btn btn-secondary" href="{% url 'lot:accept_donor' object.lot.id object.id %}">{% trans 'Accept' %}</a>
-            {% endif %}
+          {% if object.differences %}
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            {% blocktranslate with date=object.differences|date:"SHORT_DATE_FORMAT" %}On {{ date }} you reported differences with what you offered. The organization will contact you to clarify them; then you can accept the devices.{% endblocktranslate %}
           </div>
+          {% endif %}
+          <p>{% translate "These are the devices that the organization has received. Accept them if they are what you handed over. If something is different from what you offered, explain it in the comment and report the differences: the organization will contact you." %}</p>
+          <form method="post" action="{% url 'lot:web_donor' object.lot.id object.id %}">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            <div class="form-actions-no-box d-flex flex-wrap gap-2">
+              <button type="submit" name="accept" class="btn btn-primary">{% translate 'Accept' %}</button>
+              <button type="submit" name="differences" class="btn btn-outline-secondary">{% translate 'Report differences' %}</button>
+            </div>
+          </form>
         </div>
       </div>
       {% else %}
       <div class="row mt-4">
         <div class="col">
+          <div class="alert alert-success">
+            <i class="bi bi-check-circle me-1"></i>
+            {% blocktranslate with date=object.reconciliation|date:"SHORT_DATE_FORMAT" %}You accepted the devices on {{ date }}.{% endblocktranslate %}
+            {% if object.comment %}<div class="mt-2"><strong>{% translate "Your comment" %}:</strong><br>{{ object.comment|linebreaksbr }}</div>{% endif %}
+          </div>
           <div class="form-actions-no-box">
             <a class="btn btn-secondary" href="{# url 'lot:impact_doc_donor' object.lot.id object.id #}" onclick="alert('This feature is not implemented yet.');">{% trans 'Impact Report' %}</a>
           </div>

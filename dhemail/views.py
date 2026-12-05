@@ -148,6 +148,19 @@ class OfferSubmittedEmail(NotifyEmail):
         return context
 
 
+class DonorAnswerEmail(NotifyEmail):
+    """To who manages an incoming lot: the donor accepted the devices
+    received, or reported differences with what it offered."""
+    donor = None
+
+    def get_email_context(self, user):
+        context = super().get_email_context(user)
+        path = reverse_lazy("lot:del_donor", args=[self.donor.lot_id])
+        context['donor'] = self.donor
+        context['donor_url'] = f"{context['protocol']}://{context['domain']}{path}"
+        return context
+
+
 class BeneficiaryEmail(NotifyEmail):
 
     def get_email_context(self, user):

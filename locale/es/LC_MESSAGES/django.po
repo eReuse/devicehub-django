@@ -4238,3 +4238,63 @@ msgstr "Copiar al portapapeles"
 #: lot/templates/donor.html:48
 msgid "Contact and pickup"
 msgstr "Contacto y recogida"
+
+msgid "Comment"
+msgstr "Comentario"
+
+msgid "Differences reported"
+msgstr "Diferencias indicadas"
+
+msgid "Optional when you accept. To report differences, explain them: for example, devices that you offered and are missing, or devices that are not yours."
+msgstr "Opcional si aceptas. Para indicar diferencias, explícalas: por ejemplo, equipos que ofreciste y faltan, o equipos que no son tuyos."
+
+msgid "Explain the differences in the comment."
+msgstr "Explica las diferencias en el comentario."
+
+msgid "The donor reported differences with what it offered, and has not accepted the devices yet: see the Donor tab."
+msgstr "El donante indicó diferencias con lo que ofreció y todavía no ha aceptado los dispositivos: véase la pestaña Donante."
+
+msgid "The donor of lot %(lot)s reports differences"
+msgstr "El donante del lote %(lot)s indica diferencias"
+
+msgid "The donor %(email)s has checked the devices received in lot %(lot)s and reports differences with what it offered:"
+msgstr "El donante %(email)s ha revisado los dispositivos recibidos en el lote %(lot)s e indica diferencias con lo que ofreció:"
+
+msgid "Contact the donor to clarify them. The donor can accept the lot afterwards. Its details are on this page:"
+msgstr "Contacta con el donante para aclararlas. Después el donante podrá aceptar el lote. Sus datos están en esta página:"
+
+msgid "Donor's comment:"
+msgstr "Comentario del donante:"
+
+msgid "On %(date)s you reported differences with what you offered. The organization will contact you to clarify them; then you can accept the devices."
+msgstr "El %(date)s indicaste diferencias con lo que ofreciste. La organización se pondrá en contacto contigo para aclararlas; después podrás aceptar los equipos."
+
+msgid "These are the devices that the organization has received. Accept them if they are what you handed over. If something is different from what you offered, explain it in the comment and report the differences: the organization will contact you."
+msgstr "Estos son los equipos que ha recibido la organización. Acéptalos si son los que entregaste. Si algo no coincide con lo que ofreciste, explícalo en el comentario e indica las diferencias: la organización se pondrá en contacto contigo."
+
+msgid "Report differences"
+msgstr "Indicar diferencias"
+
+msgid "You accepted the devices on %(date)s."
+msgstr "Aceptaste los equipos el %(date)s."
+
+msgid "Your comment"
+msgstr "Tu comentario"
+
+msgid "Donor's confirmation"
+msgstr "Confirmación del donante"
+
+msgid "The donor accepted the devices on %(date)s."
+msgstr "El donante aceptó los dispositivos el %(date)s."
+
+msgid "It had reported differences on %(date)s."
+msgstr "Había indicado diferencias el %(date)s."
+
+msgid "On %(date)s the donor reported differences with what it offered. Clarify them with the donor: it can accept the devices afterwards."
+msgstr "El %(date)s el donante indicó diferencias con lo que ofreció. Acláralas con el donante: después podrá aceptar los dispositivos."
+
+msgid "The donor has not accepted the devices yet."
+msgstr "El donante todavía no ha aceptado los dispositivos."
+
+msgid "Differences to clarify"
+msgstr "Diferencias por aclarar"
