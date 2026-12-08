@@ -10,7 +10,9 @@ from utils.constants import STR_EXTEND_SIZE
 
 # Minimal state every institution has; new devices start in it (order=1).
 # State names are user-defined data, so they are never translated.
-INITIAL_STATE = "INBOX"
+# Institutions created before this name keep their "INBOX" state (see
+# migration 0005, which must keep that value).
+INITIAL_STATE = "RECEIVED"
 
 class State(models.Model):
     """Current workflow state of a product, one row per (institution, root).
