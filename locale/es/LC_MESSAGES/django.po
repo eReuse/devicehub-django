@@ -702,6 +702,10 @@ msgstr "Subir foto"
 msgid "Upload Web Form"
 msgstr "Subir formulario web"
 
+#: dashboard/sidebar.py:54
+msgid "Fill in form"
+msgstr "Rellenar formulario"
+
 #: dashboard/templates/base.html:287
 msgid "Search your device"
 msgstr "Buscar dispositivos"

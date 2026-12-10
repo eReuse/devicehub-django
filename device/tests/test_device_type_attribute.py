@@ -126,7 +126,7 @@ class NewDeviceSuggestionsTest(TestCase):
         self.client.login(email="user@test.com", password="pass1234")
 
     def test_suggestions_come_from_the_database(self):
-        r = self.client.get(reverse('product:add'))
+        r = self.client.get(reverse('evidence:form'))
         self.assertEqual(r.status_code, 200)
         self.assertEqual(
             r.context['device_suggestions'],
@@ -135,13 +135,13 @@ class NewDeviceSuggestionsTest(TestCase):
 
     def test_suggestions_follow_attribute_order(self):
         DeviceTypeAttribute.objects.filter(name="weight").update(order=0)
-        r = self.client.get(reverse('product:add'))
+        r = self.client.get(reverse('evidence:form'))
         self.assertEqual(
             r.context['device_suggestions']["Container"], ["weight", "red chairs"]
         )
 
     def test_select_shows_label_but_keeps_name_as_value(self):
-        r = self.client.get(reverse('product:add'))
+        r = self.client.get(reverse('evidence:form'))
         choices = r.context['form'].fields['type'].choices
         self.assertIn(("Container", "Bag"), choices)
 
@@ -149,12 +149,12 @@ class NewDeviceSuggestionsTest(TestCase):
         other = make_institution("Other")
         other_type = DeviceType.objects.create(institution=other, name="Pallet")
         DeviceTypeAttribute.objects.create(device_type=other_type, name="high")
-        r = self.client.get(reverse('product:add'))
+        r = self.client.get(reverse('evidence:form'))
         self.assertNotIn("Pallet", r.context['device_suggestions'])
 
     def test_type_without_attributes_suggests_nothing(self):
         DeviceType.objects.create(institution=self.institution, name="Pallet")
-        r = self.client.get(reverse('product:add'))
+        r = self.client.get(reverse('evidence:form'))
         self.assertEqual(r.context['device_suggestions']["Pallet"], [])
 
 

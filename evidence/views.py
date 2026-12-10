@@ -34,10 +34,8 @@ from lot.models import DeviceBeneficiary, DeviceLot
 
 class ListEvidencesView(DashboardView, SingleTableView):
     template_name = "evidences.html"
-    section = "evidences"
     table_class = EvidenceTable
-    title = _("Evidences")
-    breadcrumb = [(_("Evidences"), None)]
+    sidebar_entry = "evidences.list"
     paginate_by = 13
 
     def get_queryset(self):
@@ -46,9 +44,7 @@ class ListEvidencesView(DashboardView, SingleTableView):
 
 class UploadView(DashboardView, FormView):
     template_name = "upload.html"
-    section = "evidences"
-    title = _("Upload Evidence")
-    breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Upload"), None)]
+    sidebar_entry = "evidences.json"
     success_url = reverse_lazy('evidence:list')
     form_class = UploadForm
 
@@ -74,9 +70,7 @@ class UploadView(DashboardView, FormView):
 
 class ImportView(DashboardView, FormView):
     template_name = "upload.html"
-    section = "evidences"
-    title = _("Import Evidence")
-    breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Import"), None)]
+    sidebar_entry = "evidences.spreadsheet"
     success_url = reverse_lazy('evidence:list')
     form_class = ImportForm
 
@@ -98,9 +92,7 @@ class ImportView(DashboardView, FormView):
 
 class ImportPhotoView(DashboardView, FormView):
     template_name = "upload.html"
-    section = "evidences"
-    title = _("Import Photo Evidence")
-    breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Photo"), None)]
+    sidebar_entry = "evidences.photo"
     success_url = reverse_lazy('evidence:list')
     form_class = PhotoForm
 
@@ -122,9 +114,9 @@ class ImportPhotoView(DashboardView, FormView):
 
 class EvidenceView(DashboardView, FormView):
     template_name = "ev_details.html"
-    section = "evidences"
     title = _("Evidences")
-    breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Details"), None)]
+    breadcrumb = [(_("Details"), None)]
+    sidebar_entry = "evidences.list"
     success_url = reverse_lazy('evidence:list')
     form_class = UserAliasForm
 
@@ -326,9 +318,9 @@ class CredentialDetailView(DetailView):
 
 class EraseServerView(DashboardView, FormView):
     template_name = "ev_details.html"
-    section = "evidences"
     title = _("Evidences")
-    breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Details"), None)]
+    breadcrumb = [(_("Details"), None)]
+    sidebar_entry = "evidences.list"
     success_url = reverse_lazy('evidence:list')
     form_class = EraseServerForm
 

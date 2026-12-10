@@ -365,7 +365,7 @@ class NewDeviceViewFormKwargsTest(TestCase):
         self.client.login(username="admin@test.com", password="pass1234")
 
     def test_no_db_types_leaves_choices_empty(self):
-        url = reverse('product:add')
+        url = reverse('evidence:form')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         form = response.context['form']
@@ -374,7 +374,7 @@ class NewDeviceViewFormKwargsTest(TestCase):
     def test_with_db_types_uses_db(self):
         DeviceType.objects.create(institution=self.institution, name="Tablet")
         DeviceType.objects.create(institution=self.institution, name="Phone")
-        url = reverse('product:add')
+        url = reverse('evidence:form')
         response = self.client.get(url)
         self.assertEqual(response.status_code, 200)
         form = response.context['form']
@@ -384,7 +384,7 @@ class NewDeviceViewFormKwargsTest(TestCase):
     def test_db_types_from_other_institution_not_used(self):
         other = make_institution("Other")
         DeviceType.objects.create(institution=other, name="OnlyOther")
-        url = reverse('product:add')
+        url = reverse('evidence:form')
         response = self.client.get(url)
         form = response.context['form']
         self.assertEqual(form.fields['type'].choices, [])
@@ -396,7 +396,7 @@ class NewDeviceViewFormKwargsTest(TestCase):
         dt1.save()
         dt2.order = 1
         dt2.save()
-        url = reverse('product:add')
+        url = reverse('evidence:form')
         response = self.client.get(url)
         form = response.context['form']
         choices = form.fields['type'].choices

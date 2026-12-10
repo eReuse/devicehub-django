@@ -47,8 +47,7 @@ class AdminView(DashboardView):
 
 class PanelView(AdminView, TemplateView):
     template_name = "admin_panel.html"
-    title = _("Admin")
-    breadcrumb = [(_("admin"), None)]
+    sidebar_entry = "admin.panel"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -57,8 +56,7 @@ class PanelView(AdminView, TemplateView):
 
 class UsersView(AdminView, SingleTableView):
     template_name = "admin_users.html"
-    title = _("Users")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), None)]
+    sidebar_entry = "admin.users"
     table_class = UserTable
 
     def get_queryset(self):
@@ -71,8 +69,9 @@ class UsersView(AdminView, SingleTableView):
 
 class CreateUserView(AdminView, NotifyActivateUserByEmail, CreateView):
     template_name = "user.html"
-    title = _("User")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("New user"), None)]
+    title = _("New user")
+    breadcrumb = [(_("New user"), None)]
+    sidebar_entry = "admin.users"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -97,7 +96,8 @@ class CreateUserView(AdminView, NotifyActivateUserByEmail, CreateView):
 class DeleteUserView(AdminView, DeleteView):
     template_name = "delete_user.html"
     title = _("Delete user")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("Delete user"), None)]
+    breadcrumb = [(_("Delete user"), None)]
+    sidebar_entry = "admin.users"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -114,7 +114,8 @@ class DeleteUserView(AdminView, DeleteView):
 class EditUserView(AdminView, UpdateView):
     template_name = "user.html"
     title = _("Edit user")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("Edit user"), None)]
+    breadcrumb = [(_("Edit user"), None)]
+    sidebar_entry = "admin.users"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -132,8 +133,7 @@ class EditUserView(AdminView, UpdateView):
 
 class LotTagPanelView(AdminView, TemplateView):
     template_name = "lot_tag_panel.html"
-    title = _("Lot Groups Panel")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Lot Groups"), None)]
+    sidebar_entry = "admin.lot_groups"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -147,7 +147,8 @@ class LotTagPanelView(AdminView, TemplateView):
 class AddLotTagView(AdminView, CreateView):
     template_name = "lot_tag_panel.html"
     title = _("New lot group Definition")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Lot Groups"), reverse_lazy("admin:tag_panel")), (_("New lot tag"), None)]
+    breadcrumb = [(_("New lot tag"), None)]
+    sidebar_entry = "admin.lot_groups"
     success_url = reverse_lazy('admin:tag_panel')
     model = LotTag
     fields = ('name',)
@@ -167,6 +168,7 @@ class AddLotTagView(AdminView, CreateView):
 
 
 class DeleteLotTagView(AdminView, DeleteView):
+    sidebar_entry = "admin.lot_groups"
     model = LotTag
     success_url = reverse_lazy('admin:tag_panel')
 
@@ -196,6 +198,7 @@ class DeleteLotTagView(AdminView, DeleteView):
 
 
 class UpdateLotTagView(AdminView, UpdateView):
+    sidebar_entry = "admin.lot_groups"
     model = LotTag
     template_name = 'lot_tag_panel.html'
     fields = ['name']
@@ -255,8 +258,8 @@ class UpdateLotTagOrderView(AdminView, TemplateView):
 class InstitutionView(AdminView, UpdateView):
     template_name = "institution.html"
     title = _("Edit institution")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Edit Institution"), None)]
-    section = "admin"
+    breadcrumb = [(_("Edit Institution"), None)]
+    sidebar_entry = "admin.panel"
     subtitle = _('Edit your institution settings')
     model = Institution
     success_url = reverse_lazy('admin:panel')
@@ -292,15 +295,15 @@ class StateDefinitionContextMixin(ContextMixin):
 
 class StatesPanelView(AdminView, StateDefinitionContextMixin, TemplateView):
     template_name = "states_panel.html"
-    title = _("States Panel")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("States"), None)]
+    sidebar_entry = "admin.states"
     help_page = "admin/#states"
 
 
 class AddStateDefinitionView(AdminView, StateDefinitionContextMixin, CreateView):
     template_name = "states_panel.html"
     title = _("New State Definition")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("States"), reverse_lazy("admin:states_panel")), (_("New state"), None)]
+    breadcrumb = [(_("New state"), None)]
+    sidebar_entry = "admin.states"
     success_url = reverse_lazy('admin:states_panel')
     model = StateDefinition
     fields = ('state', 'description')
@@ -324,6 +327,7 @@ class AddStateDefinitionView(AdminView, StateDefinitionContextMixin, CreateView)
 
 
 class DeleteStateDefinitionView(AdminView, StateDefinitionContextMixin, DeleteView):
+    sidebar_entry = "admin.states"
     model = StateDefinition
     success_url = reverse_lazy('admin:states_panel')
 
@@ -393,6 +397,7 @@ class UpdateStateOrderView(AdminView, TemplateView):
 
 
 class UpdateStateDefinitionView(AdminView, UpdateView):
+    sidebar_entry = "admin.states"
     model = StateDefinition
     template_name = 'states_panel.html'
     fields = ['state', 'description']
@@ -423,7 +428,8 @@ class InstitutionLabelCustomizationView(AdminView, UpdateView):
     form_class = InstitutionLabelSettingsForm
     template_name = 'label_settings.html'
     success_url = reverse_lazy('admin:panel')
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Label Settings"), None)]
+    breadcrumb = [(_("Label Settings"), None)]
+    sidebar_entry = "admin.panel"
     title = _("Edit Label")
     subtitle = _('Manage your label settings')
 
@@ -455,18 +461,14 @@ class DeviceTypeContextMixin(ContextMixin):
 
 class DeviceTypesPanelView(AdminView, DeviceTypeContextMixin, TemplateView):
     template_name = "device_types_panel.html"
-    title = _("Product Types Panel")
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Product Types"), None)]
+    sidebar_entry = "admin.product_types"
 
 
 class AddDeviceTypeView(AdminView, DeviceTypeContextMixin, CreateView):
     template_name = "device_types_panel.html"
     title = _("New Product Type")
-    breadcrumb = [
-        (_("Admin"), reverse_lazy("admin:panel")),
-        (_("Product Types"), reverse_lazy("admin:devicetypes_panel")),
-        (_("New product type"), None),
-    ]
+    breadcrumb = [(_("New product type"), None)]
+    sidebar_entry = "admin.product_types"
     success_url = reverse_lazy('admin:devicetypes_panel')
     model = DeviceType
     fields = ('name', 'label', 'icon')
@@ -487,6 +489,7 @@ class AddDeviceTypeView(AdminView, DeviceTypeContextMixin, CreateView):
 
 
 class DeleteDeviceTypeView(AdminView, DeviceTypeContextMixin, SuccessMessageMixin, DeleteView):
+    sidebar_entry = "admin.product_types"
     model = DeviceType
     success_url = reverse_lazy('admin:devicetypes_panel')
 
@@ -523,6 +526,7 @@ class UpdateDeviceTypeOrderView(AdminView, TemplateView):
 
 
 class UpdateDeviceTypeView(AdminView, UpdateView):
+    sidebar_entry = "admin.product_types"
     model = DeviceType
     template_name = 'device_types_panel.html'
     fields = ['name', 'label', 'icon']
@@ -575,11 +579,6 @@ class DeviceTypeAttributeContextMixin(ContextMixin):
         context.update({
             "device_type": self.device_type,
             "attributes": self.device_type.attributes.all(),
-            "breadcrumb": [
-                (_("Admin"), reverse('admin:panel')),
-                (_("Product Types"), reverse('admin:devicetypes_panel')),
-                (self.device_type.display_name, None),
-            ],
         })
         return context
 
@@ -587,15 +586,23 @@ class DeviceTypeAttributeContextMixin(ContextMixin):
 class DeviceTypeAttributesPanelView(
     AdminWriteView, DeviceTypeAttributeContextMixin, TemplateView
 ):
+    sidebar_entry = "admin.product_types"
     template_name = "device_type_attributes_panel.html"
     title = _("Product Type Attributes")
+
+    def get_breadcrumb(self):
+        return [(self.device_type.display_name, None)]
 
 
 class AddDeviceTypeAttributeView(
     AdminWriteView, DeviceTypeAttributeContextMixin, CreateView
 ):
+    sidebar_entry = "admin.product_types"
     template_name = "device_type_attributes_panel.html"
     title = _("New Attribute")
+
+    def get_breadcrumb(self):
+        return [(self.device_type.display_name, None)]
     model = DeviceTypeAttribute
     fields = ('name',)
 
@@ -631,6 +638,7 @@ class DeviceTypeAttributeScopedMixin:
 class UpdateDeviceTypeAttributeView(
     AdminWriteView, DeviceTypeAttributeScopedMixin, UpdateView
 ):
+    sidebar_entry = "admin.product_types"
     template_name = 'device_type_attributes_panel.html'
     fields = ['name']
     pk_url_kwarg = 'pk'
@@ -652,6 +660,7 @@ class UpdateDeviceTypeAttributeView(
 class DeleteDeviceTypeAttributeView(
     AdminWriteView, DeviceTypeAttributeScopedMixin, SuccessMessageMixin, DeleteView
 ):
+    sidebar_entry = "admin.product_types"
 
     def get_success_message(self, cleaned_data):
         return _("Attribute {} has been deleted").format(self.object.name)
@@ -713,7 +722,8 @@ class DPPConfigurationView(AdminView, UpdateView):
     template_name = "dpp_settings.html"
     model = InstitutionDPPSettings
     form_class = InstitutionDPPSettingsForm
-    breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Digital Product Passport"), None)]
+    breadcrumb = [(_("Digital Product Passport"), None)]
+    sidebar_entry = "admin.panel"
     title = _("Integration & Digital Product Passports")
     subtitle = _("Manage schemas, conformity claims, and automated traceability")
 

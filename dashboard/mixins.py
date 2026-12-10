@@ -8,6 +8,8 @@ from django.views.generic.base import TemplateView
 from device.models import Device, DeviceType
 from evidence.models import SystemProperty, RootAlias
 from lot.models import LotTag
+from dashboard.sidebar import build_sidebar, find_path
+from dashboard.sidebar import breadcrumb as sidebar_breadcrumb
 from action.models import StateDefinition
 from dashboard.help import help_url
 from dashboard.tables import DeviceTable
@@ -33,10 +35,17 @@ class Http403(PermissionDenied):
 class DashboardView(LoginRequiredMixin):
     login_url = "/login/"
     template_name = "dashboard.html"
-    breadcrumb = None # Tuple of string and link. Link can be None
+    # Crumbs of the view after those of its sidebar entry, as (label, link)
+    # pairs; the link can be None. A view outside the sidebar gives all of
+    # them.
+    breadcrumb = None
+    # Empty for the page of a sidebar entry, which takes the entry's label.
     title = ""
     subtitle = ""
-    section = ""
+    # Key of the sidebar entry the view belongs to, e.g. "admin.states" (see
+    # dashboard.sidebar). It marks the entry as active and gives the first
+    # crumbs and the default title.
+    sidebar_entry = ""
     # Page of the help site for this view, e.g. "admin/#states". Empty means
     # there is no contextual help link for the view.
     help_page = ""
@@ -46,13 +55,19 @@ class DashboardView(LoginRequiredMixin):
         lot_tags = LotTag.objects.filter(
             owner=self.request.user.institution,
         ).order_by('order')
+        sidebar_entry = self.get_sidebar_entry()
+        path = find_path(
+            build_sidebar(self.request.user, lot_tags), sidebar_entry)
+        breadcrumb = self.get_breadcrumb()
+        if path:
+            breadcrumb = sidebar_breadcrumb(path, breadcrumb)
         context.update({
             "commit_id": settings.COMMIT,
-            'title': self.title,
+            'title': self.title or (path[-1].label if path else ""),
             'subtitle': self.subtitle,
-            'breadcrumb': self.breadcrumb,
+            'breadcrumb': breadcrumb,
             # 'icon': self.icon,
-            'section': self.section,
+            'sidebar_entry': sidebar_entry,
             'help_url': help_url(self.help_page) if self.help_page else "",
             'help_home_url': help_url(),
             'path': resolve(self.request.path).view_name,
@@ -61,6 +76,13 @@ class DashboardView(LoginRequiredMixin):
             'unassigned_count': self.get_unassigned_count()
         })
         return context
+
+    def get_sidebar_entry(self):
+        return self.sidebar_entry
+
+    def get_breadcrumb(self):
+        """Crumbs of the view after those of its sidebar entry."""
+        return self.breadcrumb
 
     def get_unassigned_count(self):
         """Inbox badge value, held in the user's session.

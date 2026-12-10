@@ -9,15 +9,24 @@
 #     path('', include(router.urls)),
 # ]
 from django.urls import path
+from django.views.generic import RedirectView
+from device.views import NewDeviceView
 from evidence import views
 
 app_name = 'evidence'
 
 urlpatterns = [
     path("", views.ListEvidencesView.as_view(), name="list"),
-    path("upload", views.UploadView.as_view(), name="upload"),
-    path("import", views.ImportView.as_view(), name="import"),
+    # The ways of adding evidence, as in the Evidences menu.
+    path("json", views.UploadView.as_view(), name="json"),
+    path("spreadsheet", views.ImportView.as_view(), name="spreadsheet"),
     path("photo", views.ImportPhotoView.as_view(), name="photo"),
+    path("form", NewDeviceView.as_view(), name="form"),
+    # Former addresses, kept so that bookmarks and links still work.
+    path("upload", RedirectView.as_view(
+        pattern_name="evidence:json", permanent=True, query_string=True)),
+    path("import", RedirectView.as_view(
+        pattern_name="evidence:spreadsheet", permanent=True, query_string=True)),
     path("<uuid:pk>", views.EvidenceView.as_view(), name="details"),
     path("<uuid:pk>/eraseserver", views.EraseServerView.as_view(), name="erase_server"),
     path("<uuid:pk>/download", views.DownloadEvidenceView.as_view(), name="download"),

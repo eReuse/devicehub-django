@@ -73,8 +73,7 @@ class DeviceLogMixin(DashboardView):
 class NewDeviceView(DashboardView, FormView):
     template_name = "new_device.html"
     success_url = reverse_lazy('dashboard:unassigned')
-    title = _("New Product")
-    breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("New Product"), None)]
+    sidebar_entry = "evidences.form"
     success_url = reverse_lazy('dashboard:unassigned')
     form_class = DeviceMainForm
 
@@ -91,7 +90,7 @@ class NewDeviceView(DashboardView, FormView):
             for dt in self.device_types
         }
 
-        context['subtitle'] = self.title
+        context['subtitle'] = context['title']
         return context
 
     @cached_property
@@ -122,6 +121,7 @@ class EditDeviceView(DashboardView, UpdateView):
     template_name = "new_device.html"
     title = _("Update Product")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("Update Product"), None)]
+    sidebar_entry = "dashboard"
     success_url = reverse_lazy('dashboard:unassigned_devices')
     model = SystemProperty
 
@@ -141,6 +141,7 @@ class DetailsView(DashboardView, TemplateView ):
     template_name = "details.html"
     title = _("Product")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("Details"), None)]
+    sidebar_entry = "dashboard"
     table_class = EvidenceTable
 
     def get(self, request, *args, **kwargs):
@@ -319,6 +320,7 @@ class AddUserPropertyView(DeviceLogMixin, CreateView):
     template_name = "new_user_property.html"
     title = _("New User Property")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("New Property"), None)]
+    sidebar_entry = "dashboard"
     model = UserProperty
     fields = ("key", "value")
 
@@ -370,6 +372,7 @@ class UpdateUserPropertyView(DeviceLogMixin, UpdateView):
     template_name = "new_user_property.html"
     title = _("Update User Property")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("Update Property"), None)]
+    sidebar_entry = "dashboard"
     model = UserProperty
     fields = ("key", "value")
 
@@ -446,6 +449,7 @@ class DeleteUserPropertyView(DeviceLogMixin, DeleteView):
 
 
 class DeviceBulkLabelView(DashboardView, ListView):
+    sidebar_entry = "dashboard"
     model = Device
     template_name = 'bulk_labels.html'
     context_object_name = 'devices'

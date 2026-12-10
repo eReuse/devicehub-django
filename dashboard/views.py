@@ -23,6 +23,7 @@ from dashboard.mixins import (
     DeviceTableMixin,
     InventaryMixin,
 )
+from dashboard.sidebar import lot_group_key
 from dashboard.tables import ProductCacheTable
 from device.models import Device, DeviceType
 from device.product_cache import ProductCache
@@ -362,9 +363,7 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
 
 
 class UnassignedDevicesView(FilteredProductCacheMixin):
-    section = _("Inbox")
-    title = _("Inbox")
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Inbox'), None)]
+    sidebar_entry = "inbox"
     export_name = "inbox_devices"
     allow_lot_filter = False
 
@@ -381,9 +380,9 @@ class UnassignedDevicesView(FilteredProductCacheMixin):
 
 
 class AllDevicesView(FilteredProductCacheMixin):
-    section = _("All")
     title = _("All Products")
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('All'), None)]
+    breadcrumb = [(_("All Products"), None)]
+    sidebar_entry = "dashboard"
     export_name = "all_devices"
     allow_lot_filter = True
 
@@ -392,11 +391,16 @@ class AllDevicesView(FilteredProductCacheMixin):
 
 
 class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):
-    section = "dashboard_lot"
-    breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Products'), None)]
+
     model = Lot
     export_name = 'lot_devices_export'
     allow_lot_filter = False
+
+    def get_sidebar_entry(self):
+        return lot_group_key(self.object.type_id)
+
+    def get_breadcrumb(self):
+        return [(self.object.name, None)]
 
     def get_base_chids(self):
         if getattr(self, 'object', None) is None:
@@ -414,11 +418,6 @@ class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):
         context.update({
             'title': f"{_('Lot')} {lot.name} - {_('Products')}",
             'lot': lot,
-            'breadcrumb': [
-                (_("Lots"), reverse_lazy("dashboard:unassigned")),
-                (lot.type.name, reverse_lazy("lot:tags", args=[lot.type.pk])),
-                (lot.name, None),
-            ],
             'subscripted': subscriptions.first(),
             'is_circuit_manager': subscriptions.filter(type=LotSubscription.Type.CIRCUIT_MANAGER).first(),
             'is_shop': subscriptions.filter(type=LotSubscription.Type.SHOP).first(),
@@ -429,9 +428,9 @@ class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):
 
 class SearchView(DeviceTableMixin, InventaryMixin):
     template_name = "unassigned_devices.html"
-    section = _("Search")
     title = _("Search Products")
     breadcrumb = [(_("All Products"), reverse_lazy("dashboard:all_device")), (_("Search"), None)]
+    sidebar_entry = "dashboard"
     table_order_by = ()  # override DeviceTable.Meta order_by=("-last_updated",) to preserve relevance order
 
     def _winning_match_mode(self, request):
@@ -648,9 +647,7 @@ class SearchView(DeviceTableMixin, InventaryMixin):
 
 class InventoryOverviewView(DashboardView, TemplateView):
     template_name = 'inventory_overview.html'
-    section = _("Inbox")
-    title = _("Overview")
-    breadcrumb = [(_("Dashboard"), reverse_lazy("dashboard:all_device")), (_("Overview"), None)]
+    sidebar_entry = "dashboard"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

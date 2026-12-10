@@ -1,10 +1,13 @@
 from django.urls import path
+from django.views.generic import RedirectView
 from device import views
 
 app_name = 'product'
 
 urlpatterns = [
-    path("add/", views.NewDeviceView.as_view(), name="add"),
+    # Former address of the web form, now under Evidences (evidence:form).
+    path("add/", RedirectView.as_view(
+        pattern_name="evidence:form", permanent=True, query_string=True)),
     # path("edit/<str:pk>/", views.EditDeviceView.as_view(), name="edit"),
     path("<str:pk>/", views.DetailsView.as_view(), name="details"),
     path("<str:pk>/dpp/", views.ProductDPPView.as_view(), name="dpp"),

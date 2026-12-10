@@ -435,6 +435,10 @@ msgstr "Puja full de càlcul"
 msgid "Upload Web Form"
 msgstr "Puja formulari web"
 
+#: dashboard/sidebar.py:54
+msgid "Fill in form"
+msgstr "Omplir formulari"
+
 #: dashboard/templates/base.html:203
 msgid "Search your device"
 msgstr "Cerca de dispositius"

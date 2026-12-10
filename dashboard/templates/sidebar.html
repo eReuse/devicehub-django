@@ -1,0 +1,32 @@
+{% comment %}
+The entries come from dashboard.sidebar (see the sidebar template tag).
+A group title only expands or collapses its entries; the group is shown
+expanded when one of its entries is the active one.
+{% endcomment %}
+<ul class="nav flex-column">
+  {% for entry in entries %}
+  <li class="nav-item">
+    {% if entry.url_name %}
+    <a class="admin {% if entry.key in active_keys %}active {% endif %}nav-link fw-bold" href="{{ entry.url }}">
+      <i class="bi {{ entry.icon }} icon_sidebar"></i>
+      {{ entry.label }}
+      {% if entry.key == "inbox" %}<span class="badge bg-secondary rounded-pill ms-1">{% if unassigned_count %}{{ unassigned_count }} {% endif %}</span>{% endif %}
+    </a>
+    {% else %}
+    <a class="admin {% if entry.key in active_keys %}active {% endif %}nav-link fw-bold" data-bs-toggle="collapse" data-bs-target="#ul_{{ entry.key }}" aria-expanded="false" aria-controls="ul_{{ entry.key }}" href="javascript:void()">
+      <i class="bi {{ entry.icon }} icon_sidebar"></i>
+      {{ entry.label }}
+    </a>
+    <ul class="flex-column mb-2 ul_sidebar accordion-collapse {% if entry.key in active_keys %}expanded{% else %}collapse{% endif %}" id="ul_{{ entry.key }}" data-bs-parent="#sidebarMenu">
+      {% for child in entry.children %}
+      <li class="nav-item">
+        <a class="nav-link{% if child.key in active_keys %} active2{% endif %}" href="{{ child.url }}">
+          {{ child.label }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

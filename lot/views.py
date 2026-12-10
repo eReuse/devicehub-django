@@ -20,6 +20,7 @@ from django.views.generic.edit import (
 )
 from django_tables2 import SingleTableView, RequestConfig
 from dashboard.mixins import DashboardView
+from dashboard.sidebar import lot_group_key
 from environmental_impact.models import EnvironmentalImpact
 from lot.tables import LotTable, BeneficiaryTable
 from device.models import Device
@@ -78,7 +79,7 @@ class LotSuccessUrlMixin():
 class NewLotView(LotSuccessUrlMixin, DashboardView, CreateView):
     template_name = "new_lot.html"
     title = _("New lot")
-    breadcrumb = [("lot", reverse_lazy("dashboard:unassigned")), ("New lot", None)]
+    breadcrumb = [(_("New lot"), None)]
     model = Lot
     fields = (
         "type",
@@ -87,6 +88,10 @@ class NewLotView(LotSuccessUrlMixin, DashboardView, CreateView):
         "description",
         "archived",
     )
+
+    def get_sidebar_entry(self):
+        type_pk = self.request.GET.get('type')
+        return lot_group_key(type_pk) if type_pk else "lots"
 
     def get_initial(self):
         initial = super().get_initial()
@@ -119,7 +124,8 @@ class NewLotView(LotSuccessUrlMixin, DashboardView, CreateView):
 class DeleteLotsView(LotSuccessUrlMixin, DashboardView, TemplateView ):
     template_name = "delete_lots.html"
     title = _("Delete lot/s")
-    breadcrumb = [(_("Lots"), reverse_lazy("dashboard:unassigned")), (_("Delete"), None)]
+    breadcrumb = [(_("Delete"), None)]
+    sidebar_entry = "lots"
 
     def get(self, request, *args, **kwargs):
         selected_ids = request.GET.getlist('select')
@@ -160,7 +166,7 @@ class DeleteLotsView(LotSuccessUrlMixin, DashboardView, TemplateView ):
 class EditLotView(LotSuccessUrlMixin, DashboardView, UpdateView):
     template_name = "new_lot.html"
     title = _("Edit lot")
-    breadcrumb = [(_("Lot"), reverse_lazy("dashboard:unassigned")), (_("Edit lot"), None)]
+    breadcrumb = [(_("Edit lot"), None)]
     model = Lot
     fields = (
         "type",
@@ -169,6 +175,9 @@ class EditLotView(LotSuccessUrlMixin, DashboardView, UpdateView):
         "description",
         "archived",
     )
+
+    def get_sidebar_entry(self):
+        return lot_group_key(self.object.type_id)
 
     def get_form_kwargs(self):
         pk = self.kwargs.get('pk')
@@ -197,7 +206,8 @@ class EditLotView(LotSuccessUrlMixin, DashboardView, UpdateView):
 class AddToLotView(DashboardView, FormView):
     template_name = "list_lots.html"
     title = _("Add to lots")
-    breadcrumb = [(_("Lot"), reverse_lazy("dashboard:unassigned")), (_("Add to lots"), None)]
+    breadcrumb = [(_("Add to lots"), None)]
+    sidebar_entry = "lots"
     success_url = reverse_lazy('dashboard:unassigned')
     form_class = LotsForm
 
@@ -277,8 +287,6 @@ class DelToLotView(DashboardView, View):
 
 class LotsTagsView(DashboardView, SingleTableView):
     template_name = "lots.html"
-    title = _("Lot group")
-    breadcrumb = [(_("lots"), None)]
     success_url = reverse_lazy('dashboard:unassigned')
     model = Lot
     table_class = LotTable
@@ -315,8 +323,8 @@ class LotsTagsView(DashboardView, SingleTableView):
         counts = self.get_counts()
 
         context.update({
+            # A lot group is not a lot: say so, unlike the menu entry.
             'title': _("Lot Group") + " - " + self.tag.name,
-            'breadcrumb': [(_("Lots"), reverse("dashboard:unassigned")), (self.tag.name, None)],
             'show_archived': self.show_archived,
             'search_query': self.search_query,
             'archived_count': counts['archived_count'],
@@ -325,6 +333,9 @@ class LotsTagsView(DashboardView, SingleTableView):
             'selected_tag_id': self.pk,
         })
         return context
+
+    def get_sidebar_entry(self):
+        return lot_group_key(self.tag.id)
 
     def get_counts(self):
         cache_key = f"lot_counts_{self.request.user.institution.id}_{self.tag.id}"
@@ -342,13 +353,26 @@ class LotsTagsView(DashboardView, SingleTableView):
         return counts
 
 
-class DashboardLotMixing(DashboardView):
+class LotSidebarMixin:
+    """For the views of one lot (self.lot): the sidebar marks its lot group
+    and the breadcrumb goes through the lot before the crumbs of the view."""
+
+    def get_sidebar_entry(self):
+        return lot_group_key(self.lot.type_id)
+
+    def get_breadcrumb(self):
+        lot_crumb = (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk]))
+        return [lot_crumb] + list(self.breadcrumb or [])
+
+
+class DashboardLotMixing(LotSidebarMixin, DashboardView):
     lot = None
 
     def get_context_data(self, **kwargs):
         self.pk = self.kwargs.get('pk')
-        context = super().get_context_data(**kwargs)
+        # Before super(): the sidebar entry and the crumbs need the lot.
         self.get_lot()
+        context = super().get_context_data(**kwargs)
 
         self.subscriptions = LotSubscription.objects.filter(
             lot=self.lot,
@@ -371,7 +395,6 @@ class DashboardLotMixing(DashboardView):
         donor = Donor.objects.filter(lot=self.lot).first()
         context.update({
             'lot': self.lot,
-            'breadcrumb': self.breadcrumb,
             "title": "{} {} - {}".format(_("Lot"), self.lot.name, self.title),
             'subscripted': self.subscriptions.first(),
             'is_circuit_manager': self.is_circuit_manager,
@@ -397,6 +420,7 @@ class DashboardLotMixing(DashboardView):
 class LotPropertiesView(DashboardLotMixing, TemplateView):
     template_name = "properties.html"
     title = _("Properties")
+    breadcrumb = [(_("Properties"), None)]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -407,12 +431,6 @@ class LotPropertiesView(DashboardLotMixing, TemplateView):
         )
         context.update({
             'properties': properties,
-            'breadcrumb': [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-                (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-                (_("Properties"), None),
-            ],
         })
 
         return context
@@ -421,6 +439,7 @@ class LotPropertiesView(DashboardLotMixing, TemplateView):
 class LotEnvironmentalImpactView(DashboardLotMixing, TemplateView):
     template_name = "lot_environmental_impact.html"
     title = _("Environmental Impact")
+    breadcrumb = [(_("Environmental Impact"), None)]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -436,12 +455,6 @@ class LotEnvironmentalImpactView(DashboardLotMixing, TemplateView):
             'impact': env_impact,
             'device_count': len(devices),
             'devices_with_evidence': len(devices_with_evidence),
-            'breadcrumb': [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-                (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-                (_("Environmental Impact"), None),
-            ],
         })
         return context
 
@@ -468,7 +481,7 @@ class LotEnvironmentalImpactView(DashboardLotMixing, TemplateView):
         return env_impact
 
 
-class AddLotPropertyView(DashboardView, CreateView):
+class AddLotPropertyView(LotSidebarMixin, DashboardView, CreateView):
     template_name = "new_property.html"
     title = _("Properties")
     success_url = reverse_lazy('dashboard:unassigned_devices')
@@ -499,20 +512,19 @@ class AddLotPropertyView(DashboardView, CreateView):
         context = super().get_context_data(**kwargs)
         context['lot_id'] = self.lot.id
         context["title"] = "{} - {}".format(self.title, self.lot.name)
-        context['breadcrumb'] = [
-            (_("Lots"), reverse("dashboard:unassigned")),
-            (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-            (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
+        return context
+
+    def get_breadcrumb(self):
+        return super().get_breadcrumb() + [
             (_("Properties"), reverse("lot:properties", args=[self.lot.pk])),
             (_("New property"), None),
         ]
-        return context
 
     def get_success_url(self):
         return reverse_lazy("lot:properties", args=[self.lot.id])
 
 
-class UpdateLotPropertyView(DashboardView, UpdateView):
+class UpdateLotPropertyView(LotSidebarMixin, DashboardView, UpdateView):
     template_name = "properties.html"
     title = _("Update lot Property")
     model = LotProperty
@@ -529,23 +541,17 @@ class UpdateLotPropertyView(DashboardView, UpdateView):
         if not lot_property:
             raise Http404
 
-        self._lot = lot_property.lot
-        self.success_url = reverse_lazy('lot:properties', args=[self._lot.pk])
+        self.lot = lot_property.lot
+        self.success_url = reverse_lazy('lot:properties', args=[self.lot.pk])
         kwargs = super().get_form_kwargs()
         kwargs['instance'] = lot_property
         return kwargs
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        if hasattr(self, '_lot'):
-            context['breadcrumb'] = [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self._lot.type.name, reverse("lot:tags", args=[self._lot.type.pk])),
-                (self._lot.name, reverse("dashboard:lot", args=[self._lot.pk])),
-                (_("Properties"), reverse("lot:properties", args=[self._lot.pk])),
-                (_("Update property"), None),
-            ]
-        return context
+    def get_breadcrumb(self):
+        return super().get_breadcrumb() + [
+            (_("Properties"), reverse("lot:properties", args=[self.lot.pk])),
+            (_("Update property"), None),
+        ]
 
     def form_valid(self, form):
         try:
@@ -583,6 +589,7 @@ class DeleteLotPropertyView(DashboardView, DeleteView):
 class SubscriptLotView(DashboardLotMixing, SubscriptionEmail, FormView):
     template_name = "subscription.html"
     title = _("Subscriptions")
+    breadcrumb = [(_("Subscriptions"), None)]
     form_class = LotSubscriptionForm
     lot = None
 
@@ -596,12 +603,6 @@ class SubscriptLotView(DashboardLotMixing, SubscriptionEmail, FormView):
             'lot': self.lot,
             'subscriptors': self.subscriptions,
             "action": _("Subscribe"),
-            'breadcrumb': [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-                (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-                (_("Subscriptions"), None),
-            ],
         })
         return context
 
@@ -656,16 +657,7 @@ class UnsubscriptLotView(DashboardView, TemplateView):
 class ParticipantsView(DashboardLotMixing, TemplateView):
     template_name = "participants.html"
     title = _("Participants")
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['breadcrumb'] = [
-            (_("Lots"), reverse("dashboard:unassigned")),
-            (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-            (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-            (_("Participants"), None),
-        ]
-        return context
+    breadcrumb = [(_("Participants"), None)]
 
 
 class DonorMixing(DashboardLotMixing, FormView):
@@ -711,6 +703,7 @@ class DonorMixing(DashboardLotMixing, FormView):
 
 class AddDonorView(DonorMixing, DonorEmail):
     title = _("Add Donor")
+    breadcrumb = [(_("Add Donor"), None)]
 
     def form_valid(self, form):
         form.save()
@@ -721,17 +714,12 @@ class AddDonorView(DonorMixing, DonorEmail):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["action"] = _("Add Donor")
-        context['breadcrumb'] = [
-            (_("Lots"), reverse("dashboard:unassigned")),
-            (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-            (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-            (_("Add Donor"), None),
-        ]
         return context
 
 
 class DelDonorView(DonorMixing):
     title = _("Remove Donor")
+    breadcrumb = [(_("Remove Donor"), None)]
 
     def form_valid(self, form):
         form.remove()
@@ -741,12 +729,6 @@ class DelDonorView(DonorMixing):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["action"] = _("Remove")
-        context['breadcrumb'] = [
-            (_("Lots"), reverse("dashboard:unassigned")),
-            (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-            (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-            (_("Remove Donor"), None),
-        ]
         return context
 
 
@@ -832,6 +814,7 @@ class AcceptDonorView(TemplateView, NotifyEmail):
 class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
     template_name = "beneficiaries.html"
     title = _("Beneficiaries")
+    breadcrumb = [(_("Beneficiaries"), None)]
     form_class = BeneficiaryForm
     lot = None
 
@@ -890,12 +873,6 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
             "action": _("Add"),
             "devices_to_assign": devices_to_assign,
             "devices_already_assigned": devices_already_assigned,
-            'breadcrumb': [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-                (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-                (_("Beneficiaries"), None),
-            ],
         })
         return context
 
@@ -1092,16 +1069,15 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
             'new_devices': new_devices,
             'devices': devices,
             'returned': returned,
-            'breadcrumb': [
-                (_("Lots"), reverse("dashboard:unassigned")),
-                (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
-                (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-                (_("Beneficiaries"), reverse("lot:beneficiary", args=[self.lot.pk])),
-                (self.beneficiary.email, None),
-            ],
         })
 
         return context
+
+    def get_breadcrumb(self):
+        return super().get_breadcrumb() + [
+            (_("Beneficiaries"), reverse("lot:beneficiary", args=[self.lot.pk])),
+            (self.beneficiary.email, None),
+        ]
 
     def get_lot(self):
         self.lot = get_object_or_404(
