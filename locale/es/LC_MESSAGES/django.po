@@ -2373,8 +2373,8 @@ msgstr "Este usuario es de otra institución"
 
 #: lot/forms.py:126
 #, python-format
-msgid "%(user) is already subscribed as %(type)s"
-msgstr "%(user) ya está suscrito como %(type)s"
+msgid "%(user)s is already subscribed as %(type)s"
+msgstr "%(user)s ya está suscrito como %(type)s"
 
 #: lot/forms.py:132
 #, python-format
