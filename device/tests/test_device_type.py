@@ -110,6 +110,12 @@ class DeviceTypeModelTest(TestCase):
         self.assertIn("Camera", str(dt))
         self.assertIn(self.institution.name, str(dt))
 
+    def test_display_icon_falls_back_to_the_default_of_the_type(self):
+        laptop = DeviceType.objects.create(institution=self.institution, name="Laptop")
+        self.assertEqual(laptop.display_icon, "bi-laptop")
+        laptop.icon = "bi-star"
+        self.assertEqual(laptop.display_icon, "bi-star")
+
     def test_default_ordering(self):
         DeviceType.objects.create(institution=self.institution, name="C")
         DeviceType.objects.create(institution=self.institution, name="A")

@@ -18,6 +18,7 @@ from evidence.models import (
 )
 from lot.models import DeviceBeneficiary, DeviceLot
 from user.models import Institution, LabelVersion, QRContentType
+from utils.icons import get_icon_by_type
 from utils.constants import ALGOS
 
 
@@ -881,6 +882,11 @@ class DeviceType(models.Model):
     @property
     def display_name(self):
         return self.label or self.name
+
+    @property
+    def display_icon(self):
+        # Same fallback as the device lists, for types with no icon set.
+        return self.icon or get_icon_by_type(self.name)
 
     @classmethod
     def display_map(cls, institution):

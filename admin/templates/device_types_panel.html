@@ -56,9 +56,7 @@
           {{ device_type.label }}
         </td>
         <td class="text-center">
-          {% if device_type.icon %}
-            <i class="bi {{ device_type.icon }}" title="{{ device_type.icon }}"></i>
-          {% endif %}
+          <i class="bi {{ device_type.display_icon }}" title="{{ device_type.display_icon }}"></i>
         </td>
 
         <!-- action buttons -->
