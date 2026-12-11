@@ -316,9 +316,10 @@ class AddStateDefinitionView(AdminView, StateDefinitionContextMixin, CreateView)
         except IntegrityError:
             logger.warning(f"User {self.request.user.id} attempted to create duplicate state definition '{form.instance.state}'.")
             messages.error(self.request, _("State is already defined."))
-            return self.form_invalid(form)
+            return redirect(self.success_url)
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         super().form_invalid(form)
         return redirect(self.success_url)
 
@@ -411,9 +412,10 @@ class UpdateStateDefinitionView(AdminView, UpdateView):
         except IntegrityError:
             logger.warning(f"User {self.request.user.id} attempted to rename state definition to existing name '{form.instance.state}'.")
             messages.error(self.request, _("State is already defined."))
-            return self.form_invalid(form)
+            return redirect(self.get_success_url())
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         super().form_invalid(form)
         return redirect(self.get_success_url())
 
@@ -483,6 +485,7 @@ class AddDeviceTypeView(AdminView, DeviceTypeContextMixin, CreateView):
             return redirect(self.success_url)
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         return redirect(self.success_url)
 
 
@@ -539,9 +542,10 @@ class UpdateDeviceTypeView(AdminView, UpdateView):
             return response
         except IntegrityError:
             messages.error(self.request, _("Product type is already defined."))
-            return self.form_invalid(form)
+            return redirect(self.get_success_url())
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         super().form_invalid(form)
         return redirect(self.get_success_url())
 
@@ -611,6 +615,7 @@ class AddDeviceTypeAttributeView(
             return redirect(self.get_success_url())
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         return redirect(self.get_success_url())
 
 
@@ -646,6 +651,7 @@ class UpdateDeviceTypeAttributeView(
             return redirect(self.get_success_url())
 
     def form_invalid(self, form):
+        messages.error(self.request, _("There was an error with your submission."))
         return redirect(self.get_success_url())
 
 
