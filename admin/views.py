@@ -229,27 +229,38 @@ class UpdateLotTagOrderView(AdminView, TemplateView):
     def post(self, request, *args, **kwargs):
         form = OrderingStateForm(request.POST)
 
-        if form.is_valid():
-            ordered_ids = form.cleaned_data["ordering"].split(',')
-
-            with transaction.atomic():
-                current_order = 2
-                for lookup_id in ordered_ids:
-                    lot_tag = LotTag.objects.get(id=lookup_id)
-
-                    if lookup_id != '1':  # skip the inbox lot
-                        lot_tag.order = current_order
-                        current_order += 1
-                    else:
-                        #just make sure order is one
-                        lot_tag.order = 1
-
-                    lot_tag.save()
-
-            messages.success(self.request, _("Order changed successfully."))
+        if not form.is_valid():
+            messages.error(self.request, _("Invalid order."))
             return redirect(self.success_url)
-        else:
-            return Http404
+
+        # The ordering must be exactly the institution's lot groups, each
+        # once: ids from other institutions or a partial list are refused.
+        lot_tags = {
+            str(tag.pk): tag for tag in LotTag.objects.filter(
+                owner=self.request.user.institution)
+        }
+        ordered_ids = [i.strip() for i in form.cleaned_data["ordering"].split(',')]
+        if len(ordered_ids) != len(lot_tags) or set(ordered_ids) != set(lot_tags):
+            logger.warning(f"User {self.request.user.id} sent an invalid lot group ordering: {ordered_ids}.")
+            messages.error(self.request, _("Invalid order."))
+            return redirect(self.success_url)
+
+        with transaction.atomic():
+            current_order = 2
+            for lookup_id in ordered_ids:
+                lot_tag = lot_tags[lookup_id]
+
+                if not lot_tag.inbox:
+                    lot_tag.order = current_order
+                    current_order += 1
+                else:
+                    #just make sure order is one
+                    lot_tag.order = 1
+
+                lot_tag.save()
+
+        messages.success(self.request, _("Order changed successfully."))
+        return redirect(self.success_url)
 
 
 class InstitutionView(AdminView, UpdateView):
@@ -505,21 +516,32 @@ class UpdateDeviceTypeOrderView(AdminView, TemplateView):
     def post(self, request, *args, **kwargs):
         form = OrderingStateForm(request.POST)
 
-        if form.is_valid():
-            ordered_ids = form.cleaned_data["ordering"].split(',')
-
-            with transaction.atomic():
-                current_order = 1
-                for lookup_id in ordered_ids:
-                    device_type = DeviceType.objects.get(id=lookup_id)
-                    device_type.order = current_order
-                    device_type.save()
-                    current_order += 1
-
-            messages.success(self.request, _("Order changed successfully."))
+        if not form.is_valid():
+            messages.error(self.request, _("Invalid order."))
             return redirect(self.success_url)
-        else:
-            return Http404
+
+        # The ordering must be exactly the institution's product types, each
+        # once: ids from other institutions or a partial list are refused.
+        device_types = {
+            str(dt.pk): dt for dt in DeviceType.objects.filter(
+                institution=self.request.user.institution)
+        }
+        ordered_ids = [i.strip() for i in form.cleaned_data["ordering"].split(',')]
+        if len(ordered_ids) != len(device_types) or set(ordered_ids) != set(device_types):
+            logger.warning(f"User {self.request.user.id} sent an invalid product type ordering: {ordered_ids}.")
+            messages.error(self.request, _("Invalid order."))
+            return redirect(self.success_url)
+
+        with transaction.atomic():
+            current_order = 1
+            for lookup_id in ordered_ids:
+                device_type = device_types[lookup_id]
+                device_type.order = current_order
+                device_type.save()
+                current_order += 1
+
+        messages.success(self.request, _("Order changed successfully."))
+        return redirect(self.success_url)
 
 
 class UpdateDeviceTypeView(AdminView, UpdateView):

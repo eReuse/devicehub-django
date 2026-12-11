@@ -33,7 +33,7 @@
   </thead>
   <tbody id="sortable_list">
     {% for tag in lot_tags_edit %}
-      <tr {% if tag.id == 1 %} class="bg-light no-sort"{% endif %}
+      <tr {% if tag.inbox %} class="bg-light no-sort"{% endif %}
                                data-lookup="{{ tag.id }}"
                                style="cursor: grab;" >
 
@@ -61,7 +61,7 @@
               type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center"
               data-bs-toggle="modal"
               data-bs-target="#deleteLotTagModal{{ tag.id }}"
-              {% if tag.id == 1 %} disabled {% endif %}>
+              {% if tag.inbox %} disabled {% endif %}>
               <i class="bi bi-trash me-1"></i>
               {% trans 'Delete' %}
             </button>
@@ -132,7 +132,7 @@
             <label for="editLotTagInput{{ tag.id }}" class="form-label">{% trans "Tag" %}</label>
             <input type="text" class="form-control" id="editLotTagInput{{ tag.id }}" name="name" maxlength="50" value="{{ tag.name }}" required>
             <div class="form-text">{% trans "Maximum 50 characters." %}</div>
-            {% if tag.id == 1 %}
+            {% if tag.inbox %}
               <p class="text-muted text-end mt-3">{% trans "INBOX can only be edited, not deleted." %}</p>
             {% endif %}
           </div>
