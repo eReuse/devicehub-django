@@ -294,6 +294,9 @@ EMAIL_BACKEND = config('DEVICEHUB_EMAIL_BACKEND', default='django.core.mail.back
 EMAIL_FILE_PATH = config('DEVICEHUB_EMAIL_FILE_PATH', default='/tmp/app-messages')
 ENABLE_EMAIL = config('DEVICEHUB_ENABLE_EMAIL', default=True, cast=bool)
 
+# HELP
+HELP_BASE_URL = config('DEVICEHUB_HELP_URL', default="https://docs.ereuse.org/help/")
+
 # ALGORITHM
 DEVICEHUB_ALGORITHM_DEVICE=config('DEVICEHUB_ALGORITHM_DEVICE', default="ereuse24")
 DEVICEHUB_ALGORITHM_PHOTO=config('DEVICEHUB_ALGORITHM_PHOTO', default="photo25")

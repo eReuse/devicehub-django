@@ -294,6 +294,7 @@ class StatesPanelView(AdminView, StateDefinitionContextMixin, TemplateView):
     template_name = "states_panel.html"
     title = _("States Panel")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("States"), None)]
+    help_page = "admin/#states"
 
 
 class AddStateDefinitionView(AdminView, StateDefinitionContextMixin, CreateView):
