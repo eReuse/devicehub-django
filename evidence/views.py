@@ -38,6 +38,7 @@ class ListEvidencesView(DashboardView, SingleTableView):
     table_class = EvidenceTable
     title = _("Evidences")
     breadcrumb = [(_("Evidences"), None)]
+    help_page = "evidence/#evidence-list"
     paginate_by = 13
 
     def get_queryset(self):
@@ -49,6 +50,7 @@ class UploadView(DashboardView, FormView):
     section = "evidences"
     title = _("Upload Evidence")
     breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Upload"), None)]
+    help_page = "evidence/#adding-evidence"
     success_url = reverse_lazy('evidence:list')
     form_class = UploadForm
 
@@ -77,6 +79,7 @@ class ImportView(DashboardView, FormView):
     section = "evidences"
     title = _("Import Evidence")
     breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Import"), None)]
+    help_page = "evidence/#preparing-a-spreadsheet"
     success_url = reverse_lazy('evidence:list')
     form_class = ImportForm
 
@@ -101,6 +104,7 @@ class ImportPhotoView(DashboardView, FormView):
     section = "evidences"
     title = _("Import Photo Evidence")
     breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Photo"), None)]
+    help_page = "evidence/#adding-evidence"
     success_url = reverse_lazy('evidence:list')
     form_class = PhotoForm
 
@@ -125,6 +129,7 @@ class EvidenceView(DashboardView, FormView):
     section = "evidences"
     title = _("Evidences")
     breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Details"), None)]
+    help_page = "evidence/#evidence-detail"
     success_url = reverse_lazy('evidence:list')
     form_class = UserAliasForm
 
@@ -329,6 +334,7 @@ class EraseServerView(DashboardView, FormView):
     section = "evidences"
     title = _("Evidences")
     breadcrumb = [(_("Evidences"), reverse_lazy("evidence:list")), (_("Details"), None)]
+    help_page = "evidence/#erase-server"
     success_url = reverse_lazy('evidence:list')
     form_class = EraseServerForm
 

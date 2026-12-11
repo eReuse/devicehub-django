@@ -49,6 +49,7 @@ class PanelView(AdminView, TemplateView):
     template_name = "admin_panel.html"
     title = _("Admin")
     breadcrumb = [(_("admin"), None)]
+    help_page = "admin/#organization"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -59,6 +60,7 @@ class UsersView(AdminView, SingleTableView):
     template_name = "admin_users.html"
     title = _("Users")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), None)]
+    help_page = "admin/#users-operators"
     table_class = UserTable
 
     def get_queryset(self):
@@ -73,6 +75,7 @@ class CreateUserView(AdminView, NotifyActivateUserByEmail, CreateView):
     template_name = "user.html"
     title = _("User")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("New user"), None)]
+    help_page = "admin/#users-operators"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -98,6 +101,7 @@ class DeleteUserView(AdminView, DeleteView):
     template_name = "delete_user.html"
     title = _("Delete user")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("Delete user"), None)]
+    help_page = "admin/#users-operators"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -115,6 +119,7 @@ class EditUserView(AdminView, UpdateView):
     template_name = "user.html"
     title = _("Edit user")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("Edit user"), None)]
+    help_page = "admin/#users-operators"
     success_url = reverse_lazy('admin:users')
     model = User
     fields = (
@@ -134,6 +139,7 @@ class LotTagPanelView(AdminView, TemplateView):
     template_name = "lot_tag_panel.html"
     title = _("Lot Groups Panel")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Lot Groups"), None)]
+    help_page = "admin/#lot-groups"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -258,6 +264,7 @@ class InstitutionView(AdminView, UpdateView):
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Edit Institution"), None)]
     section = "admin"
     subtitle = _('Edit your institution settings')
+    help_page = "admin/#organization"
     model = Institution
     success_url = reverse_lazy('admin:panel')
     form_class = InstitutionForm
@@ -426,6 +433,7 @@ class InstitutionLabelCustomizationView(AdminView, UpdateView):
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Label Settings"), None)]
     title = _("Edit Label")
     subtitle = _('Manage your label settings')
+    help_page = "admin/#label-settings"
 
     def get_object(self, queryset=None):
         institution = self.request.user.institution
@@ -457,6 +465,7 @@ class DeviceTypesPanelView(AdminView, DeviceTypeContextMixin, TemplateView):
     template_name = "device_types_panel.html"
     title = _("Product Types Panel")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Product Types"), None)]
+    help_page = "admin/#product-types-and-attributes"
 
 
 class AddDeviceTypeView(AdminView, DeviceTypeContextMixin, CreateView):
@@ -589,6 +598,7 @@ class DeviceTypeAttributesPanelView(
 ):
     template_name = "device_type_attributes_panel.html"
     title = _("Product Type Attributes")
+    help_page = "admin/#product-types-and-attributes"
 
 
 class AddDeviceTypeAttributeView(
@@ -716,6 +726,7 @@ class DPPConfigurationView(AdminView, UpdateView):
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Digital Product Passport"), None)]
     title = _("Integration & Digital Product Passports")
     subtitle = _("Manage schemas, conformity claims, and automated traceability")
+    help_page = "admin/#digital-product-passports-and-facility-records"
 
     def get_success_url(self):
         return reverse_lazy('admin:dpp_settings', kwargs={'pk': self.request.user.institution.pk})

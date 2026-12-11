@@ -365,6 +365,7 @@ class UnassignedDevicesView(FilteredProductCacheMixin):
     section = _("Inbox")
     title = _("Inbox")
     breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Inbox'), None)]
+    help_page = "lot/"
     export_name = "inbox_devices"
     allow_lot_filter = False
 
@@ -384,6 +385,7 @@ class AllDevicesView(FilteredProductCacheMixin):
     section = _("All")
     title = _("All Products")
     breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('All'), None)]
+    help_page = "user/#devices"
     export_name = "all_devices"
     allow_lot_filter = True
 
@@ -394,6 +396,7 @@ class AllDevicesView(FilteredProductCacheMixin):
 class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):
     section = "dashboard_lot"
     breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('Products'), None)]
+    help_page = "lot/"
     model = Lot
     export_name = 'lot_devices_export'
     allow_lot_filter = False
@@ -432,6 +435,7 @@ class SearchView(DeviceTableMixin, InventaryMixin):
     section = _("Search")
     title = _("Search Products")
     breadcrumb = [(_("All Products"), reverse_lazy("dashboard:all_device")), (_("Search"), None)]
+    help_page = "user/#search"
     table_order_by = ()  # override DeviceTable.Meta order_by=("-last_updated",) to preserve relevance order
 
     def _winning_match_mode(self, request):
@@ -651,6 +655,7 @@ class InventoryOverviewView(DashboardView, TemplateView):
     section = _("Inbox")
     title = _("Overview")
     breadcrumb = [(_("Dashboard"), reverse_lazy("dashboard:all_device")), (_("Overview"), None)]
+    help_page = "user/#overview"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

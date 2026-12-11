@@ -75,6 +75,7 @@ class NewDeviceView(DashboardView, FormView):
     success_url = reverse_lazy('dashboard:unassigned')
     title = _("New Product")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("New Product"), None)]
+    help_page = "device/#creating-a-device-manually"
     success_url = reverse_lazy('dashboard:unassigned')
     form_class = DeviceMainForm
 
@@ -122,6 +123,7 @@ class EditDeviceView(DashboardView, UpdateView):
     template_name = "new_device.html"
     title = _("Update Product")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("Update Product"), None)]
+    help_page = "device/#creating-a-device-manually"
     success_url = reverse_lazy('dashboard:unassigned_devices')
     model = SystemProperty
 
@@ -141,6 +143,7 @@ class DetailsView(DashboardView, TemplateView ):
     template_name = "details.html"
     title = _("Product")
     breadcrumb = [(_("Product"), reverse_lazy("dashboard:all_device")), (_("Details"), None)]
+    help_page = "device/"
     table_class = EvidenceTable
 
     def get(self, request, *args, **kwargs):

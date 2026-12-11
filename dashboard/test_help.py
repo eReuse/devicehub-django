@@ -1,5 +1,7 @@
 import re
+from unittest import mock
 
+from admin.views import PanelView
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -112,6 +114,7 @@ class ContextualHelpLinkTests(TestCase):
         menu = f'class="dropdown-item" href="{BASE}admin/#states"'
         self.assertIn(menu, html)
 
+    @mock.patch.object(PanelView, "help_page", "")
     def test_view_without_help_page_has_no_icon_and_menu_goes_to_home(self):
         html = self._get("admin:panel").content.decode()
         self.assertNotIn(self.ICON, html)
@@ -124,9 +127,11 @@ class ContextualHelpLinkTests(TestCase):
         response = self._get("lot:delete", select=[lot.id])
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn(f'class="dropdown-item" href="{BASE}"', html)
+        self.assertIn(
+            f'class="dropdown-item" href="{BASE}lot/#delete-lots"', html)
         self.assertIn("Old donations", html)
 
+    @mock.patch.object(PanelView, "help_page", "")
     def test_menu_help_home_follows_the_user_language(self):
         html = self._get("admin:panel", lang="ca").content.decode()
         self.assertIn(f'class="dropdown-item" href="{BASE}ca/"', html)

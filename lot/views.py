@@ -79,6 +79,7 @@ class NewLotView(LotSuccessUrlMixin, DashboardView, CreateView):
     template_name = "new_lot.html"
     title = _("New lot")
     breadcrumb = [("lot", reverse_lazy("dashboard:unassigned")), ("New lot", None)]
+    help_page = "lot/#create-lot"
     model = Lot
     fields = (
         "type",
@@ -120,6 +121,7 @@ class DeleteLotsView(LotSuccessUrlMixin, DashboardView, TemplateView ):
     template_name = "delete_lots.html"
     title = _("Delete lot/s")
     breadcrumb = [(_("Lots"), reverse_lazy("dashboard:unassigned")), (_("Delete"), None)]
+    help_page = "lot/#delete-lots"
 
     def get(self, request, *args, **kwargs):
         selected_ids = request.GET.getlist('select')
@@ -161,6 +163,7 @@ class EditLotView(LotSuccessUrlMixin, DashboardView, UpdateView):
     template_name = "new_lot.html"
     title = _("Edit lot")
     breadcrumb = [(_("Lot"), reverse_lazy("dashboard:unassigned")), (_("Edit lot"), None)]
+    help_page = "lot/#edit-lot"
     model = Lot
     fields = (
         "type",
@@ -198,6 +201,7 @@ class AddToLotView(DashboardView, FormView):
     template_name = "list_lots.html"
     title = _("Add to lots")
     breadcrumb = [(_("Lot"), reverse_lazy("dashboard:unassigned")), (_("Add to lots"), None)]
+    help_page = "lot/"
     success_url = reverse_lazy('dashboard:unassigned')
     form_class = LotsForm
 
@@ -279,6 +283,7 @@ class LotsTagsView(DashboardView, SingleTableView):
     template_name = "lots.html"
     title = _("Lot group")
     breadcrumb = [(_("lots"), None)]
+    help_page = "lot/#creating-editing-and-deleting-lots"
     success_url = reverse_lazy('dashboard:unassigned')
     model = Lot
     table_class = LotTable
@@ -397,6 +402,7 @@ class DashboardLotMixing(DashboardView):
 class LotPropertiesView(DashboardLotMixing, TemplateView):
     template_name = "properties.html"
     title = _("Properties")
+    help_page = "lot/#properties"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -421,6 +427,7 @@ class LotPropertiesView(DashboardLotMixing, TemplateView):
 class LotEnvironmentalImpactView(DashboardLotMixing, TemplateView):
     template_name = "lot_environmental_impact.html"
     title = _("Environmental Impact")
+    help_page = "lot/#environmental-impact"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -583,6 +590,7 @@ class DeleteLotPropertyView(DashboardView, DeleteView):
 class SubscriptLotView(DashboardLotMixing, SubscriptionEmail, FormView):
     template_name = "subscription.html"
     title = _("Subscriptions")
+    help_page = "lot/#participants-and-subscriptions"
     form_class = LotSubscriptionForm
     lot = None
 
@@ -656,6 +664,7 @@ class UnsubscriptLotView(DashboardView, TemplateView):
 class ParticipantsView(DashboardLotMixing, TemplateView):
     template_name = "participants.html"
     title = _("Participants")
+    help_page = "lot/#participants-and-subscriptions"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -670,6 +679,7 @@ class ParticipantsView(DashboardLotMixing, TemplateView):
 
 class DonorMixing(DashboardLotMixing, FormView):
     template_name = "donor.html"
+    help_page = "transfers/#donor-flow-b2b"
     form_class = AddDonorForm
     lot = None
     donor = None
@@ -832,6 +842,7 @@ class AcceptDonorView(TemplateView, NotifyEmail):
 class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
     template_name = "beneficiaries.html"
     title = _("Beneficiaries")
+    help_page = "transfers/#beneficiary-flow-b2c"
     form_class = BeneficiaryForm
     lot = None
 
@@ -1014,6 +1025,7 @@ class DeleteBeneficiaryView(DashboardView, TemplateView):
 class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView):
     template_name = "beneficiaries_devices.html"
     title = _("Beneficiaries")
+    help_page = "transfers/#beneficiary-flow-b2c"
     lot = None
 
     def get(self, *args, **kwargs):

@@ -30,6 +30,7 @@ class PanelView(DashboardView, TemplateView):
     template_name = "panel.html"
     title = _("User")
     breadcrumb = [(_("User"), reverse_lazy("user:panel")), (_("Panel"), None)]
+    help_page = "user/#user-menu-your-data"
     subtitle = "User panel"
 
 
@@ -37,6 +38,7 @@ class SettingsView(DashboardView, FormView):
     template_name = "settings.html"
     title = _("Download Settings")
     breadcrumb = [(_("User"), reverse_lazy("user:panel")), (_("Settings"), None)]
+    help_page = "user/#settings-file"
     form_class = SettingsForm
 
     def form_valid(self, form):
@@ -67,6 +69,7 @@ class UserProfileView(DashboardView, DetailView):
         model = User
         title = _("")
         breadcrumb = [(_("User"), reverse_lazy("user:panel")), (_("Profile"), None)]
+        help_page = "user/#user-profile"
         context_object_name = 'profile_user'
         slug_field = 'pk'
         slug_url_kwarg = 'user_id'
@@ -100,6 +103,7 @@ class TokenView(DashboardView, SingleTableView):
     title = _("Credential management")
     section = "Credential"
     subtitle = _('Managament Tokens')
+    help_page = "user/#authentication-tokens"
     icon = 'bi bi-key'
     model = Token
     table_class = TokensTable
@@ -127,6 +131,7 @@ class TokenNewView(DashboardView, CreateView):
     title = _("Credential management")
     section = "Credential"
     subtitle = _('New Tokens')
+    help_page = "user/#authentication-tokens"
     icon = 'bi bi-key'
     model = Token
     success_url = reverse_lazy('user:tokens')
@@ -145,6 +150,7 @@ class EditTokenView(DashboardView, UpdateView):
     title = _("Credential management")
     section = "Credential"
     subtitle = _('New Tokens')
+    help_page = "user/#authentication-tokens"
     icon = 'bi bi-key'
     model = Token
     success_url = reverse_lazy('user:tokens')
@@ -168,6 +174,7 @@ class CustomizeDashboardView(PanelView, TemplateView):
     template_name = 'customize_dashboard.html'
     title = _("Customize Overview")
     breadcrumb = [(_("User"), reverse_lazy("user:panel")), (_("Dashboard"), None)]
+    help_page = "user/#customize-overview"
     subtitle = _("Dashboard customization")
 
     def get_context_data(self, **kwargs):
