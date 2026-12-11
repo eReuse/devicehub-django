@@ -156,8 +156,8 @@ class AddLotTagView(AdminView, CreateView):
         form.instance.owner = self.request.user.institution
         form.instance.user = self.request.user
         name = form.instance.name
-        if LotTag.objects.filter(name=name).first():
-            msg = _(f"The name '{name}' exist.")
+        if LotTag.objects.filter(owner=self.request.user.institution, name=name).first():
+            msg = _("The name '{name}' exist.").format(name=name)
             messages.error(self.request, msg)
             return redirect(self.success_url)
 
@@ -212,8 +212,8 @@ class UpdateLotTagView(AdminView, UpdateView):
 
     def form_valid(self, form):
         name = form.instance.name
-        if LotTag.objects.filter(name=name).first():
-            msg = _(f"The name '{name}' exist.")
+        if LotTag.objects.filter(owner=self.request.user.institution, name=name).first():
+            msg = _("The name '{name}' exist.").format(name=name)
             messages.error(self.request, msg)
             return redirect(self.success_url)
 
