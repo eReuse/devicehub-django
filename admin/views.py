@@ -38,12 +38,13 @@ from user.models import (
 logger = logging.getLogger('django')
 
 class AdminView(DashboardView):
-    def get(self, *args, **kwargs):
-        response = super().get(*args, **kwargs)
-        if not self.request.user.is_admin:
+    # Checked on every request, as the panels change data with POST.
+    # Anonymous users fall through to LoginRequiredMixin, which runs later in
+    # the MRO.
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.is_admin:
             raise Http403
-
-        return response
+        return super().dispatch(request, *args, **kwargs)
 
 class PanelView(AdminView, TemplateView):
     template_name = "admin_panel.html"
@@ -95,6 +96,7 @@ class CreateUserView(AdminView, NotifyActivateUserByEmail, CreateView):
 
 
 class DeleteUserView(AdminView, DeleteView):
+    http_method_names = ['post']
     template_name = "delete_user.html"
     title = _("Delete user")
     breadcrumb = [(_("Admin"), reverse_lazy("admin:panel")), (_("Users"), reverse_lazy("admin:users")), (_("Delete user"), None)]
@@ -167,6 +169,7 @@ class AddLotTagView(AdminView, CreateView):
 
 
 class DeleteLotTagView(AdminView, DeleteView):
+    http_method_names = ['post']
     model = LotTag
     success_url = reverse_lazy('admin:tag_panel')
 
@@ -196,6 +199,7 @@ class DeleteLotTagView(AdminView, DeleteView):
 
 
 class UpdateLotTagView(AdminView, UpdateView):
+    http_method_names = ['post']
     model = LotTag
     template_name = 'lot_tag_panel.html'
     fields = ['name']
@@ -224,6 +228,7 @@ class UpdateLotTagView(AdminView, UpdateView):
 
 
 class UpdateLotTagOrderView(AdminView, TemplateView):
+    http_method_names = ['post']
     success_url = reverse_lazy('admin:tag_panel')
 
     def post(self, request, *args, **kwargs):
@@ -324,6 +329,7 @@ class AddStateDefinitionView(AdminView, StateDefinitionContextMixin, CreateView)
 
 
 class DeleteStateDefinitionView(AdminView, StateDefinitionContextMixin, DeleteView):
+    http_method_names = ['post']
     model = StateDefinition
     success_url = reverse_lazy('admin:states_panel')
 
@@ -360,6 +366,7 @@ class DeleteStateDefinitionView(AdminView, StateDefinitionContextMixin, DeleteVi
 
 
 class UpdateStateOrderView(AdminView, TemplateView):
+    http_method_names = ['post']
     success_url = reverse_lazy('admin:states_panel')
 
     def post(self, request, *args, **kwargs):
@@ -393,6 +400,7 @@ class UpdateStateOrderView(AdminView, TemplateView):
 
 
 class UpdateStateDefinitionView(AdminView, UpdateView):
+    http_method_names = ['post']
     model = StateDefinition
     template_name = 'states_panel.html'
     fields = ['state', 'description']
@@ -487,6 +495,7 @@ class AddDeviceTypeView(AdminView, DeviceTypeContextMixin, CreateView):
 
 
 class DeleteDeviceTypeView(AdminView, DeviceTypeContextMixin, SuccessMessageMixin, DeleteView):
+    http_method_names = ['post']
     model = DeviceType
     success_url = reverse_lazy('admin:devicetypes_panel')
 
@@ -500,6 +509,7 @@ class DeleteDeviceTypeView(AdminView, DeviceTypeContextMixin, SuccessMessageMixi
 
 
 class UpdateDeviceTypeOrderView(AdminView, TemplateView):
+    http_method_names = ['post']
     success_url = reverse_lazy('admin:devicetypes_panel')
 
     def post(self, request, *args, **kwargs):
@@ -523,6 +533,7 @@ class UpdateDeviceTypeOrderView(AdminView, TemplateView):
 
 
 class UpdateDeviceTypeView(AdminView, UpdateView):
+    http_method_names = ['post']
     model = DeviceType
     template_name = 'device_types_panel.html'
     fields = ['name', 'label', 'icon']
@@ -544,16 +555,6 @@ class UpdateDeviceTypeView(AdminView, UpdateView):
     def form_invalid(self, form):
         super().form_invalid(form)
         return redirect(self.get_success_url())
-
-
-class AdminWriteView(AdminView):
-    # AdminView only checks is_admin on GET, so a view that answers POST would
-    # let any authenticated user through. Anonymous users fall through to
-    # LoginRequiredMixin, which runs later in the MRO.
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and not request.user.is_admin:
-            raise Http403
-        return super().dispatch(request, *args, **kwargs)
 
 
 class DeviceTypeAttributeContextMixin(ContextMixin):
@@ -585,14 +586,14 @@ class DeviceTypeAttributeContextMixin(ContextMixin):
 
 
 class DeviceTypeAttributesPanelView(
-    AdminWriteView, DeviceTypeAttributeContextMixin, TemplateView
+    AdminView, DeviceTypeAttributeContextMixin, TemplateView
 ):
     template_name = "device_type_attributes_panel.html"
     title = _("Product Type Attributes")
 
 
 class AddDeviceTypeAttributeView(
-    AdminWriteView, DeviceTypeAttributeContextMixin, CreateView
+    AdminView, DeviceTypeAttributeContextMixin, CreateView
 ):
     template_name = "device_type_attributes_panel.html"
     title = _("New Attribute")
@@ -629,8 +630,9 @@ class DeviceTypeAttributeScopedMixin:
 
 
 class UpdateDeviceTypeAttributeView(
-    AdminWriteView, DeviceTypeAttributeScopedMixin, UpdateView
+    AdminView, DeviceTypeAttributeScopedMixin, UpdateView
 ):
+    http_method_names = ['post']
     template_name = 'device_type_attributes_panel.html'
     fields = ['name']
     pk_url_kwarg = 'pk'
@@ -650,16 +652,18 @@ class UpdateDeviceTypeAttributeView(
 
 
 class DeleteDeviceTypeAttributeView(
-    AdminWriteView, DeviceTypeAttributeScopedMixin, SuccessMessageMixin, DeleteView
+    AdminView, DeviceTypeAttributeScopedMixin, SuccessMessageMixin, DeleteView
 ):
+    http_method_names = ['post']
 
     def get_success_message(self, cleaned_data):
         return _("Attribute {} has been deleted").format(self.object.name)
 
 
 class UpdateDeviceTypeAttributeOrderView(
-    AdminWriteView, DeviceTypeAttributeContextMixin, TemplateView
+    AdminView, DeviceTypeAttributeContextMixin, TemplateView
 ):
+    http_method_names = ['post']
 
     def post(self, request, *args, **kwargs):
         form = OrderingStateForm(request.POST)
