@@ -1,16 +1,18 @@
 import io
+import os
 import shutil
 import tempfile
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
-from PIL import Image
+from PIL import Image, features
 
 from evidence.forms import PhotoForm
 from evidence.image_processing import Build, photo_bundle_hash
 from evidence.models import Evidence, SystemProperty
 from user.models import Institution, User
+from utils.photo_evidence import get_photos_dir
 
 NO_OCR = {"ocr_text": None, "ocr_error": None, "barcodes": [], "barcode_error": None}
 
@@ -127,3 +129,84 @@ class PhotoUploadTests(TestCase):
         self.assertEqual(self.client.get(base).status_code, 200)
         self.assertEqual(self.client.get(base + "/1").status_code, 200)
         self.assertEqual(self.client.get(base + "/2").status_code, 404)
+
+    def _large_jpeg(self, size=(2400, 1800), name="camera.jpg"):
+        im = Image.effect_noise(size, 60).convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=95)
+        return SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+
+    def test_uploaded_photo_is_resized_and_compressed_as_webp(self, _ocr):
+        upload = self._large_jpeg()
+        form = self.form([upload])
+        self.assertTrue(form.is_valid(), form.errors)
+        doc = form.save()
+        photo = doc["photos"][0]
+
+        self.assertEqual(photo["extension"], ".webp")
+        self.assertEqual(photo["mime_type"], "image/webp")
+        self.assertEqual(photo["original_size"], upload.size)
+        self.assertLess(photo["size"], upload.size)
+
+        stored_path = os.path.join(get_photos_dir(self.institution.name), photo["name"])
+        with Image.open(stored_path) as stored:
+            self.assertLessEqual(max(stored.size), 1600)
+
+        self.client.force_login(self.user)
+        resp = self.client.get(f"/evidence/{doc['uuid']}/photo")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["Content-Type"], "image/webp")
+
+    def test_avif_format_setting_stores_avif(self, _ocr):
+        if not features.check("avif"):
+            self.skipTest("Pillow build lacks AVIF support")
+        with override_settings(PHOTO_COMPRESSION_FORMAT="avif", PHOTO_COMPRESSION_QUALITY=55):
+            form = self.form([self._large_jpeg((1800, 1200))])
+            self.assertTrue(form.is_valid(), form.errors)
+            doc = form.save()
+
+        photo = doc["photos"][0]
+        self.assertEqual(photo["extension"], ".avif")
+        self.assertEqual(photo["mime_type"], "image/avif")
+        self.client.force_login(self.user)
+        resp = self.client.get(f"/evidence/{doc['uuid']}/photo")
+        self.assertEqual(resp["Content-Type"], "image/avif")
+
+    def test_original_format_setting_keeps_upload_untouched(self, _ocr):
+        upload = png("green", "raw.png")
+        with override_settings(PHOTO_COMPRESSION_FORMAT="original"):
+            form = self.form([upload])
+            self.assertTrue(form.is_valid(), form.errors)
+            doc = form.save()
+
+        photo = doc["photos"][0]
+        self.assertEqual(photo["extension"], ".png")
+        self.assertEqual(photo["mime_type"], "image/png")
+        self.assertEqual(photo["size"], upload.size)
+
+    def test_ocr_runs_on_original_upload_before_compression(self, mock_ocr):
+        seen_sizes = []
+
+        def inspect_size(path):
+            with Image.open(path) as im:
+                seen_sizes.append(im.size)
+            return NO_OCR
+
+        mock_ocr.side_effect = inspect_size
+        form = self.form([self._large_jpeg((2400, 1800))])
+        self.assertTrue(form.is_valid(), form.errors)
+        doc = form.save()
+
+        self.assertEqual(seen_sizes, [(2400, 1800)])
+        stored_path = os.path.join(get_photos_dir(self.institution.name), doc["photos"][0]["name"])
+        with Image.open(stored_path) as stored:
+            self.assertEqual(stored.size, (1600, 1200))
+
+    def test_duplicate_upload_is_rejected_after_compression(self, _ocr):
+        first = png("red", "a.png")
+        form1 = self.form([first])
+        self.assertTrue(form1.is_valid(), form1.errors)
+        form1.save()
+
+        form2 = self.form([png("red", "a.png")])
+        self.assertFalse(form2.is_valid())

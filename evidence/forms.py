@@ -14,7 +14,7 @@ from evidence.models import RootAlias, SystemProperty, UserProperty
 from evidence.parse import Build
 from utils.device import create_doc, create_index, create_property
 from utils.forms import MultipleFileField, MultipleFileInput
-from utils.photo_evidence import get_photos_dir
+from utils.photo_evidence import photo_exists
 from utils.save_snapshots import move_json, save_in_disk
 
 
@@ -357,12 +357,8 @@ class BasePhotoMixin(forms.Form):
 
         name = f"{sha256}{file_ext}"
 
-        # Check if photo already exists based on hash
-        photo_path = os.path.join(
-            get_photos_dir(self.user.institution.name),
-            name,
-        )
-        if os.path.exists(photo_path):
+        # Check if photo already exists based on original hash (regardless of stored format)
+        if photo_exists(sha256, self.user.institution.name):
             raise ValidationError(_("Photo already exists."))
 
         return {

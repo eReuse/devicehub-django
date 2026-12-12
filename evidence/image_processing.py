@@ -2,6 +2,8 @@
 Image processing utilities for OCR and barcode scanning.
 """
 import hashlib
+import os
+import tempfile
 import uuid
 import shutil
 import logging
@@ -12,7 +14,7 @@ from utils.constants import ALGOS
 from evidence.mixin_parse import BuildMix
 from utils.save_snapshots import move_json, save_in_disk
 from evidence.models import SystemProperty
-from utils.photo_evidence import save_photo_in_disk
+from utils.photo_evidence import compress_photo, save_photo_in_disk
 from utils.device import create_property, create_doc, create_index
 
 logger = logging.getLogger(__name__)
@@ -87,9 +89,39 @@ def process_photo_uploads(photo_data_list, user=None, algo_key='photo25'):
 
     photos = []
     for photo_data in photo_data_list:
-        file_path = save_photo_in_disk(photo_data, user.institution.name)
-        processing_result = process_image(file_path)
-        photo = photo_data.copy()
+        original_content = photo_data['content']
+        original_size = photo_data.get('size', len(original_content))
+
+        # Run OCR and barcode scanning on the original upload so fine-print
+        # labels and dense barcodes are not degraded by downscaling.
+        tmp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                suffix=photo_data.get('extension', '.jpg'), delete=False
+            ) as tmp_file:
+                tmp_file.write(original_content)
+                tmp_path = tmp_file.name
+            processing_result = process_image(tmp_path)
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
+        compressed, stored_ext, stored_mime = compress_photo(
+            original_content,
+            photo_data.get('extension', '.jpg'),
+            photo_data.get('mime_type', 'image/jpeg'),
+        )
+        stored_photo = photo_data.copy()
+        stored_photo['content'] = compressed
+        stored_photo['extension'] = stored_ext
+        stored_photo['mime_type'] = stored_mime
+        stored_photo['name'] = f"{photo_data['hash']}{stored_ext}"
+        stored_photo['size'] = len(compressed)
+        stored_photo['original_size'] = original_size
+
+        save_photo_in_disk(stored_photo, user.institution.name)
+
+        photo = stored_photo.copy()
         photo.pop('content', None)
         photo.pop('file', None)
         photo['ocr'] = {

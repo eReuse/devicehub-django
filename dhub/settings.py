@@ -301,4 +301,11 @@ HELP_BASE_URL = config('DEVICEHUB_HELP_URL', default="https://docs.ereuse.org/he
 DEVICEHUB_ALGORITHM_DEVICE=config('DEVICEHUB_ALGORITHM_DEVICE', default="ereuse24")
 DEVICEHUB_ALGORITHM_PHOTO=config('DEVICEHUB_ALGORITHM_PHOTO', default="photo25")
 DEVICEHUB_ALGORITHM_DISPLAY=config('DEVICEHUB_ALGORITHM_DISPLAY', default="ereuse24")
+
+# Photo evidence compression on disk (OCR and barcode scanning still run on the
+# original upload before downscaling). Set DEVICEHUB_PHOTO_FORMAT=original to
+# store uploads untouched; supports webp (default), avif, jpeg, and original.
+PHOTO_COMPRESSION_FORMAT = config("DEVICEHUB_PHOTO_FORMAT", default="webp")
+PHOTO_COMPRESSION_MAX_DIM = config("DEVICEHUB_PHOTO_MAX_DIM", default=1600, cast=int)
+PHOTO_COMPRESSION_QUALITY = config("DEVICEHUB_PHOTO_QUALITY", default=75, cast=int)
 DEVICEHUB_ALGORITHM_DISK=config('DEVICEHUB_ALGORITHM_DISK', default="ereuse24")
