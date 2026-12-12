@@ -267,9 +267,8 @@ class DetailsView(DashboardView, TemplateView ):
         are cleared first so unmarking works.
         """
         institution = request.user.institution
-        root = RootAlias.objects.filter(owner=institution, alias=pk).first()
-        device_id = root.root if root else pk
-
+        self.request = request
+        device_id = self._get_owned_device_id(pk)
         device = Device(id=device_id, owner=institution)
         device.initial()
         last_evidence = device.last_evidence
