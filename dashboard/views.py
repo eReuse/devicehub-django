@@ -33,6 +33,7 @@ from django_tables2.views import SingleTableMixin
 from evidence.models import RootAlias, SystemProperty, UserProperty
 from evidence.xapian import search
 from lot.models import DeviceBeneficiary, DeviceLot, Donor, Lot, LotSubscription
+from user.contributor import visible_roots
 from user.models import UserProfile
 
 logger = logging.getLogger('django')
@@ -127,15 +128,22 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
     def _get_cached_base_chids(self):
         if not hasattr(self, '_cached_base_chids'):
             base = self.get_base_chids()
+            roots = visible_roots(self.request.user)
             if hasattr(base, 'query'):
                 values_select = getattr(base.query, 'values_select', None)
                 if values_select:
                     field = 'root' if 'root' in values_select else values_select[0]
                 else:
                     field = 'device_id' if base.model._meta.model_name == 'devicelot' else 'root'
+                if roots is not None:
+                    base = base.filter(**{f"{field}__in": roots})
                 self._cached_base_chids = base.order_by().values_list(field, flat=True)
             else:
-                self._cached_base_chids = [self._extract_root(item) for item in base]
+                chids = [self._extract_root(item) for item in base]
+                if roots is not None:
+                    allowed = set(roots.values_list("root", flat=True))
+                    chids = [c for c in chids if c in allowed]
+                self._cached_base_chids = chids
         return self._cached_base_chids
 
     def _get_state_definitions(self):
@@ -490,6 +498,10 @@ class SearchView(DeviceTableMixin, InventaryMixin):
 
         query_str = query[0]
 
+        roots = visible_roots(user)
+        if roots is not None:
+            return self._contributor_devices(user, query_str, roots, offset, limit)
+
         # 1. Shortid search (DB only, no JSON)
         sp_ids = self._search_shortid_ids(query_str)
         sp_count = len(sp_ids)
@@ -514,6 +526,26 @@ class SearchView(DeviceTableMixin, InventaryMixin):
         devices = [Device(id=x, owner=user.institution) for x in distinct_page_ids]
 
         return devices, total
+
+    def _contributor_devices(self, user, query_str, roots, offset, limit):
+        """Search for a contributor: every match, narrowed to their own
+        products, then paged. Contributors hold few products, so fetching
+        all matches is cheap."""
+        institution = user.institution
+        candidates = self._search_shortid_ids(query_str)
+        candidates += self._search_xapian_page(query_str, 0, 9999)
+        alias_map = dict(
+            RootAlias.objects.filter(owner=institution, alias__in=candidates)
+            .values_list("alias", "root")
+        )
+        mine = set(roots.values_list("root", flat=True))
+        ids = []
+        for value in candidates:
+            root = alias_map.get(value, value)
+            if root in mine and root not in ids:
+                ids.append(root)
+        page = ids[offset:] if limit is None else ids[offset:offset + limit]
+        return [Device(id=x, owner=institution) for x in page], len(ids)
 
     def _build_shortid_qry(self, terms, field):
         exact_qry = Q()
