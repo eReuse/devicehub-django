@@ -62,20 +62,32 @@ class Build(BuildMix):
     def link_custom_id(self):
         """Link this evidence's chid to the ``custom_id:`` product of its label,
         like the Custom ID of device/forms.py, so all scans of a phone (and its
-        DH-scan record) are one product. Idempotent on re-scans."""
+        web-form / DH-scan record) are one product. Idempotent on re-scans."""
         chid = self.chid()
-        if not self.manual_id or not chid:
+        manual_id = (self.manual_id or "").strip()
+        if not manual_id or not chid:
             return
+
+        normalized = "custom_id:{}".format(manual_id.lower())
+        existing_root = (
+            RootAlias.objects.filter(
+                owner=self.user.institution,
+                root__iexact=normalized,
+            )
+            .values_list("root", flat=True)
+            .first()
+        )
+        target_root = existing_root or normalized
 
         try:
             RootAlias.set_alias(
                 self.user.institution,
                 chid,
-                "custom_id:{}".format(self.manual_id),
+                target_root,
                 user=self.user,
             )
         except ValueError as err:
-            logger.warning("Could not link %s to custom_id:%s: %s", chid, self.manual_id, err)
+            logger.warning("Could not link %s to %s: %s", chid, target_root, err)
 
     def store_properties(self):
         """Store hardware-test results, OS data and usage estimation as

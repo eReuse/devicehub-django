@@ -76,7 +76,7 @@ class MobileSnapshotTests(TestCase):
         )
         alias = RootAlias.objects.filter(owner=self.institution, alias=prop.value).first()
         self.assertIsNotNone(alias)
-        self.assertEqual(alias.root, "custom_id:AUCOOP-0042")
+        self.assertEqual(alias.root, "custom_id:aucoop-0042")
 
     def test_same_manual_id_collapses_to_one_device(self):
         # Two scans, same sticker, different app UUID (e.g. after factory reset).
@@ -130,7 +130,7 @@ class MobileSnapshotTests(TestCase):
         props = {
             p.key: p.value
             for p in UserProperty.objects.filter(
-                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"]),
+                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"].lower()),
                 owner=self.institution,
                 type=UserProperty.Type.USER,
             )
@@ -149,7 +149,7 @@ class MobileSnapshotTests(TestCase):
         props = {
             p.key: p.value
             for p in UserProperty.objects.filter(
-                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"]),
+                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"].lower()),
                 owner=self.institution,
                 type=UserProperty.Type.USER,
             )
@@ -165,7 +165,7 @@ class MobileSnapshotTests(TestCase):
         props = {
             p.key: p.value
             for p in UserProperty.objects.filter(
-                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"]),
+                device_id="custom_id:{}".format(snap["data"]["device"]["manual_id"].lower()),
                 owner=self.institution,
                 type=UserProperty.Type.USER,
             )
@@ -194,7 +194,7 @@ class MobileSnapshotTests(TestCase):
         props = {
             p.key: p.value
             for p in UserProperty.objects.filter(
-                owner=self.institution, device_id="custom_id:AUCOOP-REEST", type=UserProperty.Type.USER
+                owner=self.institution, device_id="custom_id:aucoop-reest", type=UserProperty.Type.USER
             )
         }
         self.assertEqual(props.get("usage:power_on_hours"), "12345")
@@ -228,7 +228,7 @@ class MobileSnapshotTests(TestCase):
 
         Build(mobile_snapshot("AUCOOP-PAGE"), self.user)
 
-        device = Device(id="custom_id:AUCOOP-PAGE", owner=self.institution)
+        device = Device(id="custom_id:aucoop-page", owner=self.institution)
         props = {p.key: p.value for p in device.get_user_properties()}
         self.assertEqual(props.get("hwtest:verdict"), "OK")
         self.assertEqual(props.get("hwtest:screen"), "PASS")
@@ -244,7 +244,7 @@ class MobileSnapshotTests(TestCase):
 
         current = UserProperty.objects.filter(
             owner=self.institution,
-            device_id="custom_id:AUCOOP-RESCAN",
+            device_id="custom_id:aucoop-rescan",
             key="hwtest:screen",
         )
         self.assertEqual(current.count(), 1)
@@ -264,7 +264,7 @@ class MobileSnapshotTests(TestCase):
         second["data"]["hwtest"]["results"][2] = {"id": "charging", "status": "PASS"}
         Build(second, self.user)
 
-        device = Device(id="custom_id:AUCOOP-STALE", owner=self.institution)
+        device = Device(id="custom_id:aucoop-stale", owner=self.institution)
         props = {p.key: p.value for p in device.get_user_properties()}
         self.assertEqual(props.get("hwtest:charging"), "PASS")
         self.assertNotIn("hwtest:charging:note", props)
@@ -285,7 +285,7 @@ class MobileSnapshotTests(TestCase):
         del second["data"]["hwtest"]
         Build(second, self.user)
 
-        device = Device(id="custom_id:AUCOOP-PARTIAL", owner=self.institution)
+        device = Device(id="custom_id:aucoop-partial", owner=self.institution)
         props = {p.key: p.value for p in device.get_user_properties()}
         self.assertEqual(props.get("hwtest:screen"), "PASS")
         self.assertEqual(props.get("hwtest:charging:note"), "no charger at hand")
@@ -302,7 +302,7 @@ class MobileSnapshotTests(TestCase):
         self.assertEqual(
             UserProperty.objects.filter(
                 owner=self.institution,
-                device_id="custom_id:AUCOOP-ONLY-PRODUCT",
+                device_id="custom_id:aucoop-only-product",
                 key="hwtest:screen",
             ).count(),
             1,
@@ -314,3 +314,69 @@ class MobileSnapshotTests(TestCase):
         snap["software"] = "workbench"
         with self.assertRaises(Exception):
             Build(snap, self.user)
+
+    def test_uppercase_manual_id_merges_with_webform_product(self):
+        """A product registered via the web form with uppercase Custom ID
+        (lowercased by UserAliasForm) and a later Android snapshot with the
+        same uppercase manual_id must land on the exact same product root."""
+        from device.forms import DeviceAttributeFormSet, save_device_data
+        from device.models import Device
+        from evidence.forms import UserAliasForm
+
+        fs = DeviceAttributeFormSet(data={"form-TOTAL_FORMS": "0", "form-INITIAL_FORMS": "0"})
+        self.assertTrue(fs.is_valid())
+        _doc, web_prop = save_device_data(
+            main_data={"type": "Smartphone"},
+            attribute_formset=fs,
+            user=self.user,
+        )
+        alias_form = UserAliasForm(
+            data={"root": "AUCOOP-0042"},
+            user=self.user,
+            uuid=web_prop.uuid,
+            instance=web_prop,
+        )
+        self.assertTrue(alias_form.is_valid(), alias_form.errors)
+        alias_form.save()
+
+        snap = mobile_snapshot("AUCOOP-0042")
+        Build(snap, self.user)
+
+        roots = set(
+            RootAlias.objects.filter(owner=self.institution).values_list("root", flat=True)
+        )
+        self.assertEqual(roots, {"custom_id:aucoop-0042"})
+
+        device = Device(id="custom_id:aucoop-0042", owner=self.institution)
+        device.initial()
+        uuid_strs = {str(u) for u in device.uuids}
+        self.assertEqual(len(uuid_strs), 2)
+        self.assertIn(str(web_prop.uuid), uuid_strs)
+        self.assertIn(snap["uuid"], uuid_strs)
+
+        props = {p.key: p.value for p in device.get_user_properties()}
+        self.assertEqual(props.get("hwtest:verdict"), "OK")
+
+    def test_mixed_case_and_whitespace_manual_id_collapse_to_same_product(self):
+        Build(mobile_snapshot("  AUCOOP-Case ", app_uuid="uuid-1"), self.user)
+        Build(mobile_snapshot("aucoop-case", app_uuid="uuid-2"), self.user)
+
+        roots = set(
+            RootAlias.objects.filter(owner=self.institution).values_list("root", flat=True)
+        )
+        self.assertEqual(roots, {"custom_id:aucoop-case"})
+
+    def test_manual_id_reuses_existing_legacy_uppercase_root(self):
+        RootAlias.set_alias(
+            self.institution,
+            "ereuse24:legacy-device",
+            "custom_id:LEGACY-99",
+        )
+        snap = mobile_snapshot("legacy-99")
+        Build(snap, self.user)
+
+        prop = SystemProperty.objects.get(
+            uuid=snap["uuid"], key="ereuse24", owner=self.institution
+        )
+        alias = RootAlias.objects.get(owner=self.institution, alias=prop.value)
+        self.assertEqual(alias.root, "custom_id:LEGACY-99")
