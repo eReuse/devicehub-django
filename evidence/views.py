@@ -338,7 +338,7 @@ class CredentialDetailView(DetailView):
 
         #use this credential's institution for searching the idhub instance
         service = CredentialService(institution=cred_prop.owner)
-        context[ 'verification_url'] = service.get_full_url(append_path = "/verify")
+        context[ 'verification_url'] = service.get_full_url(append_path = "/verify", base_url=True)
 
         is_dpp = self.get_template_names() == ["dpp_credential.html"]
         if is_dpp:

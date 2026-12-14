@@ -1,7 +1,9 @@
 from collections import defaultdict
+import re
 import logging
 import uuid
 
+from urllib.parse import urlsplit, urlunsplit
 from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError
@@ -10,10 +12,9 @@ from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 import requests
 
-from evidence.models import CredentialProperty, SystemProperty
+from evidence.models import CredentialProperty
 from user.models import InstitutionDPPSettings
 
-from . import untp_0_7_0
 from .registry import PayloadBuilderRegistry
 # imported so the builders register onto the register class
 
@@ -307,7 +308,15 @@ class CredentialService:
             'Content-Type': 'application/json'
         }
 
-    def get_full_url(self, append_path=""):
+    def _strip_api_prefix(self, url: str) -> str:
+        _API_PATH_RE = re.compile(r"^/api(?:/.*)?$")
+
+        parts = urlsplit(url)
+        new_path = _API_PATH_RE.sub("", parts.path.rstrip("/"))
+        return urlunsplit((parts.scheme, parts.netloc, new_path, "", ""))
+
+
+    def get_full_url(self, append_path="", *, base_url=False):
         if not self.settings or not self.settings.api_base_url:
             logger.error("Attempted to construct URL but api_base_url is missing or not configured in settings.")
             return ""
@@ -317,15 +326,17 @@ class CredentialService:
             logger.error("Attempted to construct URL but api_base_url is empty.")
             return ""
 
+        base = self._strip_api_prefix(base) if base_url else base.rstrip("/")
+
         if not append_path:
-            return base.rstrip('/')
+            return base
 
         append_path = str(append_path).strip()
 
-        if append_path.startswith(('?', '#', '&')):
-            return f"{base.rstrip('/')}{append_path}"
+        if append_path.startswith(("?", "#", "&")):
+            return f"{base}{append_path}"
 
-        return f"{base.rstrip('/')}/{append_path.lstrip('/')}"
+        return f"{base}/{append_path.lstrip('/')}"
 
     def _parse_api_error(self, response) -> str:
         try:
