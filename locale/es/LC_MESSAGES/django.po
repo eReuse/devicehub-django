@@ -4095,4 +4095,3 @@ msgstr "El %(date)s se emitió un pasaporte más reciente de esta unidad, que su
 #: evidence
 msgid "See the latest passport"
 msgstr "Ver el pasaporte más reciente"
->>>>>>> 7382c014 (DPP: new passport page, serial number hint and model data)

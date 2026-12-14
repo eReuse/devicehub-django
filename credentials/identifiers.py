@@ -21,6 +21,8 @@ _UNIT_IDENTIFIER_WORDS = {"serial", "sn", "imei", "imei1", "imei2", "meid", "mac
 
 
 def _luhn(number):
+    if not number or not isinstance(number, str) or not number.isdigit():
+        return False
     total = 0
     for i, c in enumerate(reversed(number)):
         d = int(c) * (2 if i % 2 else 1)

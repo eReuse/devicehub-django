@@ -358,6 +358,8 @@ class CredentialDetailView(DetailView):
             return None
         try:
             device = Device(id=cred_prop.sysprop.value, owner=cred_prop.owner)
+            if not device.last_evidence:
+                raise Http404
             newer = unit_passports(cred_prop.owner, device.get_properties()).filter(
                 created__gt=cred_prop.created).first()
         except Exception:  # no evidence left for the device, unreadable snapshot...

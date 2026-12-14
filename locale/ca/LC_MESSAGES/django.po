@@ -2771,4 +2771,3 @@ msgstr "El %(date)s es va emetre un passaport més recent d'aquesta unitat, que 
 #: evidence
 msgid "See the latest passport"
 msgstr "Veure el passaport més recent"
->>>>>>> 7382c014 (DPP: new passport page, serial number hint and model data)
