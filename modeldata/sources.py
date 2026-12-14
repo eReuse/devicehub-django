@@ -57,26 +57,27 @@ class Http:
         self.session.headers["User-Agent"] = USER_AGENT
         self.pause = pause
 
-    def get_json(self, url, headers=None):
-        r = self.session.get(url, headers=headers, timeout=TIMEOUT)
+    def _request(self, url, *, headers=None, timeout=TIMEOUT, allow_redirects=True):
+        r = self.session.get(url, headers=headers, timeout=timeout, allow_redirects=allow_redirects)
         time.sleep(self.pause)
+        return r
+
+    def get_json(self, url, headers=None):
+        r = self._request(url, headers=headers)
         if r.status_code == 404:
             return None
         r.raise_for_status()
         return r.json()
 
     def get_text(self, url):
-        r = self.session.get(url, timeout=TIMEOUT * 4)
-        time.sleep(self.pause)
+        r = self._request(url, timeout=TIMEOUT * 4)
         r.raise_for_status()
         r.encoding = r.encoding or "utf-8"
         return r.text
 
     def redirect_location(self, url):
-        r = self.session.get(url, allow_redirects=False, timeout=TIMEOUT)
-        time.sleep(self.pause)
+        r = self._request(url, allow_redirects=False)
         return r.headers.get("Location") if r.is_redirect else None
-
 
 # ---------------------------------------------------------------------------
 # EPREL
