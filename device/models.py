@@ -310,14 +310,16 @@ class Device:
 
     @classmethod
     def count_unassigned(cls, institution):
-        """Cheap approximation of how many canonical devices sit in no lot.
+        """How many canonical devices sit in no lot: the Inbox badge.
 
         Counted over ProductCache, which holds one row per (owner, root)
         behind a unique index, so the DISTINCT over the much larger alias
         table is already materialised there. It can drift from the Inbox
         total when the projection is not fully rebuilt, so it only feeds the
         sidebar badge; anything that must agree with the listing counts off
-        queryset_orm_unassigned instead.
+        queryset_orm_unassigned instead. This is the definition the
+        InboxCounter triggers maintain incrementally on Postgres; the full
+        count only runs to reconcile that counter, or on every read on SQLite.
         """
         assigned = DeviceLot.objects.filter(
             lot__owner=institution

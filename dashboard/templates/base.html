@@ -6,6 +6,7 @@
   {% block head %}
     {% block meta %}
     <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12/dist/ext/sse.js"></script>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="robots" content="NONE,NOARCHIVE" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -163,7 +164,7 @@
   </header>
     <div class="container-fluid">
       <div class="row">
-        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse collapse-horizontal" style="max-width: 200px;">
+        <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse collapse-horizontal" style="max-width: 200px;"{% if live_counters %} hx-ext="sse" sse-connect="{% url 'dashboard:counters_stream' %}"{% endif %}>
           <div class="position-sticky pt-md-5">
             <ul class="nav flex-column">
 	      {% if user.is_admin %}
@@ -212,7 +213,7 @@
                 <a class="admin {% if path == 'dashboard:unassigned' %}active {% endif %}nav-link fw-bold" href="{% url 'dashboard:unassigned' %}">
                   <i class="bi bi-inbox icon_sidebar"></i>
                   {{ tag.name }}
-		  <span class="badge bg-secondary rounded-pill ms-1">{%if unassigned_count %}{{ unassigned_count }} {% endif %}</span>
+		  <span class="badge bg-secondary rounded-pill ms-1" sse-swap="inbox">{% if unassigned_count %}{{ unassigned_count }}{% endif %}</span>
                 </a>
           </li>
           {% endif %}{% endfor %}

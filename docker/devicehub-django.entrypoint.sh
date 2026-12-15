@@ -296,9 +296,16 @@ runserver() {
                 ${_RUN} ./manage.py collectstatic --noinput
                 # reloading on source code changing is a debugging future, maybe better then use debug
                 #   src https://stackoverflow.com/questions/12773763/gunicorn-autoreload-on-source-change/24893069#24893069
-                gunicorn --access-logfile - --error-logfile - -b :${PORT} dhub.wsgi:application
+                # ASGI worker: the live sidebar counters (dashboard/live.py) keep
+                #   one long SSE request open per browser tab, which a sync worker cannot hold
+                gunicorn --access-logfile - --error-logfile - -b :${PORT} \
+                        -k uvicorn_worker.UvicornWorker dhub.asgi:application
         else
-                ${_RUN} ./manage.py runserver 0.0.0.0:${PORT}
+                # ASGI as in production; dhub/asgi.py serves /static/ when DEBUG.
+                #   Without a graceful timeout a reload would wait for every open
+                #   SSE stream to end (up to 36 min)
+                ${_RUN} uvicorn --reload --lifespan off --timeout-graceful-shutdown 3 \
+                        --host 0.0.0.0 --port ${PORT} dhub.asgi:application
         fi
 }
 

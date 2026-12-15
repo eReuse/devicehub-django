@@ -7,15 +7,13 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic.base import TemplateView
 from device.models import Device, DeviceType
 from evidence.models import SystemProperty, RootAlias
-from lot.models import LotTag
+from lot.models import InboxCounter, LotTag
 from action.models import StateDefinition
+from dashboard import live
 from dashboard.help import help_url
 from dashboard.tables import DeviceTable
 from django_tables2 import RequestConfig
 from django.utils.dateparse import parse_datetime
-
-
-UNASSIGNED_COUNT_SESSION_KEY = "unassigned_count"
 
 
 class Http403(PermissionDenied):
@@ -58,27 +56,19 @@ class DashboardView(LoginRequiredMixin):
             'path': resolve(self.request.path).view_name,
             'user': self.request.user,
             'lot_tags': lot_tags,
-            'unassigned_count': self.get_unassigned_count()
+            'unassigned_count': self.get_unassigned_count(),
+            'live_counters': live.is_available(self.request),
         })
         return context
 
     def get_unassigned_count(self):
-        """Inbox badge value, held in the user's session.
+        """Inbox badge value: the institution's InboxCounter.
 
-        The sidebar renders on every view but computing this means scanning the
-        institution's whole slice of ProductCache, so it is only calculated on
-        a session miss. The Inbox and Overview views call set_unassigned_count()
-        with the total they already compute for themselves, which keeps the
-        badge fresh at no extra query cost.
+        A primary-key read, kept up to date by database triggers whatever
+        changed the Inbox (this or another user, the API, a command), so it
+        is safe to show on every view.
         """
-        count = self.request.session.get(UNASSIGNED_COUNT_SESSION_KEY)
-        if count is None:
-            count = Device.count_unassigned(self.request.user.institution)
-            self.request.session[UNASSIGNED_COUNT_SESSION_KEY] = count
-        return count
-
-    def set_unassigned_count(self, count):
-        self.request.session[UNASSIGNED_COUNT_SESSION_KEY] = count
+        return InboxCounter.get_value(self.request.user.institution)
 
     def get_session_devices(self):
         dev_ids = self.request.session.pop("devices", [])

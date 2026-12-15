@@ -4,3 +4,9 @@ from django.apps import AppConfig
 class LotConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "lot"
+
+    def ready(self):
+        from dashboard import counters
+        from lot.models import INBOX_TOPIC, InboxCounter
+
+        counters.register(INBOX_TOPIC, InboxCounter.badges)

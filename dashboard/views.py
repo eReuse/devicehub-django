@@ -7,7 +7,7 @@ from urllib.parse import parse_qsl
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 from django.db.models import Count, Q
-from django.http import HttpResponse, HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -23,6 +23,7 @@ from dashboard.mixins import (
     DeviceTableMixin,
     InventaryMixin,
 )
+from dashboard import live
 from dashboard.tables import ProductCacheTable
 from device.models import Device, DeviceType
 from device.product_cache import ProductCache
@@ -371,14 +372,6 @@ class UnassignedDevicesView(FilteredProductCacheMixin):
     def get_base_chids(self):
         return Device.queryset_orm_unassigned(self.request.user.institution)
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        base = self._get_cached_base_chids()
-        base_total = base.count() if hasattr(base, 'query') else len(base)
-        self.set_unassigned_count(base_total)
-        context["unassigned_count"] = base_total
-        return context
-
 
 class AllDevicesView(FilteredProductCacheMixin):
     section = _("All")
@@ -682,9 +675,6 @@ class InventoryOverviewView(DashboardView, TemplateView):
             .values_list('device_id', flat=True)
         )
         unassigned_ids_set = all_roots - assigned_roots
-        # Same set the sidebar badge counts, already computed here.
-        self.set_unassigned_count(len(unassigned_ids_set))
-        context['unassigned_count'] = len(unassigned_ids_set)
 
         # Count total, assigned, and unassigned types
         total_types_counter = Counter()
@@ -809,3 +799,25 @@ class InventoryOverviewView(DashboardView, TemplateView):
         })
 
         return context
+
+
+async def counters_stream(request):
+    """Server-sent events with the live sidebar badges of the user's
+    institution (see dashboard/live.py). Pages only point the browser here
+    when live.is_available() says this server can hold the stream.
+    """
+    user = await request.auser()
+    if not user.is_authenticated or not live.is_available(request):
+        # Any status but 200 makes the htmx SSE extension retry within
+        # seconds, forever. A 200 that ends at once with a long ``retry``
+        # makes the browser itself wait that long instead.
+        return HttpResponse(
+            f"retry: {live.UNAUTHENTICATED_RETRY_MS}\n\n",
+            content_type="text/event-stream",
+        )
+    response = StreamingHttpResponse(
+        live.stream(user.institution_id), content_type="text/event-stream")
+    response["Cache-Control"] = "no-cache"
+    # nginx would otherwise buffer the stream and deliver nothing.
+    response["X-Accel-Buffering"] = "no"
+    return response

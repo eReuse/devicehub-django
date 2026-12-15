@@ -1,8 +1,9 @@
 import uuid
 
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Max
 from django.utils.translation import gettext_lazy as _
+from dashboard import counters
 from utils.constants import (
     STR_SIZE,
     STR_EXTEND_SIZE,
@@ -41,6 +42,93 @@ class LotTag(models.Model):
 class DeviceLot(models.Model):
     lot = models.ForeignKey("Lot", on_delete=models.CASCADE)
     device_id = models.CharField(max_length=STR_EXTEND_SIZE, blank=False, null=False)
+
+    class Meta:
+        indexes = [
+            # The Inbox counter triggers look up "is this root in any lot"
+            # on every write; without it each check scans the whole table.
+            models.Index(fields=["device_id"], name="lot_devicelot_device_idx"),
+        ]
+
+
+# Topic of the Inbox counter on the sidebar counters channel (see
+# dashboard/counters.py). Hardcoded in the SQL of
+# lot/migrations/0014_inbox_counter.py too: a migration must not import it,
+# so keep both in step.
+INBOX_TOPIC = "inbox"
+
+
+class InboxCounter(models.Model):
+    """How many canonical devices of an institution sit in no lot.
+
+    Same definition as Device.count_unassigned(): ProductCache rows of the
+    institution whose root has no DeviceLot row in any of its lots. On
+    Postgres the value is kept by triggers on ProductCache and DeviceLot
+    (see migration 0014), which add or subtract one as roots enter or leave
+    the Inbox and notify INBOX_TOPIC; it is never recounted on a write.
+    The triggers have no SQLite equivalent, so there the value is computed
+    on every read instead.
+    """
+
+    institution = models.OneToOneField(
+        Institution, on_delete=models.CASCADE, primary_key=True)
+    unassigned = models.IntegerField(default=0)
+
+    @classmethod
+    def get_value(cls, institution):
+        """Current Inbox size of ``institution``, for display."""
+        if not counters.is_supported():
+            return cls._count(institution)
+        value = (
+            cls.objects.filter(institution=institution)
+            .values_list("unassigned", flat=True)
+            .first()
+        )
+        if value is None:
+            # The institution trigger creates the row, so this only happens
+            # if it was removed by hand; recount() puts it back.
+            value = cls.recount(institution)[1]
+        return value
+
+    @classmethod
+    def recount(cls, institution):
+        """Recompute the exact value and store it.
+
+        The safety net for the incremental counter (reconcile_inbox_counter
+        command). Holds the institution's counters lock, the one the
+        triggers take, so no trigger can apply a delta between the count and
+        the write. Notifies listeners only when the stored value was wrong.
+        Returns ``(stored, value)``: what the row held under the lock (None
+        if there was no row) and the exact value now stored.
+        """
+        supported = counters.is_supported()
+        with transaction.atomic():
+            if supported:
+                counters.lock_institution(institution.pk)
+            # get_or_create survives a concurrent creation of the same row.
+            counter, created = cls.objects.get_or_create(institution=institution)
+            stored = None if created else counter.unassigned
+            value = cls._count(institution)
+            if stored != value:
+                counter.unassigned = value
+                counter.save(update_fields=["unassigned"])
+                if supported:
+                    counters.notify(INBOX_TOPIC, institution.pk)
+        return stored, value
+
+    @classmethod
+    def badges(cls, institution_id):
+        """Reader of INBOX_TOPIC for the live sidebar (dashboard.counters)."""
+        institution = Institution.objects.filter(pk=institution_id).first()
+        if institution is None:
+            return {}
+        return {"inbox": cls.get_value(institution)}
+
+    @staticmethod
+    def _count(institution):
+        # Lazy import: device.models imports this module.
+        from device.models import Device
+        return Device.count_unassigned(institution)
 
 
 class Lot(models.Model):

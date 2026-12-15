@@ -10,5 +10,6 @@ urlpatterns = [
     path("search", views.SearchView.as_view(), name="search"),
     path("overview", views.InventoryOverviewView.as_view(), name="overview"),
     path('autocomplete/<str:field>/', views.AutocompleteFilterView.as_view(), name='autocomplete'),
+    path("counters/stream", views.counters_stream, name="counters_stream"),
 
 ]
