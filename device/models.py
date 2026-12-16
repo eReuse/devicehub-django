@@ -209,10 +209,11 @@ class Device:
         self.get_evidences()
 
         if self.evidences:
+            # get_properties() orders by -created: evidences[0] is the newest.
             if not fallback_latest:
-                fallback_latest = self.evidences[-1]
+                fallback_latest = self.evidences[0]
 
-            for evidence in reversed(self.evidences):
+            for evidence in self.evidences:
                 if not evidence.is_photo_evidence():
                     self.last_evidence = evidence
                     return self.last_evidence
