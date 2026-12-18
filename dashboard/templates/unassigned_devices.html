@@ -609,6 +609,11 @@
             {% else %}
             <div class="card filter-control-card shadow-sm text-center py-5 my-3 bg-white">
                 <div class="card-body">
+                    {% if filters_required %}
+                    <i class="bi bi-sliders2 text-green-theme display-5"></i>
+                    <h6 class="mt-3 fw-semibold text-dark">{% trans "Apply a filter or search to list products" %}</h6>
+                    <p class="text-muted small mb-3">{% trans "Open the filters panel to narrow down products." %}</p>
+                    {% else %}
                     <i class="bi bi-funnel text-green-theme display-5"></i>
                     <h6 class="mt-3 fw-semibold text-dark">{% trans "No products match your current filters" %}</h6>
                     <p class="text-muted small mb-3">{% trans "Try removing some active filters or clearing your search query." %}</p>
@@ -616,6 +621,7 @@
                     <a href="{{ clear_all_url }}" class="btn btn-outline-green btn-sm">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>{% trans "Reset all filters" %}
                     </a>
+                    {% endif %}
                     {% endif %}
                 </div>
             </div>

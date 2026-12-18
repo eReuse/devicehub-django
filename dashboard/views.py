@@ -108,6 +108,13 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
     export_formats = ['csv', 'xlsx']
     export_name = 'devices_export'
     allow_lot_filter = False
+    require_filters_to_list = False
+
+    def _is_listing_blocked(self):
+        return (
+            self.require_filters_to_list
+            and not self.get_query_builder().has_active_filter_params()
+        )
 
     def get_base_chids(self):
         raise NotImplementedError
@@ -207,6 +214,8 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
         return rows
 
     def get_all_device_ids(self):
+        if self._is_listing_blocked():
+            return []
         return list(
             self.get_query_builder()
             .build_queryset(self._get_cached_base_chids())
@@ -214,6 +223,9 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
         )
 
     def get_table_data(self):
+        if self._is_listing_blocked():
+            self.page_obj = None
+            return []
         self.page_obj = self.get_query_builder().get_paginated_queryset(
             self._get_cached_base_chids(),
             limit=self._parse_int_param('limit', self.paginate_by, minimum=0),
@@ -357,6 +369,7 @@ class FilteredProductCacheMixin(ExportMixin, SingleTableMixin, InventaryMixin):
             'active_filter_count': len(active_filters),
             'has_active_filters': bool(active_filters),
             'clear_all_url': f"?{encoded_clear}" if encoded_clear else "?",
+            'filters_required': self._is_listing_blocked(),
         })
         return context
 
@@ -386,6 +399,7 @@ class AllDevicesView(FilteredProductCacheMixin):
     breadcrumb = [(_('Products'), reverse_lazy("dashboard:all_device")), (_('All'), None)]
     export_name = "all_devices"
     allow_lot_filter = True
+    require_filters_to_list = True
 
     def get_base_chids(self):
         return Device._roots_queryset(self.request.user.institution)
