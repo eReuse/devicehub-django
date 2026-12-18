@@ -60,7 +60,11 @@ class AutocompleteFilterView(LoginRequiredMixin, View):
         else:
             return None, None
 
-        qs = qs.exclude(**{f"{value_field}__isnull": True}).exclude(**{value_field: ''})
+        qs = (
+            qs.order_by()
+            .exclude(**{f"{value_field}__isnull": True})
+            .exclude(**{value_field: ''})
+        )
         return qs, value_field
 
     def get_min_length(self, distinct_count):
@@ -103,13 +107,14 @@ class AutocompleteFilterView(LoginRequiredMixin, View):
                 )
             )
 
-        results = target_qs.values_list(value_field, flat=True).distinct()[: self.max_results]
+        raw = target_qs.values_list(value_field, flat=True).distinct()[: self.max_results * 3]
+        results = list({
+            str(val).strip().lower(): str(val).strip()
+            for val in raw
+            if val is not None and str(val).strip() != ''
+        }.values())[: self.max_results]
         return HttpResponse(
-            format_html_join(
-                '',
-                '<option value="{}">',
-                ((val,) for val in results if val is not None and str(val).strip() != ''),
-            )
+            format_html_join('', '<option value="{}">', ((val,) for val in results))
         )
 
 
