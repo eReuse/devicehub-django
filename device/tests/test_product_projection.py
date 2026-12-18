@@ -2,6 +2,7 @@ from django.test import SimpleTestCase
 
 from device.models import Device
 from device.product_projection import (
+    BaseProjection,
     ComputerProjection,
     DefaultProjection,
     MobileProjection,
@@ -13,13 +14,15 @@ class FakeEvidence:
     """Just the Evidence accessors the projection reads."""
 
     def __init__(self, chassis="", manufacturer="", model="", version="",
-                 serial="", components=None, web=False, broken=False):
+                 serial="", components=None, web=False, broken=False,
+                 web_type=""):
         self.values = {
             "chassis": chassis, "manufacturer": manufacturer, "model": model,
             "version": version, "serial": serial,
         }
         self.components = components
         self.web = web
+        self.doc = {"device": {"type": web_type}}
         self.broken = broken
 
     def _get(self, key):
@@ -96,6 +99,14 @@ class ProductProjectionTests(SimpleTestCase):
                      FakeEvidence(chassis="Monitor")]
 
         self.assertEqual(ProjectionFactory.detect_type(evidences), "Container")
+
+    def test_detect_type_reads_the_type_chosen_in_the_web_form(self):
+        web = FakeEvidence(chassis="Websnapshot", web=True, web_type="Smartphone")
+
+        self.assertEqual(ProjectionFactory.detect_type([web]), "Smartphone")
+        self.assertEqual(
+            BaseProjection.detail_values(web)["type"], "Smartphone"
+        )
 
     def test_phones_and_tablets_use_the_mobile_projection(self):
         for product_type in (Device.Types.SMARTPHONE, Device.Types.TABLET):

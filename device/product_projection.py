@@ -4,6 +4,19 @@ from device.models import Device
 from evidence.models import Evidence
 
 
+def evidence_type(evidence):
+    """Product type of one evidence, same rule as ``Device.type``.
+
+    The web form stores the type in ``device.type``; ``get_chassis()`` does
+    not read it and answers "Websnapshot".
+    """
+    if evidence.is_web_snapshot():
+        device = evidence.doc.get("device") or {}
+        if device.get("type"):
+            return device["type"]
+    return evidence.get_chassis()
+
+
 @dataclass
 class ProjectionResult:
     product_type: str
@@ -59,7 +72,7 @@ class BaseProjection:
     @staticmethod
     def detail_values(evidence):
         return {
-            "type": evidence.get_chassis(),
+            "type": evidence_type(evidence),
             "manufacturer": evidence.get_manufacturer(),
             "model": evidence.get_model(),
             "version": evidence.get_version(),
@@ -116,7 +129,7 @@ class ProjectionFactory:
         fallback = ""
         for evidence in evidences:
             try:
-                product_type = evidence.get_chassis()
+                product_type = evidence_type(evidence)
             except Exception:
                 continue
             if product_type in cls.PROJECTIONS:
