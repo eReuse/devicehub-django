@@ -587,6 +587,9 @@ class Device:
                 components = evidence.get_components()
             except Exception:
                 continue
+            # A web form answers a dict of attributes, not a component list.
+            if not isinstance(components, list):
+                continue
             for c in components:
                 if c.get("type") != "Storage":
                     continue

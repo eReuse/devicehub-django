@@ -11,15 +11,23 @@ from user.models import Institution
 
 
 class FakeEvidence:
-    """Stand-in for evidence.models.Evidence: no xapian, only the photo flag."""
+    """Stand-in for evidence.models.Evidence: no xapian, only the photo flag
+    and the parsed components (a dict for web forms, as in the real one)."""
 
     photos = set()
+    components = {}
 
     def __init__(self, uuid):
         self.uuid = uuid
 
     def is_photo_evidence(self):
         return self.uuid in self.photos
+
+    def get_components(self):
+        return self.components.get(self.uuid, [])
+
+    def is_web_snapshot(self):
+        return isinstance(self.get_components(), dict)
 
 
 class LastEvidenceTests(TestCase):
@@ -32,8 +40,9 @@ class LastEvidenceTests(TestCase):
         self.institution = Institution.objects.create(name="Test")
         self.now = timezone.now()
         FakeEvidence.photos = set()
+        FakeEvidence.components = {}
 
-    def _evidence(self, days_ago, photo=False):
+    def _evidence(self, days_ago, photo=False, components=None):
         sp = SystemProperty.objects.create(
             owner=self.institution, uuid=uuid.uuid4(), value=self.ALIAS,
         )
@@ -42,6 +51,8 @@ class LastEvidenceTests(TestCase):
         )
         if photo:
             FakeEvidence.photos.add(sp.uuid)
+        if components is not None:
+            FakeEvidence.components[sp.uuid] = components
         return sp.uuid
 
     def _last_uuid(self):
@@ -67,3 +78,14 @@ class LastEvidenceTests(TestCase):
         self._evidence(days_ago=10, photo=True)
         newest = self._evidence(days_ago=1, photo=True)
         self.assertEqual(self._last_uuid(), newest)
+
+    def test_storage_readings_of_a_web_form_scanned_later(self):
+        # The usual order at a workshop: register with the form, then scan.
+        self._evidence(days_ago=10, components={"ram_total": "8 GB"})
+        self._evidence(days_ago=1, components=[
+            {"type": "Storage", "serialNumber": "S1", "time of used": "10h"},
+        ])
+        with patch("device.models.Evidence", FakeEvidence):
+            disks = Device(id=self.ALIAS, owner=self.institution).storage_readings()
+        self.assertEqual(list(disks), ["S1"])
+        self.assertEqual(len(disks["S1"]["readings"]), 1)
