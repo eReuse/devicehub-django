@@ -90,6 +90,19 @@ class AutocompleteFilterView(LoginRequiredMixin, View):
         if query:
             target_qs = target_qs.filter(**{f"{value_field}__icontains": query})
 
+        if field == 'lot':
+            results = (
+                target_qs.values_list('name', 'type__name')
+                .distinct()[: self.max_results]
+            )
+            return HttpResponse(
+                format_html_join(
+                    '',
+                    '<option value="{}">{}/{}</option>',
+                    ((lot_name, tag_name, lot_name) for lot_name, tag_name in results if lot_name),
+                )
+            )
+
         results = target_qs.values_list(value_field, flat=True).distinct()[: self.max_results]
         return HttpResponse(
             format_html_join(
