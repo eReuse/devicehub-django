@@ -252,8 +252,9 @@ class RootAlias(models.Model):
 
         if old_root != new_root:
             cls._sync_memberships(owner, alias, new_root, old_root=old_root)
-            # Lazy import, same reason as in _sync_memberships.
+            # Lazy imports, same reason as in _sync_memberships.
             from action.models import State
+            from user.models import InstitutionCache
             State.follow_reroot(owner, alias, old_root, new_root, user=user)
             # The read model follows the canonical change: rebuild the gaining
             # root; rebuild the losing root if it still has aliases, else drop
@@ -267,6 +268,9 @@ class RootAlias(models.Model):
                     ProductCache.rebuild(owner, old_root)
                 else:
                     ProductCache.drop(owner, old_root)
+            # _sync_memberships rewrites DeviceLot rows directly, so the bumps
+            # made by rebuild/drop above are not enough: recount once, last.
+            InstitutionCache.recount_inbox(owner)
         return obj
 
     @classmethod

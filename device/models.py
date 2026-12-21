@@ -310,14 +310,12 @@ class Device:
 
     @classmethod
     def count_unassigned(cls, institution):
-        """Cheap approximation of how many canonical devices sit in no lot.
+        """How many products of the institution sit in no lot.
 
         Counted over ProductCache, which holds one row per (owner, root)
         behind a unique index, so the DISTINCT over the much larger alias
-        table is already materialised there. It can drift from the Inbox
-        total when the projection is not fully rebuilt, so it only feeds the
-        sidebar badge; anything that must agree with the listing counts off
-        queryset_orm_unassigned instead.
+        table is already materialised there. This is the definition of
+        InstitutionCache.inbox_count, which pages read instead of counting.
         """
         assigned = DeviceLot.objects.filter(
             lot__owner=institution

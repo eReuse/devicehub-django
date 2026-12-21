@@ -22,6 +22,7 @@ from evidence.models import UserProperty
 from lot.models import DeviceLot
 from ninja import Query, Router
 from ninja.errors import HttpError
+from user.models import InstitutionCache
 
 logger = logging.getLogger('django')
 router = Router(tags=["Lots"])
@@ -133,6 +134,8 @@ def assignLotDevices(request, lot_id: str, data: DeviceIDInput):
 
         if unassigned_ids:
             DeviceLot.objects.bulk_create([DeviceLot(lot=lot, device_id=did) for did in unassigned_ids], ignore_conflicts=True)
+            # ignore_conflicts hides which rows got in: recount.
+            InstitutionCache.recount_inbox(user.institution)
 
         return (200 if not invalid_ids else 207), OperationResult(
             success=True, processed_ids=list(valid_ids), invalid_ids=list(invalid_ids),
@@ -175,6 +178,7 @@ def remove_devices_from_lot(request, lot_id: str, data: DeviceIDInput):
 
         if devices_to_remove:
             lot.devicelot_set.filter(device_id__in=devices_to_remove).delete()
+            InstitutionCache.recount_inbox(user.institution)
 
         return (200 if not invalid_ids else 207), OperationResult(
             success=True, processed_ids=list(valid_ids), invalid_ids=list(invalid_ids),

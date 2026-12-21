@@ -8,9 +8,10 @@ from django.test import TestCase, RequestFactory
 from django.urls import reverse
 from django.utils import timezone
 
-from user.models import Institution, User
+from user.models import Institution, InstitutionCache, User
 from evidence.models import SystemProperty, UserProperty, RootAlias
 from device.product_cache import ProductCache
+from device.services.query_builder import ProductQueryBuilder
 from action.models import INITIAL_STATE, State, StateDefinition
 from lot.models import (
     Lot, LotTag, LotSubscription, Beneficiary, DeviceBeneficiary,
@@ -831,3 +832,78 @@ class SearchViewCustomIdPublicRedirectTests(TestCase):
         self.assertEqual(
             response.url,
             reverse("product:details", kwargs={"pk": "custom_id:tstid1"}))
+
+
+class InboxBadgeTests(TestCase):
+    """The sidebar badge reads InstitutionCache; the Inbox and the Overview
+    repair it with the total they already compute."""
+
+    def setUp(self):
+        self.inst = Institution.objects.create(name="Inst")
+        self.user = User.objects.create(
+            email="u@test.local", institution=self.inst)
+        tag = LotTag.objects.create(name="t", owner=self.inst)
+        self.lot = Lot.objects.create(name="L", owner=self.inst, type=tag)
+        for v in ("ereuse24:aaaaaa", "ereuse24:bbbbbb", "ereuse24:cccccc"):
+            SystemProperty.objects.create(
+                owner=self.inst, uuid=uuidlib.uuid4(), value=v)
+        self.lot.add("ereuse24:cccccc")
+        self.client.force_login(self.user)
+
+    def _set_cache(self, value):
+        InstitutionCache.objects.filter(institution=self.inst).update(
+            inbox_count=value)
+
+    def _cached(self):
+        return InstitutionCache.objects.get(institution=self.inst).inbox_count
+
+    def _badge(self, name, query=None):
+        response = self.client.get(reverse(f"dashboard:{name}"), query)
+        self.assertEqual(response.status_code, 200)
+        return response.context["unassigned_count"]
+
+    def test_other_pages_show_the_cached_value_without_repairing_it(self):
+        self._set_cache(7)
+        self.assertEqual(self._badge("all_device"), 7)
+        self.assertEqual(self._cached(), 7)
+
+    def test_badge_follows_a_change_made_by_someone_else(self):
+        self.assertEqual(self._badge("all_device"), 2)
+        self.lot.add("ereuse24:aaaaaa")
+        self.assertEqual(self._badge("all_device"), 1)
+
+    def test_missing_row_is_recounted(self):
+        InstitutionCache.objects.all().delete()
+        self.assertEqual(self._badge("all_device"), 2)
+        self.assertEqual(self._cached(), 2)
+
+    def test_inbox_repairs_drift(self):
+        for query in ({}, {"limit": 0}, {"limit": 1, "page": 2}):
+            with self.subTest(query=query):
+                self._set_cache(7)
+                self.assertEqual(self._badge("unassigned", query), 2)
+                self.assertEqual(self._cached(), 2)
+
+    def test_filtered_inbox_does_not_touch_the_counter(self):
+        self._set_cache(7)
+        self.assertEqual(
+            self._badge("unassigned", {"device_id": "aaaaaa"}), 7)
+        self.assertEqual(self._cached(), 7)
+
+    def test_overview_repairs_drift(self):
+        self._set_cache(7)
+        self.assertEqual(self._badge("overview"), 2)
+        self.assertEqual(self._cached(), 2)
+
+    def test_inbox_does_not_overwrite_a_bump_made_while_counting(self):
+        self._set_cache(7)
+        original = ProductQueryBuilder.get_paginated_queryset
+
+        def bump_then_count(builder, *args, **kwargs):
+            InstitutionCache.bump_inbox(self.inst, 1)
+            return original(builder, *args, **kwargs)
+
+        with patch.object(
+                ProductQueryBuilder, "get_paginated_queryset", bump_then_count):
+            self._badge("unassigned")
+        self.assertEqual(self._cached(), 8)

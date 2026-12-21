@@ -33,7 +33,7 @@ from django_tables2.views import SingleTableMixin
 from evidence.models import RootAlias, SystemProperty, UserProperty
 from evidence.xapian import search
 from lot.models import DeviceBeneficiary, DeviceLot, Donor, Lot, LotSubscription
-from user.models import UserProfile
+from user.models import InstitutionCache, UserProfile
 
 logger = logging.getLogger('django')
 
@@ -372,11 +372,15 @@ class UnassignedDevicesView(FilteredProductCacheMixin):
         return Device.queryset_orm_unassigned(self.request.user.institution)
 
     def get_context_data(self, **kwargs):
+        institution = self.request.user.institution
+        # Read before super() counts the listing: see reconcile_inbox.
+        cached = InstitutionCache.get_inbox(institution)
         context = super().get_context_data(**kwargs)
-        base = self._get_cached_base_chids()
-        base_total = base.count() if hasattr(base, 'query') else len(base)
-        self.set_unassigned_count(base_total)
-        context["unassigned_count"] = base_total
+        # With filters, count is only the filtered part of the Inbox.
+        if not self.get_query_builder().has_active_filter_params():
+            total = context['count']
+            InstitutionCache.reconcile_inbox(institution, cached, total)
+            context['unassigned_count'] = total
         return context
 
 
@@ -682,8 +686,10 @@ class InventoryOverviewView(DashboardView, TemplateView):
             .values_list('device_id', flat=True)
         )
         unassigned_ids_set = all_roots - assigned_roots
-        # Same set the sidebar badge counts, already computed here.
-        self.set_unassigned_count(len(unassigned_ids_set))
+        # Same set the sidebar badge counts, already computed here. The value
+        # in context was read before this count: see reconcile_inbox.
+        InstitutionCache.reconcile_inbox(
+            institution, context['unassigned_count'], len(unassigned_ids_set))
         context['unassigned_count'] = len(unassigned_ids_set)
 
         # Count total, assigned, and unassigned types

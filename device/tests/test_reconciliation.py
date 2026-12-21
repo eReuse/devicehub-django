@@ -5,7 +5,7 @@ from django.test import TestCase
 
 from user.models import Institution, User
 from evidence.models import SystemProperty, RootAlias
-from device.models import ProductCache
+from device.models import Device, ProductCache
 
 
 class _FakeDevice:
@@ -58,7 +58,10 @@ class ReconciliationTests(TestCase):
     def setUp(self):
         patcher = patch("device.models.Device", side_effect=_FakeDevice)
         self.addCleanup(patcher.stop)
-        patcher.start()
+        fake = patcher.start()
+        # rebuild_all ends with InstitutionCache.recount_inbox, which counts
+        # through this classmethod: keep the real one on the mock.
+        fake.count_unassigned = Device.count_unassigned
 
         self.inst = Institution.objects.create(name="Inst")
         self.user = User.objects.create(

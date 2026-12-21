@@ -49,6 +49,7 @@ from dhemail.views import (
     BeneficiaryInterestedEmail,
     BeneficiaryEmail,
 )
+from user.models import InstitutionCache
 
 
 logger = logging.getLogger(__name__)
@@ -153,6 +154,8 @@ class DeleteLotsView(LotSuccessUrlMixin, DashboardView, TemplateView ):
 
         lot_tag = lots_to_delete.first().type
         deleted_count = lots_to_delete.delete()
+        # The cascade on DeviceLot may return many roots to the Inbox.
+        InstitutionCache.recount_inbox(request.user.institution)
         messages.success(request, _("Lots succesfully deleted"))
         return redirect(self.get_success_url(lot_tag=lot_tag))
 

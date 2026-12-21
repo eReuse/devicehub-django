@@ -8,7 +8,7 @@ from utils.constants import (
     STR_EXTEND_SIZE,
 )
 
-from user.models import User, Institution
+from user.models import User, Institution, InstitutionCache
 from evidence.models import Property, RootAlias
 # from device.models import Device
 
@@ -42,6 +42,13 @@ class DeviceLot(models.Model):
     lot = models.ForeignKey("Lot", on_delete=models.CASCADE)
     device_id = models.CharField(max_length=STR_EXTEND_SIZE, blank=False, null=False)
 
+    class Meta:
+        indexes = [
+            # "Is this root in any lot of the institution?" runs on every
+            # write that may change InstitutionCache.inbox_count.
+            models.Index(fields=["device_id"], name="lot_devicelot_device_idx"),
+        ]
+
 
 class Lot(models.Model):
     created = models.DateTimeField(auto_now_add=True)
@@ -63,13 +70,15 @@ class Lot(models.Model):
         aliases = RootAlias.physical_aliases(self.owner, v)
         if DeviceLot.objects.filter(lot=self, device_id__in=aliases).exists():
             return
-        DeviceLot.objects.create(
-            lot=self, device_id=RootAlias.resolve_root(self.owner, v)
-        )
+        root = RootAlias.resolve_root(self.owner, v)
+        with InstitutionCache.track_inbox(self.owner, root):
+            DeviceLot.objects.create(lot=self, device_id=root)
 
     def remove(self, v):
         aliases = RootAlias.physical_aliases(self.owner, v)
-        DeviceLot.objects.filter(lot=self, device_id__in=aliases).delete()
+        root = RootAlias.resolve_root(self.owner, v)
+        with InstitutionCache.track_inbox(self.owner, root):
+            DeviceLot.objects.filter(lot=self, device_id__in=aliases).delete()
 
     @property
     def devices(self):

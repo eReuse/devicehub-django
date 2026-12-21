@@ -1,3 +1,5 @@
+from contextlib import contextmanager
+
 from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager
 from django.core.validators import (
@@ -6,8 +8,10 @@ from django.core.validators import (
     RegexValidator,
     URLValidator,
 )
-from django.db import models
+from django.db import models, transaction
 from django.db.models import ProtectedError
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
 from evidence.models import CredentialProperty
@@ -521,3 +525,148 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"Profile for {self.user.email}"
+
+
+class InstitutionCache(models.Model):
+    """Per-institution cache of values that are expensive to compute on
+    every render, such as the sidebar counters.
+
+    One row per institution. Pages only read it; it is kept up to date from
+    Python at the points that change each value, and every value can be
+    recomputed from its source to repair drift.
+
+    ``inbox_count``: ProductCache rows of the institution whose root is in
+    no lot of that institution. Same definition as Device.count_unassigned()
+    and as the rows listed by the Inbox.
+    """
+
+    institution = models.OneToOneField(
+        Institution,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="cache",
+    )
+    inbox_count = models.IntegerField(default=0)
+
+    def __str__(self):
+        return f"Cache for {self.institution.name}"
+
+    @classmethod
+    def lock(cls, institution):
+        """Lock the institution's cache row until the transaction ends.
+
+        Call it inside transaction.atomic() *before* checking whether a
+        write changes a counter (e.g. "is this root in another lot?"), so
+        concurrent writers of the same institution queue up and never see
+        the same pre-state. Institutions do not wait for each other.
+        Creates the row if it is missing. No-op lock on SQLite.
+        """
+        return cls.objects.select_for_update().get_or_create(
+            institution=institution
+        )[0]
+
+    @classmethod
+    def get_inbox(cls, institution):
+        """Current inbox_count, always read from the table.
+
+        A missing row (e.g. an institution loaded from a fixture) is created
+        with a recount instead of breaking every page that shows the badge.
+        """
+        count = (
+            cls.objects.filter(institution=institution)
+            .values_list("inbox_count", flat=True)
+            .first()
+        )
+        return cls.recount_inbox(institution) if count is None else count
+
+    @staticmethod
+    def _counted_in_inbox(institution, root):
+        """True if ``root`` has a ProductCache row of the institution and
+        is in no lot of that institution: the inbox_count definition
+        applied to one root. Lots of other institutions do not count.
+        """
+        # Lazy imports: lot.models and device.models import this module.
+        from device.product_cache import ProductCache
+        from lot.models import DeviceLot
+
+        if not ProductCache.objects.filter(
+            owner=institution, root=root
+        ).exists():
+            return False
+        return not DeviceLot.objects.filter(
+            lot__owner=institution, device_id=root
+        ).exists()
+
+    @classmethod
+    @contextmanager
+    def track_inbox(cls, institution, root):
+        """Wrap a write that may move ``root`` in or out of the Inbox.
+
+        Locks the cache row, notes whether the root counts before the
+        write, runs it, and bumps by the difference afterwards. Works the
+        same for creates, updates and deletes of any number of rows, since
+        the delta is taken per root, never per row. If the write raises,
+        the transaction rolls back and nothing is bumped.
+        """
+        with transaction.atomic():
+            cls.lock(institution)
+            before = cls._counted_in_inbox(institution, root)
+            yield
+            after = cls._counted_in_inbox(institution, root)
+            cls.bump_inbox(institution, int(after) - int(before))
+
+    @classmethod
+    def bump_inbox(cls, institution, delta):
+        """Add ``delta`` to inbox_count with a single UPDATE.
+
+        Never read, add and save(): that loses concurrent increments.
+        The caller is expected to hold lock() when the delta depends on a
+        check it made. A missing row is left alone; recount repairs it.
+        """
+        if delta:
+            cls.objects.filter(institution=institution).update(
+                inbox_count=models.F("inbox_count") + delta
+            )
+
+    @classmethod
+    def recount_inbox(cls, institution):
+        """Recompute inbox_count from its source and store it.
+
+        Under lock(), so no bump of this institution interleaves with the
+        count. Returns the new value.
+        """
+        from device.models import Device
+
+        with transaction.atomic():
+            row = cls.lock(institution)
+            row.inbox_count = Device.count_unassigned(institution)
+            row.save(update_fields=["inbox_count"])
+        return row.inbox_count
+
+    @classmethod
+    def reconcile_inbox(cls, institution, v0, total):
+        """Store ``total`` only if inbox_count still holds ``v0``.
+
+        For callers that count without locking (the Inbox view): read v0
+        *before* counting, then call this. If a bump landed in between the
+        UPDATE matches no row and the next reconciliation fixes it.
+        Returns True if it wrote.
+        """
+        if total == v0:
+            return False
+        return bool(
+            cls.objects.filter(
+                institution=institution, inbox_count=v0
+            ).update(inbox_count=total)
+        )
+
+
+@receiver(post_save, sender=Institution)
+def create_institution_cache(sender, instance, created, raw=False, **kwargs):
+    """Every institution has its cache row from the start.
+
+    Institutions created before the migration got theirs from its seed.
+    Skipped for fixtures (raw), which load their own rows if any.
+    """
+    if created and not raw:
+        InstitutionCache.objects.get_or_create(institution=instance)
