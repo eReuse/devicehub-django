@@ -1,17 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-
-// TODO after the tests, put again demo.ereuse.org as default
-const TEST_SITE = process.env.TEST_SITE || 'http://127.0.0.1:8001'
-const TEST_USER = process.env.TEST_USER || 'user@example.org'
-const TEST_PASSWD = process.env.TEST_PASSWD || '1234'
-
-async function login(page, date, time) {
-    await page.goto(TEST_SITE);
-    await page.getByPlaceholder('Email address').click();
-    await page.getByPlaceholder('Email address').fill(TEST_USER);
-    await page.getByPlaceholder('Password').fill(TEST_PASSWD);
-    await page.getByPlaceholder('Password').press('Enter');
-}
+import { TEST_SITE, login, openLot, assignToLots } from './helpers';
 
 // when introducing a new test, use only temporarily to just enable that test
 //
@@ -20,133 +8,94 @@ async function login(page, date, time) {
 //    test.setTimeout(0)
 //});
 
+const LOT = 'donante-orgC';
+
+// assign the first page of products to a lot; ends in the page of that lot
+async function assignPageToLot(page: Page) {
+    await login(page);
+    await page.goto(`${TEST_SITE}/dashboard/all`);
+    await page.locator('#select-all-checkbox').check();
+    await assignToLots(page, 'Entrada', [LOT]);
+    await openLot(page, 'Entrada', LOT);
+    await expect(page.getByRole('heading', { level: 5 })).toContainText(LOT);
+}
 
 test('Devices assign/deassign to lot', async ({ page }) => {
-    await login(page);
-
-
-    //assign all paginated devices to lot donante-orgB
-    await page.getByRole('link', { name: ' Devices' }).click();
-    await page.getByRole('link', { name: 'All' }).click();
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Assign to lot' }).click();
-    await page.getByRole('row', { name: 'Entrada/donante-orgB' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Save' }).click();
-
-    //check we are on selected lot
-    await expect(page.locator('h5')).toContainText('donante-orgB');
+    await assignPageToLot(page);
+    await expect(page.getByRole('button', { name: 'Export All (10)' })).toBeVisible();
 
     //deassign devices
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Unassign' }).click();
-    await expect(page.locator('#devices-form')).toContainText('0');
-
+    await page.locator('#select-all-checkbox').check();
+    await page.getByRole('button', { name: 'Unassign from lot' }).click();
+    await expect(page.getByText('No products match your current filters')).toBeVisible();
 });
 
-
 test('Export devices', async ({ page }) => {
-    await login(page);
+    await assignPageToLot(page);
 
-    //assign all paginated devices to lot donante-orgB
-    await page.getByRole('link', { name: ' Devices' }).click();
-    await page.getByRole('link', { name: 'All' }).click();
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Assign to lot' }).click();
-    await page.getByRole('row', { name: 'Entrada/donante-orgB' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Save' }).click();
-
-    //check we are on selected lot
-    await expect(page.locator('h5')).toContainText('donante-orgB');
-
-    const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('link', { name: ' Export all (.csv)' }).click();
-    const download = await downloadPromise;
-    const download1Promise = page.waitForEvent('download');
-    await page.getByRole('link', { name: ' Export all (.xlsx)' }).click();
-    const download1 = await download1Promise;
+    for (const format of ['.csv', '.xlsx']) {
+        await page.getByRole('button', { name: 'Export All' }).click();
+        const downloadPromise = page.waitForEvent('download');
+        await page.getByRole('link', { name: format }).click();
+        expect((await downloadPromise).suggestedFilename()).toContain(format);
+    }
 });
 
 test('Bulk changed state', async ({ page }) => {
-    await login(page);
+    await assignPageToLot(page);
 
-    //assign all paginated devices to lot donante-orgB
-    await page.getByRole('link', { name: ' Devices' }).click();
-    await page.getByRole('link', { name: 'All' }).click();
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Assign to lot' }).click();
-    await page.getByRole('row', { name: 'Entrada/donante-orgB' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Save' }).click();
-
-    //check we are on selected lot
-    await expect(page.locator('h5')).toContainText('donante-orgB');
-
-    await page.locator('#select-all').check();
-    await page.getByText('Change state').click();
-    await page.getByRole('button', { name: 'INBOX' }).click();
-    await expect(page.getByRole('alert')).toContainText('State changed Successfully');
-    await expect(page.locator('tbody')).toContainText('INBOX');
-
+    await page.locator('#select-all-checkbox').check();
+    await page.getByRole('button', { name: 'Change state' }).click();
+    await page.getByRole('button', { name: 'INSPECTED' }).click();
+    await page.getByRole('button', { name: 'Confirm Local Change' }).click();
+    await expect(page.getByRole('alert')).toContainText("State changed to 'INSPECTED' successfully for 10 products.");
+    await expect(page.locator('tbody')).toContainText('INSPECTED');
 });
 
 test('Search', async ({ page }) => {
-
     await login(page);
+    await page.goto(`${TEST_SITE}/dashboard/all`);
 
-    //assign all paginated devices to lot donante-orgB
-    await page.getByRole('link', { name: ' Devices' }).click();
-    await page.getByRole('link', { name: 'All' }).click();
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Assign to lot' }).click();
-    await page.getByRole('row', { name: 'Entrada/donante-orgB' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Save' }).click();
+    const search = async (text: string) => {
+        await page.getByPlaceholder('Search products (ID, serial').fill(text);
+        await page.getByRole('button', { name: 'Search' }).click();
+    };
+    const rows = page.locator('tbody tr');
 
-    //check we are on selected lot
-    await expect(page.locator('h5')).toContainText('donante-orgB');
-
-    //search by all
-    const search_item = 'Search devices within lot'
-    await page.getByPlaceholder(search_item).fill('7');
-    await page.getByRole('button', { name: '' }).click();
+    //search by model
+    await search('Demo Model 0025');
+    await expect(rows).toHaveCount(1);
+    const shortid = await rows.getByRole('link').first().innerText();
 
     //search by id
-    await page.getByPlaceholder(search_item).fill('7:shortid');
-    await page.getByRole('button', { name: '' }).click();
+    await search(shortid);
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('Demo Model 0025');
 
     //search by cpu
-    await page.getByPlaceholder(search_item).fill('7:cpu');
-    await page.getByRole('button', { name: '' }).click();
+    await search('i7-4600U');
+    await expect(rows).toHaveCount(2);
 
-    //search by current_state
-    await page.getByPlaceholder(search_item).fill('inbox:current_state');
-    await page.getByRole('button', { name: '' }).click();
-
-    //search by manufacturer
-    await page.getByPlaceholder(search_item).fill('dell:manufacturer');
-    await page.getByRole('button', { name: '' }).click();
-
-
+    //no results
+    await search('this product does not exist');
+    await expect(page.getByText('No products match your current filters')).toBeVisible();
 });
 
 test('Paginate devices', async ({ page }) => {
     await login(page);
+    await page.goto(`${TEST_SITE}/dashboard/all`);
 
-    //assign all paginated devices to lot donante-orgB
-    await page.getByRole('link', { name: ' Devices' }).click();
-    await page.getByRole('link', { name: 'All' }).click();
-    await page.locator('#select-all').check();
-    await page.getByRole('button', { name: ' Assign to lot' }).click();
-    await page.getByRole('row', { name: 'Entrada/donante-orgB' }).getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Save' }).click();
-
-    //check we are on selected lot
-    await expect(page.locator('h5')).toContainText('donante-orgB');
-
+    const rows = page.locator('tbody tr');
+    await expect(rows).toHaveCount(10);
     await page.getByLabel('Show').selectOption('20');
+    await expect(rows).toHaveCount(20);
+    // the demo data has more than 20 products and less than 50
     await page.getByLabel('Show').selectOption('50');
+    await expect(rows).not.toHaveCount(20);
     await page.getByLabel('Show').selectOption('100');
-
-    // option 0 is show all (only for lots)
-    await page.getByLabel('Show').selectOption('0');
+    await expect(page).toHaveURL(/limit=100/);
     await page.getByLabel('Show').selectOption('10');
-
+    await expect(rows).toHaveCount(10);
+    await page.getByRole('link', { name: '2', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
 });
