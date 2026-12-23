@@ -127,16 +127,14 @@ proxy_read_timeout 600;
 
 ### Baremetal Prerequisites
 
-- Python 3.11
-- pip
+- Python 3.13
+- uv
 - virtualenv
 
 Specially when developing, is quite convenient to run DeviceHub from a virtual environment. To start with this deployment, create a virtual environment to isolate our project dependencies:
 
 ```bash
-python -m venv env
-source env/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
 ### System Dependencies
