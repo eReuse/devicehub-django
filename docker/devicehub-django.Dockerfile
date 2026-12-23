@@ -1,4 +1,4 @@
-FROM python:3.11.14-bookworm
+FROM python:3.13-trixie
 
 # last line is dependencies for weasyprint (for generating pdfs in lafede pilot) https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#debian-11
 RUN apt update && \
@@ -33,9 +33,18 @@ compile = no
 no-cache-dir = True
 END
 
-COPY ./requirements.txt /opt/devicehub-django
-RUN pip install -r requirements.txt
+COPY ./pyproject.toml /opt/devicehub-django
+COPY ./uv.lock /opt/devicehub-django
+RUN pip install --no-cache-dir uv
+
+RUN uv sync --locked --no-install-project
+#RUN pip install -r requirements.txt
 # TODO hardcoded, is ignored in requirements.txt
+
+# TODO hardcoded, not in pyproject.toml
+#RUN uv pip install --python /opt/venv/bin/python \
+#    --default-index https://test.pypi.org/simple/ ereuseapitest==0.0.14
+
 RUN pip install -i https://test.pypi.org/simple/ ereuseapitest==0.0.14
 
 # TODO Is there a better way?
@@ -43,6 +52,8 @@ RUN pip install -i https://test.pypi.org/simple/ ereuseapitest==0.0.14
 ENV PYTHONPATH="${PYTHONPATH}:/usr/lib/python3/dist-packages"
 
 COPY . /opt/devicehub-django
+
+RUN uv sync --locked
 
 COPY docker/devicehub-django.entrypoint.sh /
 

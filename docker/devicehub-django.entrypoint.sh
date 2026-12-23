@@ -270,7 +270,7 @@ _detect_proper_user() {
                 fi
         fi
         printf "${APP_USER}" > /app_user
-        _RUN="gosu ${APP_USER}"
+        _RUN="gosu ${APP_USER} uv run --no-sync"
 }
 
 _prepare() {
@@ -296,7 +296,7 @@ runserver() {
                 ${_RUN} ./manage.py collectstatic --noinput
                 # reloading on source code changing is a debugging future, maybe better then use debug
                 #   src https://stackoverflow.com/questions/12773763/gunicorn-autoreload-on-source-change/24893069#24893069
-                gunicorn --access-logfile - --error-logfile - -b :${PORT} dhub.wsgi:application
+                uv run --no-sync gunicorn --access-logfile - --error-logfile - -b :${PORT} dhub.wsgi:application
         else
                 ${_RUN} ./manage.py runserver 0.0.0.0:${PORT}
         fi

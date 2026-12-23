@@ -28,7 +28,7 @@ services:
   devicehub-postgres:
     profiles: [devicehub-postgres]
     restart: ${DOCKER_RESTART_POLICY:-unless-stopped}
-    image: postgres:15
+    image: postgres:17
     environment:
       - POSTGRES_DB=${DEVICEHUB_POSTGRES_DB}
       - POSTGRES_USER=${DEVICEHUB_POSTGRES_USER}
