@@ -184,16 +184,16 @@ source .env
 Now, apply migrations
 
 ```bash
-python manage.py makemigrations
-python manage.py migrate
+uv run python manage.py makemigrations
+uv run python manage.py migrate
 ```
 
 Also, we can add some sample data into the database to play along:
 
 ```bash
-python manage.py add_institution Pangea
-python manage.py add_user Pangea user@example.org 1234
-python manage.py up_snapshots example/snapshots/ user@example.org
+uv run python manage.py add_institution Pangea
+uv run python manage.py add_user Pangea user@example.org 1234
+uv run python manage.py up_snapshots example/snapshots/ user@example.org
 ```
 
 ### Run DeviceHub
