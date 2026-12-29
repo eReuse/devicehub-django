@@ -1,2 +1,6 @@
-El lote de entrada {{ lot.name }} ha sido confirmado y aceptado por el donor.
+{% load i18n %}{% autoescape off %}El lote de entrada {{ lot.name }} ha sido confirmado y aceptado por el donor.
 Ya se pueden ofrecer estos dispositivos.
+{% if donor.comment %}
+{% translate "Donor's comment:" %}
+{{ donor.comment }}
+{% endif %}{% endautoescape %}

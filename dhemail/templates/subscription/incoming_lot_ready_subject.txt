@@ -1,1 +1,1 @@
-Donor acepta lot {{ lot.name }}
+{% autoescape off %}Donor acepta lot {{ lot.name }}{% endautoescape %}

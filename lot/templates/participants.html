@@ -30,6 +30,8 @@
 	    {% if donor.reconciliation %}
 	    {{ donor.reconciliation }}
 	    <i class="bi bi-shield-check text-primary"></i>
+	    {% elif donor.differences %}
+	    <i class="bi bi-exclamation-triangle text-warning" title="{% trans 'Differences to clarify' %}"></i>
 	    {% else %}
 	    <i class="bi bi-shield-slash text-danger"></i>
 	    {% endif %}

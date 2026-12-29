@@ -7,6 +7,7 @@ from utils.icons import get_icon_by_type
 from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404, redirect, Http404, render
 from django.contrib import messages
+from django.utils import timezone
 from django.core.cache import cache
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Q, Count, Case, When, IntegerField
@@ -30,6 +31,7 @@ from lot.forms import (
     LotSubscriptionForm,
     AddDonorForm,
     BeneficiaryForm,
+    DonorAnswerForm,
     PlaceReturnDeviceForm,
     SelectFormSet
 )
@@ -42,9 +44,11 @@ from lot.models import (
     Donor,
     DeviceBeneficiary,
 )
+from user.models import User
 from dhemail.views import (
     NotifyEmail,
     SubscriptionEmail,
+    DonorAnswerEmail,
     DonorEmail,
     BeneficiaryInterestedEmail,
     BeneficiaryEmail,
@@ -731,7 +735,7 @@ class AddDonorView(DonorMixing, DonorEmail):
 
 
 class DelDonorView(DonorMixing):
-    title = _("Remove Donor")
+    title = _("Donor")
 
     def form_valid(self, form):
         form.remove()
@@ -745,7 +749,7 @@ class DelDonorView(DonorMixing):
             (_("Lots"), reverse("dashboard:unassigned")),
             (self.lot.type.name, reverse("lot:tags", args=[self.lot.type.pk])),
             (self.lot.name, reverse("dashboard:lot", args=[self.lot.pk])),
-            (_("Remove Donor"), None),
+            (_("Donor"), None),
         ]
         return context
 
@@ -788,7 +792,10 @@ class WebMixing(TemplateView):
         return [Device(id=x, lot=self.object.lot) for x in chids_ordered]
 
 
-class DonorView(WebMixing):
+class DonorView(DonorAnswerEmail, WebMixing):
+    """The donor web: the devices received, to accept them or to report
+    differences with what was offered or handed over. No login: the link is the
+    credential."""
     template_name = "donor_web.html"
     model = Donor
 
@@ -797,36 +804,65 @@ class DonorView(WebMixing):
             "device_id", flat=True
         ).distinct()
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if not self.object.reconciliation:
+            context.setdefault("form", DonorAnswerForm(instance=self.object))
+        return context
 
-class AcceptDonorView(TemplateView, NotifyEmail):
-    template_name = "donor_web.html"
+    def post(self, request, *args, **kwargs):
+        self.get_object()
+        if self.object.reconciliation:
+            raise Http404
 
-    def get(self, *args, **kwargs):
-        super().get(*args, **kwargs)
-        pk = self.kwargs.get('pk')
-        id = self.kwargs.get('id')
-        self.success_url = reverse_lazy('lot:web_donor', args=[pk, id])
+        differences = "differences" in request.POST
+        form = DonorAnswerForm(request.POST, instance=self.object, differences=differences)
+        if not form.is_valid():
+            return self.render_to_response(self.get_context_data(form=form))
 
-        self.object = get_object_or_404(
-            Donor,
-            id=id,
-            lot_id=pk
-        )
-        self.object.reconciliation = datetime.datetime.now()
-        self.object.save()
-        self.get_templates_email()
-        subscriptors = LotSubscription.objects.filter(
-            lot_id=pk,
-        )
-        for s in subscriptors:
-            self.send_email(s.user)
+        self.donor = form.save(commit=False)
+        self.lot = self.donor.lot
+        if differences:
+            self.report_differences()
+        else:
+            self.accept()
+        return redirect('lot:web_donor', self.lot.pk, self.donor.id)
 
-        return redirect(self.success_url)
-
-    def get_templates_email(self):
+    def accept(self):
+        self.donor.reconciliation = timezone.now()
+        self.donor.save()
         self.email_template_html = 'subscription/incoming_lot_ready_email.html'
         self.email_template = 'subscription/incoming_lot_ready_email.txt'
         self.email_template_subject = 'subscription/incoming_lot_ready_subject.txt'
+        for s in LotSubscription.objects.filter(lot=self.lot):
+            self.send_email(s.user)
+
+    def report_differences(self):
+        self.donor.differences = timezone.now()
+        self.donor.save()
+        self.email_template_html = 'donor/differences_email.html'
+        self.email_template = 'donor/differences_email.txt'
+        self.email_template_subject = 'donor/differences_subject.txt'
+        for user in self.get_managers():
+            self.send_email(user)
+
+    def get_managers(self):
+        """Who can clarify the differences: the circuit managers of the lot
+        or, if it has none, the admins of the organization."""
+        managers = User.objects.filter(
+            lotsubscription__lot=self.lot,
+            lotsubscription__type=LotSubscription.Type.CIRCUIT_MANAGER,
+        )
+        return managers or User.objects.filter(
+            institution=self.lot.owner, is_admin=True, is_active=True)
+
+
+class AcceptDonorView(View):
+    """Former link to accept. Accepting is now a form on the donor web, so
+    that opening a link never accepts by itself."""
+
+    def get(self, request, *args, **kwargs):
+        return redirect('lot:web_donor', kwargs['pk'], kwargs['id'])
 
 
 class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
