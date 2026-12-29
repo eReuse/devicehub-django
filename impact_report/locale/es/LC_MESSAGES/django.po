@@ -26,7 +26,7 @@ msgid "Laptops"
 msgstr "Portátiles"
 
 msgid "Smartphones"
-msgstr "Teléfonos inteligentes"
+msgstr "Teléfonos móviles"
 
 msgid "Tablets"
 msgstr "Tabletas"
@@ -295,7 +295,7 @@ msgstr "versión de los factores"
 msgid ""
 "40%% scenario: study of second-hand smartphones in the United States (2025)."
 msgstr ""
-"Escenario del 40%%: estudio sobre teléfonos inteligentes de segunda mano en "
+"Escenario del 40%%: estudio sobre teléfonos móviles de segunda mano en "
 "Estados Unidos (2025)."
 
 msgid "Data:"
