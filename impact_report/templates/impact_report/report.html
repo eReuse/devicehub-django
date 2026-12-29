@@ -15,9 +15,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Roboto,-apple-
 article{display:none}
 article:target,body:not(:has(article:target)) article:first-of-type{display:block}
 header{background:var(--band);color:#fff;padding:1.1rem 0 2.6rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
+.logos{display:flex;align-items:center;gap:1.1rem;min-width:0}
+.own{display:block;background:#fff;border-radius:4px;padding:.5rem .7rem;line-height:0}
+.own img{display:block;height:2.8rem;width:auto;max-width:12rem;object-fit:contain}
 .logo{display:block;line-height:0}.logo svg{width:4.4rem;height:4.1rem}
-nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.95rem}
+nav{display:flex;gap:.3rem 1.1rem;font-size:.95rem}
 nav a{color:#dfd7ca;text-decoration:none}nav a:hover,nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:.3em}
 h1{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:400;line-height:1.15;margin:0 0 .6rem;text-wrap:balance}
 header p{margin:0;font-size:1.08rem;color:#dfd7ca}

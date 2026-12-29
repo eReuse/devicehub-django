@@ -1,6 +1,7 @@
 {% load i18n %}<header><div class="wrap">
 <div class="top">
-<a class="logo" href="https://ereuse.org/"><svg role="img" aria-label="eReuse.org"><use href="#ereuse-e"/></svg></a>
+<div class="logos"><a class="logo" href="https://ereuse.org/"><svg role="img" aria-label="eReuse.org"><use href="#ereuse-e"/></svg></a>
+{% if logo %}<span class="own"><img src="{{ logo }}" alt="{{ report.institution }}"></span>{% endif %}</div>
 <nav>{% for l in languages %}<a href="#{{ l.code }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.code == language %} aria-current="true"{% endif %}>{{ l.name|capfirst }}</a>{% endfor %}</nav>
 </div>
 <h1>{% translate "Reuse impact report" %}</h1>

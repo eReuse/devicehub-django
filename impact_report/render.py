@@ -1,4 +1,6 @@
+from base64 import b64encode
 from datetime import date, timedelta
+from pathlib import Path
 from urllib.parse import quote
 
 from django.conf import settings
@@ -62,6 +64,30 @@ def _context(report):
     }
 
 
+# The page carries the logo inside, once for each language.
+MAX_LOGO_BYTES = 300_000
+
+
+def read_logo(path):
+    """An image file as a data URI. Raises ValueError if it cannot be used."""
+    data = Path(path).read_bytes()
+    if data.startswith(b"\x89PNG\r\n"):
+        kind = "png"
+    elif data.startswith(b"\xff\xd8\xff"):
+        kind = "jpeg"
+    elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        kind = "webp"
+    elif b"<svg" in data[:4000]:
+        kind = "svg+xml"
+    else:
+        raise ValueError(f"'{path}' is not an SVG, PNG, JPEG or WebP image.")
+    if len(data) > MAX_LOGO_BYTES:
+        raise ValueError(
+            f"'{path}' is too big for a logo: {len(data) // 1000} kB, "
+            f"the maximum is {MAX_LOGO_BYTES // 1000} kB.")
+    return f"data:image/{kind};base64,{b64encode(data).decode()}"
+
+
 def _icon():
     """The logo as the icon of the page, on the dark colour of the header."""
     symbol = render_to_string("impact_report/logo.html")
@@ -73,9 +99,10 @@ def _icon():
     return "data:image/svg+xml," + quote(svg)
 
 
-def render_html(report, first_language="en"):
+def render_html(report, first_language="en", logo=None):
     """One self-contained page in every language of the interface.
 
+    ``logo`` is the one of the institution, from ``read_logo``.
     It needs no other files or requests. The language links work without
     JavaScript; only the scenario control needs it.
     """
@@ -83,6 +110,7 @@ def render_html(report, first_language="en"):
     codes.sort(key=lambda code: code != first_language)
     context = {
         **_context(report),
+        "logo": logo,
         "languages": [
             {"code": code, "name": translation.get_language_info(code)["name_local"]}
             for code in codes

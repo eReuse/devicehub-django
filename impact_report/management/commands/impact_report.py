@@ -4,9 +4,9 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from impact_report.render import render_html
+from impact_report.render import read_logo, render_html
 from impact_report.services import (
-    CATEGORIES, ROLES, ReportError, build_report, load_factors, parse_period,
+    CATEGORIES, ROLES, build_report, load_factors, parse_period,
     resolve_states,
 )
 from user.models import Institution
@@ -34,6 +34,10 @@ class Command(BaseCommand):
         parser.add_argument(
             "--lang", default="en", choices=[code for code, _ in settings.LANGUAGES],
             help="Language shown first; the page always has all of them")
+        parser.add_argument(
+            "--logo", metavar="FILE",
+            help="Logo of the institution (SVG, PNG, JPEG or WebP), shown with "
+                 "the one of eReuse.org")
         parser.add_argument("--factors", help="Alternative to factors.json")
         parser.add_argument("--out", default="impact-report", help="Output directory")
 
@@ -66,7 +70,8 @@ class Command(BaseCommand):
             report = build_report(
                 institution, start, end, states, type_map,
                 load_factors(options["factors"]))
-        except (ReportError, OSError, json.JSONDecodeError) as err:
+            logo = read_logo(options["logo"]) if options["logo"] else None
+        except (OSError, ValueError) as err:
             raise CommandError(str(err))
 
         out = Path(options["out"])
@@ -74,7 +79,7 @@ class Command(BaseCommand):
         (out / "report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (out / "index.html").write_text(
-            render_html(report, options["lang"]), encoding="utf-8")
+            render_html(report, options["lang"], logo), encoding="utf-8")
         self.stdout.write(self.style.SUCCESS(f"Report written to {out}/index.html"))
         if report["quality"]["devices_in_unmapped_state"]:
             self.stdout.write(self.style.WARNING(

@@ -223,6 +223,23 @@ class ReportTests(TestCase):
         for secret in (root, root.split(":")[1][:6], str(uid)):
             self.assertNotIn(secret, html + data)
 
+    def test_logo_of_the_institution(self):
+        self.device([(datetime(2026, 2, 1), "per-donació")])
+        with tempfile.TemporaryDirectory() as out:
+            good, bad, big = (Path(out) / n for n in ("logo.svg", "logo.txt", "big.png"))
+            good.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>')
+            bad.write_text("not an image")
+            big.write_bytes(b"\x89PNG\r\n" + bytes(400_000))
+            args = ["AUCOOP", "--period=2026", "--state=refurbished=per-donació", f"--out={out}"]
+            call_command("impact_report", *args, stdout=StringIO())
+            self.assertNotIn('class="own"', (Path(out) / "index.html").read_text())
+            call_command("impact_report", *args, f"--logo={good}", stdout=StringIO())
+            self.assertIn('<img src="data:image/svg+xml;base64,',
+                          (Path(out) / "index.html").read_text())
+            for wrong in (bad, big, Path(out) / "missing.png"):
+                with self.assertRaises(CommandError):
+                    call_command("impact_report", *args, f"--logo={wrong}")
+
     def test_command_errors(self):
         with self.assertRaises(CommandError):
             call_command("impact_report", "Nobody", "--period=2026")

@@ -22,6 +22,8 @@ An institution with its own states says what they mean:
 
 - `--period`: `2026`, `2026-S1`, `2026-S2` or `2026-11`.
 - `--lang`: language shown first when the one of the reader is not available.
+- `--logo FILE`: logo of the institution (SVG, PNG, JPEG or WebP, up to 300 kB),
+  shown on a white background next to the one of eReuse.org.
 - `--state ROLE=STATE`: the state by name or by its order number. Names are
   safer: the number depends on the institution and changes when the states are
   reordered. Several states can have the same role.
@@ -82,7 +84,6 @@ has one record for each repair attempt. *Other products* have no equivalent.
 
 ## Look
 
-The page follows <https://ereuse.org> and has its logo. The logo (`logo.html`)
-comes from the theme of that site, which says that its images are not covered by
-the licence of the code: whoever uses this without being part of eReuse.org
-needs permission, or has to put another one.
+The page follows <https://ereuse.org> and has its logo (`logo.html`), used here
+with the agreement of eReuse.org. The logo is not covered by the licence of the
+code: an independent project that reuses the code should put its own.
