@@ -1,0 +1,74 @@
+# Impact report
+
+Writes a static page (`index.html`) and its data (`report.json`) with the
+aggregated activity and impact of one institution. It only reads the database,
+and the output has no identifiers, serial numbers, lots, e-mails or user names.
+
+The page has all the languages of the interface, and opens in the one of the
+reader if possible. With the default states no other option is needed:
+
+```sh
+./manage.py impact_report example-org --period 2026 --out ./report-2026
+```
+
+An institution with its own states says what they mean:
+
+```sh
+./manage.py impact_report AUCOOP --period 2026 --lang ca --out ./report-2026 \
+    --state received=entrada --state review=per-revisar \
+    --state blocked=pendent-donant --state recycling=per-desmantellar \
+    --state refurbished=per-donació
+```
+
+- `--period`: `2026`, `2026-S1`, `2026-S2` or `2026-11`.
+- `--lang`: language shown first when the one of the reader is not available.
+- `--state ROLE=STATE`: the state by name or by its order number. Names are
+  safer: the number depends on the institution and changes when the states are
+  reordered. Several states can have the same role.
+
+| Role | Default states | Until December 2026 |
+|---|---|---|
+| `received` | RECEIVED | INBOX |
+| `review` | INSPECTED, FOR REPAIR, REPAIRED, FOR UPGRADE, UPGRADED, SOFTWARE INSTALLED, TESTED | VISUAL INSPECTION, REPAIR, INSTALL, TEST |
+| `blocked` | | |
+| `refurbished` | FOR DELIVERY | PACKAGING |
+| `delivered` | DELIVERED | DONATION |
+| `recycling` | FOR RECYCLING | DISMANTLE |
+| `recycled` | RECYCLED | |
+
+- `--type CATEGORY=TYPE`: category of a custom product type, for example
+  `--type smartphone=Mòbil`. `Desktop`, `Laptop`, `Smartphone` and `Tablet` are
+  known already.
+- `--factors FILE`: use another copy of `factors.json`.
+
+## How devices are counted
+
+- *Received*: first evidence in the period.
+- *Refurbished for reuse*: enters `refurbished` or `delivered`. *Delivered*:
+  enters `delivered`. *Destined for recycling*: enters `recycling` or
+  `recycled`. *Handed over to a recycler*: enters `recycled`. In all of them,
+  the first time counts, if it happened in the period and the device is still
+  in one of those states at the end of it.
+- The impact uses the devices *refurbished for reuse*: a device that is ready
+  will be reused, so it counts from that moment and not again on delivery.
+- The dates come from the state changes in `DeviceLog`. If they are missing, the
+  date of the current state is used.
+- A device counts once per indicator, also over several periods. A second reuse
+  of the same device is therefore not counted. A device that fails after the
+  end of a month is in the report of that month but not in the yearly one.
+
+If a state was renamed, old log entries keep the old name. Unless that is one of
+the defaults, the change then counts from the date of the current state.
+
+## Impact
+
+With `s` the share of people who would otherwise have received a new device:
+
+    avoided = devices × (s × avoided_kg − (1 − s) × access_kg)
+
+For computers this follows Roura et al. (2026), <https://doi.org/10.1016/j.clpl.2025.100123>,
+Table 1: `avoided_kg` is scenario 3 − scenario 2 and `access_kg` is
+scenario 2 − scenario 1, in medians. Mixing both with `s` is an addition of this
+report. For phones and tablets `avoided_kg` comes from ADEME and `access_kg` is
+unknown (`null`, counted as 0). Hours, technician time and weights of computers
+come from the supplementary Table A1. See `sources` in `factors.json`.

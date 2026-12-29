@@ -1,0 +1,257 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: devicehub-django\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 10:47+0000\n"
+"PO-Revision-Date: 2026-12-28 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Desktop computers"
+msgstr "Ordinadors de sobretaula"
+
+msgid "Laptops"
+msgstr "Portàtils"
+
+msgid "Smartphones"
+msgstr "Telèfons intel·ligents"
+
+msgid "Tablets"
+msgstr "Tauletes"
+
+msgid "Other products"
+msgstr "Altres productes"
+
+msgid "Received"
+msgstr "Rebuts"
+
+msgid "Refurbished for reuse"
+msgstr "Recondicionats per a la reutilització"
+
+msgid "Delivered"
+msgstr "Lliurats"
+
+msgid "Destined for recycling"
+msgstr "Destinats a reciclatge"
+
+msgid "Handed over to a recycler"
+msgstr "Entregats a un gestor de residus"
+
+msgid "Received, not yet processed"
+msgstr "Rebuts, pendents de processar"
+
+msgid "Under review, repair or preparation"
+msgstr "En revisió, reparació o preparació"
+
+msgid "Waiting for the donor to unlock"
+msgstr "Pendents que el donant els desbloquegi"
+
+msgid "Ready for reuse"
+msgstr "A punt per a la reutilització"
+
+msgid "Delivered, in reuse"
+msgstr "Lliurats, en reutilització"
+
+msgid "To be dismantled or recycled"
+msgstr "Per desmantellar o reciclar"
+
+msgid "Reuse impact report"
+msgstr "Informe d'impacte de la reutilització"
+
+msgid "Activity in the period"
+msgstr "Activitat del període"
+
+msgid "Type"
+msgstr "Tipus"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Situation at the end of the period"
+msgstr "Situació al final del període"
+
+msgid "Estimated impact"
+msgstr "Impacte estimat"
+
+#, python-format
+msgid "Based on %(n)s device refurbished for reuse in the period."
+msgid_plural "Based on %(n)s devices refurbished for reuse in the period."
+msgstr[0] ""
+"Basat en %(n)s dispositiu recondicionat per a la reutilització durant el "
+"període."
+msgstr[1] ""
+"Basat en %(n)s dispositius recondicionats per a la reutilització durant el "
+"període."
+
+msgid ""
+"A device that is ready for reuse will be reused, so it counts from that "
+"moment, before its delivery."
+msgstr ""
+"Un dispositiu a punt per a la reutilització es reutilitzarà, i per això "
+"compta des d'aquell moment, abans de lliurar-lo."
+
+#, python-format
+msgid "About %(kg)s kg of equipment kept in use."
+msgstr "Uns %(kg)s kg d'equips que continuen en ús."
+
+#, python-format
+msgid "About %(h)s hours of computer use for the new users."
+msgstr "Unes %(h)s hores d'ús d'ordinador per a les noves persones usuàries."
+
+#, python-format
+msgid "About %(h)s hours of technical work to refurbish the computers."
+msgstr "Unes %(h)s hores de treball tècnic per recondicionar els ordinadors."
+
+msgid "What would have happened without reuse?"
+msgstr "Què hauria passat sense la reutilització?"
+
+msgid ""
+"The effect on emissions depends on the answer. If the person would have "
+"received a new device, reuse avoids its manufacture. If the person would have"
+" had no device, reuse gives access to one, at the cost of some more "
+"electricity."
+msgstr ""
+"L'efecte sobre les emissions depèn de la resposta. Si la persona hauria rebut"
+" un dispositiu nou, la reutilització n'evita la fabricació. Si la persona no "
+"hauria tingut cap dispositiu, la reutilització li'n dona accés, a canvi d'una"
+" mica més d'electricitat."
+
+msgid "of CO₂e avoided"
+msgstr "de CO₂e evitats"
+
+msgid "of additional CO₂e, in exchange for access for people who had none"
+msgstr ""
+"de CO₂e addicionals, a canvi de donar accés a persones que no en tenien"
+
+msgid "People who would otherwise have received a new device:"
+msgstr "Persones que, si no, haurien rebut un dispositiu nou:"
+
+msgid "None: everyone gains access"
+msgstr "Cap: tothom hi guanya accés"
+
+#, python-format
+msgid "40%%: observed in a market study"
+msgstr "40%%: observat en un estudi de mercat"
+
+msgid "All: every device replaces a new one"
+msgstr "Totes: cada dispositiu en substitueix un de nou"
+
+msgid "Would have received a new device"
+msgstr "Haurien rebut un dispositiu nou"
+
+msgid "Emissions avoided (kg CO₂e)"
+msgstr "Emissions evitades (kg CO₂e)"
+
+msgid "A negative value means additional emissions."
+msgstr "Un valor negatiu indica emissions addicionals."
+
+msgid ""
+"The electricity used by phones and tablets of people who gain access is not "
+"included, as no published value was available."
+msgstr ""
+"No s'hi inclou l'electricitat que consumeixen els telèfons i les tauletes de "
+"les persones que hi guanyen accés, perquè no se n'ha trobat cap valor "
+"publicat."
+
+msgid "Method and limitations"
+msgstr "Mètode i limitacions"
+
+msgid ""
+"The report is generated from the DeviceHub inventory and contains only "
+"totals. A device counts once per indicator, in the period when it first "
+"reached that stage, provided that it is still there at the end of the period."
+msgstr ""
+"L'informe es genera a partir de l'inventari de DeviceHub i només conté "
+"totals. Cada dispositiu compta una sola vegada per indicador, en el període "
+"en què arriba per primer cop a aquella etapa, sempre que hi continuï al final"
+" del període."
+
+msgid ""
+"Emissions avoided = devices × (share replacing a new device × manufacture "
+"avoided − remaining share × electricity of the new use)."
+msgstr ""
+"Emissions evitades = dispositius × (part que en substitueix un de nou × "
+"fabricació evitada − part restant × electricitat del nou ús)."
+
+msgid "Average values per device"
+msgstr "Valors mitjans per dispositiu"
+
+msgid "Manufacture avoided (kg CO₂e)"
+msgstr "Fabricació evitada (kg CO₂e)"
+
+msgid "Electricity of the new use (kg CO₂e)"
+msgstr "Electricitat del nou ús (kg CO₂e)"
+
+msgid "Weight (kg)"
+msgstr "Pes (kg)"
+
+msgid ""
+"The values are averages from published studies, not measurements of these "
+"devices. For computers, the hours assume a new use of 3 years for desktops "
+"and 2 years for laptops."
+msgstr ""
+"Els valors són mitjanes d'estudis publicats, no mesures d'aquests "
+"dispositius. En els ordinadors, les hores suposen un nou ús de 3 anys per als"
+" de sobretaula i de 2 anys per als portàtils."
+
+msgid ""
+"Some values come from another country, because there are none for the country"
+" of this organisation."
+msgstr ""
+"Alguns valors provenen d'un altre país, perquè no n'hi ha per al país "
+"d'aquesta organització."
+
+#, python-format
+msgid "%(n)s device of other types is not included in the impact."
+msgid_plural "%(n)s devices of other types are not included in the impact."
+msgstr[0] "%(n)s dispositiu d'altres tipus no s'inclou en l'impacte."
+msgstr[1] "%(n)s dispositius d'altres tipus no s'inclouen en l'impacte."
+
+#, python-format
+msgid "%(n)s device is in a state that this report does not classify."
+msgid_plural "%(n)s devices are in a state that this report does not classify."
+msgstr[0] ""
+"%(n)s dispositiu es troba en un estat que aquest informe no classifica."
+msgstr[1] ""
+"%(n)s dispositius es troben en un estat que aquest informe no classifica."
+
+#, python-format
+msgid ""
+"%(n)s device is registered as delivered to a beneficiary, without a date, so "
+"this mark is not used here."
+msgid_plural ""
+"%(n)s devices are registered as delivered to a beneficiary, without a date, "
+"so this mark is not used here."
+msgstr[0] ""
+"%(n)s dispositiu consta com a lliurat a una persona beneficiària sense data, "
+"i per això aquí no es fa servir aquesta marca."
+msgstr[1] ""
+"%(n)s dispositius consten com a lliurats a persones beneficiàries sense data,"
+" i per això aquí no es fa servir aquesta marca."
+
+msgid "Sources"
+msgstr "Fonts"
+
+msgid "factors version"
+msgstr "versió dels factors"
+
+#, python-format
+msgid ""
+"40%% scenario: study of second-hand smartphones in the United States (2025)."
+msgstr ""
+"Escenari del 40%%: estudi sobre telèfons intel·ligents de segona mà als "
+"Estats Units (2025)."
+
+msgid "Data:"
+msgstr "Dades:"

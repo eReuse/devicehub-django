@@ -1,0 +1,86 @@
+{
+  "version": "2026.2",
+  "scenario_presets": [
+    0,
+    40,
+    100
+  ],
+  "categories": {
+    "desktop": {
+      "weight_kg": 11.9,
+      "by_country": {
+        "ES": {
+          "avoided_kg": 226,
+          "access_kg": 34
+        },
+        "ZA": {
+          "avoided_kg": 224,
+          "access_kg": 84
+        },
+        "SE": {
+          "avoided_kg": 228,
+          "access_kg": 14
+        }
+      },
+      "reuse_hours": 3600,
+      "technician_hours": 2
+    },
+    "laptop": {
+      "weight_kg": 2.5,
+      "by_country": {
+        "ES": {
+          "avoided_kg": 173,
+          "access_kg": 17
+        },
+        "ZA": {
+          "avoided_kg": 173,
+          "access_kg": 49
+        },
+        "SE": {
+          "avoided_kg": 174,
+          "access_kg": 6
+        }
+      },
+      "reuse_hours": 2880,
+      "technician_hours": 3
+    },
+    "smartphone": {
+      "weight_kg": 0.14,
+      "by_country": {
+        "ES": {
+          "avoided_kg": 49.2,
+          "access_kg": null
+        }
+      }
+    },
+    "tablet": {
+      "weight_kg": 0.51,
+      "by_country": {
+        "ES": {
+          "avoided_kg": 40.6,
+          "access_kg": null
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "used_for": "computers",
+      "text": "Roura, M., Navarro, L., Meseguer, R., Giménez, S. (2026). Assessing the impacts of computer reuse for digital inclusion from product information. Cleaner Production Letters 10, 100123.",
+      "url": "https://doi.org/10.1016/j.clpl.2025.100123",
+      "note": "Published Table 1, medians: avoided_kg = scenario 3 - scenario 2; access_kg = scenario 2 - scenario 1. Supplementary Table A1: standard reuse period (desktop 3 years = 3600 h, laptop 2 years = 2880 h), technician hours for reuse (estimates from Solidança) and weights (Swico, 2021)."
+    },
+    {
+      "used_for": "phones_tablets",
+      "text": "ADEME (2022). Assessment of the environmental impact of a set of refurbished products.",
+      "url": "https://librairie.ademe.fr/dechets-economie-circulaire/5833-assessment-of-the-environmental-impact-of-a-set-of-refurbished-products.html",
+      "note": "Smartphone 24.6 and tablet 20.3 kg CO2e avoided per year, 2 years of second life. Study for France, used here for every country."
+    },
+    {
+      "used_for": "phone_tablet_weights",
+      "text": "The Restart Project. Fixometer reference data.",
+      "url": "https://github.com/TheRestartProject/restarters.net",
+      "note": "Initial category table (2018), mobile and tablet."
+    }
+  ]
+}

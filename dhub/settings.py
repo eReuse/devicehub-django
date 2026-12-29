@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "admin",
     "api",
     "environmental_impact",
+    "impact_report",
     "dhemail",
 ]
 

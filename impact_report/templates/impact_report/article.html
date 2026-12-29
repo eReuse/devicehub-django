@@ -1,0 +1,66 @@
+{% load i18n %}<h1>{% translate "Reuse impact report" %}</h1>
+<p class="soft">{{ report.institution }} · {{ start|date:"DATE_FORMAT" }} – {{ last|date:"DATE_FORMAT" }}</p>
+
+<h2>{% translate "Activity in the period" %}</h2>
+{% for bar in activity %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
+{% endfor %}
+{% if rows %}<div class="table"><table>
+<thead><tr><th>{% translate "Type" %}</th>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ row.label }}</td>{% for n in row.counts %}<td>{{ n }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+<tfoot><tr><td>{% translate "Total" %}</td>{% for n in totals %}<td>{{ n }}</td>{% endfor %}</tr></tfoot>
+</table></div>{% endif %}
+
+<h2>{% translate "Situation at the end of the period" %}</h2>
+{% for bar in stock %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
+{% endfor %}
+
+{% if report.impact.devices %}
+<h2>{% translate "Estimated impact" %}</h2>
+<p>{% blocktranslate count n=report.impact.devices %}Based on {{ n }} device refurbished for reuse in the period.{% plural %}Based on {{ n }} devices refurbished for reuse in the period.{% endblocktranslate %} {% translate "A device that is ready for reuse will be reused, so it counts from that moment, before its delivery." %}</p>
+<ul>
+<li>{% blocktranslate with kg=report.impact.weight_kg|floatformat:"0g" %}About {{ kg }} kg of equipment kept in use.{% endblocktranslate %}</li>
+{% if has_computers %}<li>{% blocktranslate with h=report.impact.reuse_hours|floatformat:"0g" %}About {{ h }} hours of computer use for the new users.{% endblocktranslate %}</li>
+<li>{% blocktranslate with h=report.impact.technician_hours|floatformat:"0g" %}About {{ h }} hours of technical work to refurbish the computers.{% endblocktranslate %}</li>{% endif %}
+</ul>
+
+<h2>{% translate "What would have happened without reuse?" %}</h2>
+<p>{% translate "The effect on emissions depends on the answer. If the person would have received a new device, reuse avoids its manufacture. If the person would have had no device, reuse gives access to one, at the cost of some more electricity." %}</p>
+<div class="scenario interactive" hidden
+ data-avoided="{% translate "of CO₂e avoided" %}"
+ data-added="{% translate "of additional CO₂e, in exchange for access for people who had none" %}">
+<label for="share-{{ language }}">{% translate "People who would otherwise have received a new device:" %} <b class="shown"></b></label>
+<input type="range" id="share-{{ language }}" min="0" max="100" step="5" value="40">
+<output for="share-{{ language }}"></output>
+<div class="meaning soft"></div>
+<div class="axis" aria-hidden="true"><i></i><u></u></div>
+<div class="presets">
+<button type="button" data-share="0">{% translate "None: everyone gains access" %}</button>
+<button type="button" data-share="40">{% translate "40%: observed in a market study" %}</button>
+<button type="button" data-share="100">{% translate "All: every device replaces a new one" %}</button>
+</div>
+</div>
+<div class="table"><table>
+<thead><tr><th>{% translate "Would have received a new device" %}</th><th>{% translate "Emissions avoided (kg CO₂e)" %}</th></tr></thead>
+<tbody>{% for s in report.impact.scenarios %}<tr><td>{{ s.replaced_new_percent }}%</td><td>{{ s.avoided_kg_co2e|floatformat:"0g" }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="soft"><small>{% translate "A negative value means additional emissions." %} {% if has_phones %}{% translate "The electricity used by phones and tablets of people who gain access is not included, as no published value was available." %}{% endif %}</small></p>
+{% endif %}
+
+<h2>{% translate "Method and limitations" %}</h2>
+<p>{% translate "The report is generated from the DeviceHub inventory and contains only totals. A device counts once per indicator, in the period when it first reached that stage, provided that it is still there at the end of the period." %}</p>
+{% if factor_rows %}<p>{% translate "Emissions avoided = devices × (share replacing a new device × manufacture avoided − remaining share × electricity of the new use)." %}</p>
+<div class="table"><table>
+<thead><tr><th>{% translate "Average values per device" %}</th><th>{% translate "Manufacture avoided (kg CO₂e)" %}</th><th>{% translate "Electricity of the new use (kg CO₂e)" %}</th><th>{% translate "Weight (kg)" %}</th></tr></thead>
+<tbody>{% for r in factor_rows %}<tr><td>{{ r.label }}</td><td>{{ r.avoided_kg|floatformat:"-1" }}</td><td>{% if r.access_kg is None %}–{% else %}{{ r.access_kg|floatformat:"-1" }}{% endif %}</td><td>{{ r.weight_kg|floatformat:"-2" }}</td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+<ul>
+<li>{% translate "The values are averages from published studies, not measurements of these devices. For computers, the hours assume a new use of 3 years for desktops and 2 years for laptops." %}</li>
+{% if other_country %}<li>{% translate "Some values come from another country, because there are none for the country of this organisation." %}</li>{% endif %}
+{% if report.impact.devices_without_factor %}<li>{% blocktranslate count n=report.impact.devices_without_factor %}{{ n }} device of other types is not included in the impact.{% plural %}{{ n }} devices of other types are not included in the impact.{% endblocktranslate %}</li>{% endif %}
+{% if report.quality.devices_in_unmapped_state %}<li>{% blocktranslate count n=report.quality.devices_in_unmapped_state %}{{ n }} device is in a state that this report does not classify.{% plural %}{{ n }} devices are in a state that this report does not classify.{% endblocktranslate %}</li>{% endif %}
+{% if report.quality.delivered_to_beneficiary_undated %}<li>{% blocktranslate count n=report.quality.delivered_to_beneficiary_undated %}{{ n }} device is registered as delivered to a beneficiary, without a date, so this mark is not used here.{% plural %}{{ n }} devices are registered as delivered to a beneficiary, without a date, so this mark is not used here.{% endblocktranslate %}</li>{% endif %}
+</ul>
+<p><b>{% translate "Sources" %}</b> <span class="soft">({% translate "factors version" %} {{ report.factors.version }})</span></p>
+<ul>{% for s in report.factors.sources %}<li><small><a href="{{ s.url }}">{{ s.text }}</a></small></li>{% endfor %}
+<li><small><a href="https://doi.org/10.1038/s43247-025-03170-8">{% translate "40% scenario: study of second-hand smartphones in the United States (2025)." %}</a></small></li></ul>
+<p class="soft"><small>{% translate "Data:" %} <a href="report.json">report.json</a></small></p>

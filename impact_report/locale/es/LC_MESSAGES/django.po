@@ -1,0 +1,267 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: devicehub-django\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 10:47+0000\n"
+"PO-Revision-Date: 2026-12-28 12:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Desktop computers"
+msgstr "Ordenadores de sobremesa"
+
+msgid "Laptops"
+msgstr "Portátiles"
+
+msgid "Smartphones"
+msgstr "Teléfonos inteligentes"
+
+msgid "Tablets"
+msgstr "Tabletas"
+
+msgid "Other products"
+msgstr "Otros productos"
+
+msgid "Received"
+msgstr "Recibidos"
+
+msgid "Refurbished for reuse"
+msgstr "Reacondicionados para la reutilización"
+
+msgid "Delivered"
+msgstr "Entregados"
+
+msgid "Destined for recycling"
+msgstr "Destinados a reciclaje"
+
+msgid "Handed over to a recycler"
+msgstr "Entregados a un gestor de residuos"
+
+msgid "Received, not yet processed"
+msgstr "Recibidos, pendientes de procesar"
+
+msgid "Under review, repair or preparation"
+msgstr "En revisión, reparación o preparación"
+
+msgid "Waiting for the donor to unlock"
+msgstr "Pendientes de que el donante los desbloquee"
+
+msgid "Ready for reuse"
+msgstr "Listos para la reutilización"
+
+msgid "Delivered, in reuse"
+msgstr "Entregados, en reutilización"
+
+msgid "To be dismantled or recycled"
+msgstr "Para desmontar o reciclar"
+
+msgid "Reuse impact report"
+msgstr "Informe de impacto de la reutilización"
+
+msgid "Activity in the period"
+msgstr "Actividad del periodo"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Situation at the end of the period"
+msgstr "Situación al final del periodo"
+
+msgid "Estimated impact"
+msgstr "Impacto estimado"
+
+#, python-format
+msgid "Based on %(n)s device refurbished for reuse in the period."
+msgid_plural "Based on %(n)s devices refurbished for reuse in the period."
+msgstr[0] ""
+"Basado en %(n)s dispositivo reacondicionado para la reutilización durante el "
+"periodo."
+msgstr[1] ""
+"Basado en %(n)s dispositivos reacondicionados para la reutilización durante "
+"el periodo."
+msgstr[2] ""
+"Basado en %(n)s dispositivos reacondicionados para la reutilización durante "
+"el periodo."
+
+msgid ""
+"A device that is ready for reuse will be reused, so it counts from that "
+"moment, before its delivery."
+msgstr ""
+"Un dispositivo listo para la reutilización se reutilizará, y por eso cuenta "
+"desde ese momento, antes de su entrega."
+
+#, python-format
+msgid "About %(kg)s kg of equipment kept in use."
+msgstr "Unos %(kg)s kg de equipos que siguen en uso."
+
+#, python-format
+msgid "About %(h)s hours of computer use for the new users."
+msgstr ""
+"Unas %(h)s horas de uso de ordenador para las nuevas personas usuarias."
+
+#, python-format
+msgid "About %(h)s hours of technical work to refurbish the computers."
+msgstr ""
+"Unas %(h)s horas de trabajo técnico para reacondicionar los ordenadores."
+
+msgid "What would have happened without reuse?"
+msgstr "¿Qué habría pasado sin la reutilización?"
+
+msgid ""
+"The effect on emissions depends on the answer. If the person would have "
+"received a new device, reuse avoids its manufacture. If the person would have"
+" had no device, reuse gives access to one, at the cost of some more "
+"electricity."
+msgstr ""
+"El efecto sobre las emisiones depende de la respuesta. Si la persona habría "
+"recibido un dispositivo nuevo, la reutilización evita su fabricación. Si la "
+"persona no habría tenido ningún dispositivo, la reutilización le da acceso a "
+"uno, a cambio de algo más de electricidad."
+
+msgid "of CO₂e avoided"
+msgstr "de CO₂e evitados"
+
+msgid "of additional CO₂e, in exchange for access for people who had none"
+msgstr ""
+"de CO₂e adicionales, a cambio de dar acceso a personas que no lo tenían"
+
+msgid "People who would otherwise have received a new device:"
+msgstr "Personas que, si no, habrían recibido un dispositivo nuevo:"
+
+msgid "None: everyone gains access"
+msgstr "Ninguna: todas ganan acceso"
+
+#, python-format
+msgid "40%%: observed in a market study"
+msgstr "40%%: observado en un estudio de mercado"
+
+msgid "All: every device replaces a new one"
+msgstr "Todas: cada dispositivo sustituye a uno nuevo"
+
+msgid "Would have received a new device"
+msgstr "Habrían recibido un dispositivo nuevo"
+
+msgid "Emissions avoided (kg CO₂e)"
+msgstr "Emisiones evitadas (kg CO₂e)"
+
+msgid "A negative value means additional emissions."
+msgstr "Un valor negativo indica emisiones adicionales."
+
+msgid ""
+"The electricity used by phones and tablets of people who gain access is not "
+"included, as no published value was available."
+msgstr ""
+"No se incluye la electricidad que consumen los teléfonos y las tabletas de "
+"las personas que ganan acceso, porque no se ha encontrado ningún valor "
+"publicado."
+
+msgid "Method and limitations"
+msgstr "Método y limitaciones"
+
+msgid ""
+"The report is generated from the DeviceHub inventory and contains only "
+"totals. A device counts once per indicator, in the period when it first "
+"reached that stage, provided that it is still there at the end of the period."
+msgstr ""
+"El informe se genera a partir del inventario de DeviceHub y solo contiene "
+"totales. Cada dispositivo cuenta una sola vez por indicador, en el periodo en"
+" que llega por primera vez a esa etapa, siempre que siga en ella al final del"
+" periodo."
+
+msgid ""
+"Emissions avoided = devices × (share replacing a new device × manufacture "
+"avoided − remaining share × electricity of the new use)."
+msgstr ""
+"Emisiones evitadas = dispositivos × (parte que sustituye a uno nuevo × "
+"fabricación evitada − parte restante × electricidad del nuevo uso)."
+
+msgid "Average values per device"
+msgstr "Valores medios por dispositivo"
+
+msgid "Manufacture avoided (kg CO₂e)"
+msgstr "Fabricación evitada (kg CO₂e)"
+
+msgid "Electricity of the new use (kg CO₂e)"
+msgstr "Electricidad del nuevo uso (kg CO₂e)"
+
+msgid "Weight (kg)"
+msgstr "Peso (kg)"
+
+msgid ""
+"The values are averages from published studies, not measurements of these "
+"devices. For computers, the hours assume a new use of 3 years for desktops "
+"and 2 years for laptops."
+msgstr ""
+"Los valores son medias de estudios publicados, no mediciones de estos "
+"dispositivos. En los ordenadores, las horas suponen un nuevo uso de 3 años "
+"para los de sobremesa y de 2 años para los portátiles."
+
+msgid ""
+"Some values come from another country, because there are none for the country"
+" of this organisation."
+msgstr ""
+"Algunos valores proceden de otro país, porque no los hay para el país de esta"
+" organización."
+
+#, python-format
+msgid "%(n)s device of other types is not included in the impact."
+msgid_plural "%(n)s devices of other types are not included in the impact."
+msgstr[0] "%(n)s dispositivo de otros tipos no se incluye en el impacto."
+msgstr[1] "%(n)s dispositivos de otros tipos no se incluyen en el impacto."
+msgstr[2] "%(n)s dispositivos de otros tipos no se incluyen en el impacto."
+
+#, python-format
+msgid "%(n)s device is in a state that this report does not classify."
+msgid_plural "%(n)s devices are in a state that this report does not classify."
+msgstr[0] "%(n)s dispositivo está en un estado que este informe no clasifica."
+msgstr[1] ""
+"%(n)s dispositivos están en un estado que este informe no clasifica."
+msgstr[2] ""
+"%(n)s dispositivos están en un estado que este informe no clasifica."
+
+#, python-format
+msgid ""
+"%(n)s device is registered as delivered to a beneficiary, without a date, so "
+"this mark is not used here."
+msgid_plural ""
+"%(n)s devices are registered as delivered to a beneficiary, without a date, "
+"so this mark is not used here."
+msgstr[0] ""
+"%(n)s dispositivo consta como entregado a una persona beneficiaria sin fecha,"
+" por lo que aquí no se usa esa marca."
+msgstr[1] ""
+"%(n)s dispositivos constan como entregados a personas beneficiarias sin "
+"fecha, por lo que aquí no se usa esa marca."
+msgstr[2] ""
+"%(n)s dispositivos constan como entregados a personas beneficiarias sin "
+"fecha, por lo que aquí no se usa esa marca."
+
+msgid "Sources"
+msgstr "Fuentes"
+
+msgid "factors version"
+msgstr "versión de los factores"
+
+#, python-format
+msgid ""
+"40%% scenario: study of second-hand smartphones in the United States (2025)."
+msgstr ""
+"Escenario del 40%%: estudio sobre teléfonos inteligentes de segunda mano en "
+"Estados Unidos (2025)."
+
+msgid "Data:"
+msgstr "Datos:"

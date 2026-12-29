@@ -1,0 +1,234 @@
+import json
+import tempfile
+import uuid
+from datetime import datetime
+from io import StringIO
+from pathlib import Path
+
+from django.conf import settings
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
+
+from action.models import DeviceLog, State, StateDefinition
+from device.models import ProductCache
+from evidence.models import RootAlias, SystemProperty
+from action.management.commands.create_default_states import DEFAULT_STATES
+from action.models import INITIAL_STATE
+from impact_report.services import (
+    DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns, build_report, load_factors, net_avoided, parse_period, resolve_states,
+)
+from user.models import Institution
+
+AUCOOP = [
+    ("received", "entrada"), ("review", "per-revisar"),
+    ("recycling", "per-desmantellar"), ("refurbished", "per-donació"),
+    ("blocked", "pendent-donant"),
+]
+YEAR = (datetime(2026, 1, 1), datetime(2027, 1, 1))
+
+
+class PeriodTests(SimpleTestCase):
+    def test_periods(self):
+        self.assertEqual(parse_period("2026"), YEAR)
+        self.assertEqual(parse_period("2026-S2"), (datetime(2026, 7, 1), YEAR[1]))
+        self.assertEqual(parse_period("2026-12"), (datetime(2026, 12, 1), YEAR[1]))
+
+    def test_invalid(self):
+        for text in ("26", "2026-13", "2026-S3", "2026-1"):
+            with self.assertRaises(ReportError):
+                parse_period(text)
+
+
+class ReportTests(TestCase):
+    def setUp(self):
+        self.inst = self.institution("AUCOOP")
+
+    def institution(self, name):
+        inst = Institution.objects.create(name=name, country="ES")
+        for _role, state in AUCOOP + [("delivered", "donat")]:
+            StateDefinition.objects.create(institution=inst, state=state)
+        return inst
+
+    def device(self, changes, kind="Smartphone", inst=None, log=True):
+        """``changes``: [(date, state)]; the first one is the arrival."""
+        inst = inst or self.inst
+        if settings.USE_TZ:
+            changes = [(timezone.make_aware(date), state) for date, state in changes]
+        root, uid = f"ereuse24:{uuid.uuid4().hex}", uuid.uuid4()
+        # bulk_create skips the signal that reads the evidence from Xapian
+        SystemProperty.objects.bulk_create(
+            [SystemProperty(owner=inst, uuid=uid, key="ereuse24", value=root)])
+        SystemProperty.objects.filter(uuid=uid).update(created=changes[0][0])
+        RootAlias.objects.create(
+            owner=inst, alias=root, root=root, updated=changes[0][0])
+        ProductCache.objects.create(owner=inst, root=root, type=kind)
+        previous = "None"
+        for date, state in changes if log else []:
+            entry = DeviceLog.objects.create(
+                institution=inst, snapshot_uuid=uid,
+                event=f"<Created> State '{state}'. Previous State: '{previous}'")
+            DeviceLog.objects.filter(pk=entry.pk).update(date=date)
+            previous = state
+        date, state = changes[-1]
+        State.objects.create(
+            institution=inst, root=root, date=date,
+            state_definition=StateDefinition.objects.get(institution=inst, state=state))
+        return root, uid
+
+    def report(self, pairs=AUCOOP, period=YEAR, **kwargs):
+        return build_report(self.inst, *period, resolve_states(self.inst, pairs), **kwargs)
+
+    def total(self, report, key):
+        return report["activity"][key]["total"]
+
+    def test_counts_and_stock(self):
+        d = datetime
+        self.device([(d(2026, 2, 1), "entrada"), (d(2026, 3, 1), "per-donació")])
+        self.device([(d(2026, 2, 1), "entrada"), (d(2026, 3, 1), "per-desmantellar")])
+        self.device([(d(2025, 2, 1), "entrada")])
+        report = self.report()
+        self.assertEqual(self.total(report, "received"), 2)
+        self.assertEqual(self.total(report, "refurbished"), 1)
+        self.assertEqual(self.total(report, "recycling"), 1)
+        self.assertEqual(report["stock_at_end"]["received"], 1)
+        self.assertEqual(report["impact"]["devices"], 1)
+
+    def test_device_that_goes_back_is_not_ready(self):
+        self.device([(datetime(2026, 2, 1), "entrada"), (datetime(2026, 3, 1), "per-donació"),
+                     (datetime(2026, 4, 1), "per-revisar")])
+        self.assertEqual(self.total(self.report(), "refurbished"), 0)
+
+    def test_history_places_each_change_in_its_period(self):
+        self.device([(datetime(2026, 2, 1), "entrada"), (datetime(2026, 3, 1), "per-donació"),
+                     (datetime(2026, 9, 1), "donat")])
+        pairs = AUCOOP + [("delivered", "donat")]
+        first = self.report(pairs, parse_period("2026-S1"))
+        second = self.report(pairs, parse_period("2026-S2"))
+        self.assertEqual((self.total(first, "refurbished"), self.total(first, "delivered")), (1, 0))
+        self.assertEqual((self.total(second, "refurbished"), self.total(second, "delivered")), (0, 1))
+        # the impact counts when it is ready, and not again on delivery
+        self.assertEqual(first["impact"]["devices"], 1)
+        self.assertEqual(second["impact"]["devices"], 0)
+
+    def test_state_row_is_used_without_log(self):
+        self.device([(datetime(2026, 2, 1), "entrada"), (datetime(2026, 3, 1), "per-donació")],
+                    log=False)
+        self.assertEqual(self.total(self.report(), "refurbished"), 1)
+
+    def test_other_log_entries_are_ignored(self):
+        _root, uid = self.device([(datetime(2026, 2, 1), "entrada")])
+        DeviceLog.objects.create(
+            institution=self.inst, snapshot_uuid=uid, event="<Created> Note: 'per-donació'")
+        self.assertEqual(self.total(self.report(), "refurbished"), 0)
+
+    def test_other_institutions_are_not_counted(self):
+        self.device([(datetime(2026, 2, 1), "per-donació")], inst=self.institution("Other"))
+        report = self.report()
+        self.assertEqual(self.total(report, "received"), 0)
+        self.assertEqual(self.total(report, "refurbished"), 0)
+
+    def test_states_by_number_and_errors(self):
+        self.assertEqual(
+            resolve_states(self.inst, [("refurbished", "4")])["per-donació"], "refurbished")
+        for pairs in ([("refurbished", "missing")], [("wrong", "entrada")], [],
+                      [("refurbished", "entrada"), ("received", "entrada")]):
+            with self.assertRaises(ReportError):
+                resolve_states(self.inst, pairs)
+
+    def default_institution(self, states):
+        inst = Institution.objects.create(name="Defaults", country="ES")
+        for state in states:
+            StateDefinition.objects.create(institution=inst, state=state)
+        self.inst = inst
+        return inst
+
+    def test_default_states_need_no_options(self):
+        names = [INITIAL_STATE] + [name for name, _description in DEFAULT_STATES]
+        self.assertTrue(set(names) <= set(DEFAULT_STATE_ROLES))
+        inst = self.default_institution(names)
+        arrival = (datetime(2026, 2, 1), "RECEIVED")
+        for state in names[8:]:  # states 9 to 12
+            self.device([arrival, (datetime(2026, 3, 1), state)], kind="Laptop", inst=inst)
+        report = self.report([])
+        self.assertEqual(
+            {k: v["total"] for k, v in report["activity"].items()},
+            {"received": 4, "refurbished": 2, "delivered": 1, "recycling": 2, "recycled": 1})
+        self.assertEqual(report["impact"]["devices"], 2)
+
+    def test_change_from_the_previous_defaults(self):
+        """The first date counts, also if the old state was deleted later."""
+        inst = self.default_institution(["RECEIVED", "DELIVERED"])
+        _root, uid = self.device(
+            [(datetime(2026, 2, 1), "RECEIVED"), (datetime(2026, 12, 20), "DELIVERED")], inst=inst)
+        DeviceLog.objects.create(
+            institution=inst, snapshot_uuid=uid,
+            event="<Created>Estat \"DONATION\". Estat anterior: 'PACKAGING'")
+        date = datetime(2026, 5, 1)
+        if settings.USE_TZ:
+            date = timezone.make_aware(date)
+        DeviceLog.objects.filter(event__contains="Estat ").update(date=date)
+        self.assertEqual(
+            self.total(self.report([], parse_period("2026-05")), "delivered"), 1)
+        self.assertEqual(
+            self.total(self.report([], parse_period("2026-12")), "delivered"), 0)
+
+    def test_every_wording_of_the_log(self):
+        patterns = _state_patterns()
+        for event in (
+            "<Created> State 'A b'. Previous State: 'x'",
+            "<Created> State 'A b'. Previous State: 'x' ",
+            "<Created>Estado 'A b'. Estado anterior: 'x'",
+            "<Created>Estat \"A b\". Estat anterior: 'x'",
+            "<Updated> State 'A b' after merging with 'custom_id:1'. Previous State: 'x'",
+        ):
+            self.assertEqual(_state_in(event, patterns), "A b")
+        self.assertIsNone(_state_in("<Created> Note: 'A b'", patterns))
+
+    def test_scenarios_match_the_paper(self):
+        self.device([(datetime(2026, 2, 1), "per-donació")], kind="Desktop")
+        impact = self.report()["impact"]
+        # Table 1, desktop, Spain, medians: S3 - S2 = 898 - 672; S2 - S1 = 672 - 638
+        self.assertEqual(net_avoided(impact["by_category"], 100), 898 - 672)
+        self.assertEqual(net_avoided(impact["by_category"], 0), -(672 - 638))
+
+    def test_unknown_type_has_no_impact_unless_mapped(self):
+        self.device([(datetime(2026, 2, 1), "per-donació")], kind="Mòbil")
+        self.assertEqual(self.report()["impact"]["devices_without_factor"], 1)
+        self.assertEqual(
+            self.report(type_map={"Mòbil": "smartphone"})["impact"]["devices"], 1)
+
+    def test_country_without_factors_uses_default(self):
+        self.inst.country = "FR"
+        self.inst.save()
+        self.device([(datetime(2026, 2, 1), "per-donació")], kind="Laptop")
+        row = self.report()["impact"]["by_category"][0]
+        self.assertEqual((row["avoided_kg"], row["factor_country"]), (173, "ES"))
+
+    def test_command_writes_only_aggregates(self):
+        root, uid = self.device([(datetime(2026, 2, 1), "per-donació")])
+        args = [f"--state={role}={state}" for role, state in AUCOOP]
+        with tempfile.TemporaryDirectory() as out:
+            call_command("impact_report", "AUCOOP", "--period=2026", "--lang=ca",
+                         f"--out={out}", *args, stdout=StringIO())
+            html = (Path(out) / "index.html").read_text()
+            data = (Path(out) / "report.json").read_text()
+        self.assertIn('<html lang="ca">', html)
+        for title in ("Reuse impact report", "Informe de impacto de la reutilización",
+                      "Informe d&#x27;impacte de la reutilització"):
+            self.assertIn(title, html.replace("d'impacte", "d&#x27;impacte"))
+        self.assertLess(html.index('id="ca"'), html.index('id="en"'))
+        self.assertEqual(json.loads(data)["impact"]["devices"], 1)
+        for secret in (root, root.split(":")[1][:6], str(uid)):
+            self.assertNotIn(secret, html + data)
+
+    def test_command_errors(self):
+        with self.assertRaises(CommandError):
+            call_command("impact_report", "Nobody", "--period=2026")
+        with self.assertRaises(CommandError):
+            call_command("impact_report", "AUCOOP", "--period=2026", "--state=refurbished")
+
+    def test_factors_file_is_complete(self):
+        for entry in load_factors()["categories"].values():
+            self.assertIn("ES", entry["by_country"])
