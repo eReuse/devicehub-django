@@ -120,6 +120,9 @@ The logo is the one of the institution in DeviceHub, loaded from its address.
   `recycled`. *Handed over to a recycler*: enters `recycled`. In all of them,
   the first time counts, if it happened in the period and the device is still
   in one of those states at the end of it.
+- A device that was *delivered* has been reused, also if it comes back or is
+  recycled later. It then counts both as refurbished and as destined for
+  recycling, and the page says how many were reused before.
 - The impact uses the devices *refurbished for reuse*: a device that is ready
   will be reused, so it counts from that moment and not again on delivery.
 - The dates come from the state changes in `DeviceLog`. If they are missing, the
@@ -155,9 +158,11 @@ has one record for each repair attempt. *Other products* have no equivalent.
 
 They follow the reports of eReuse.org for its donors:
 
-- *Reuse rate*: refurbished / (refurbished + destined for recycling).
+- *Reuse rate*: refurbished / (refurbished + destined for recycling without
+  having been reused).
 - *Work*: hours for each reused or recycled device in `factors.json`.
-- *Days of use*: hours of the new use / 24.
+- *Hours of use*: expected for the whole new use, from `factors.json`, not
+  measured: 3600 h in 3 years for desktops and 2880 h in 2 years for laptops.
 - *People or organisations that have received devices*: only for donations, and
   only the beneficiaries marked as delivered in DeviceHub.
 

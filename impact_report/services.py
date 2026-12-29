@@ -399,7 +399,8 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
     counts = {k: Counter() for k in ("received", *(k for k, _roles in indicators))}
     stock = Counter()
     unmapped = Counter()
-    role_now = {}
+    reused_roots, recycling_roots = set(), set()
+    reused_before = 0
 
     for root, date_seen in seen.items():
         if date_seen and date_seen >= end:
@@ -410,18 +411,27 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
 
         history = [item for item in histories.get(root, []) if item[0] < end]
         last = history[-1][1] if history else None
-        role = role_now[root] = state_roles.get(last)
+        role = state_roles.get(last)
         if role:
             stock[role] += 1
         else:
             unmapped[last or "-"] += 1
 
         # Each device counts once per indicator, in the period when it first
-        # got there, and only if it has not gone back by the end of it.
+        # got there, and only if it has not gone back by the end of it. What
+        # was delivered has been reused, whatever happens to it later.
+        delivered = _first_entry(history, {"delivered"}, state_roles) is not None
+        if role in REUSE or delivered:
+            reused_roots.add(root)
+        if role in END_OF_LIFE:
+            recycling_roots.add(root)
         for key, roles in indicators:
             entry = _first_entry(history, roles, state_roles)
-            if entry and (start is None or entry >= start) and role in roles:
+            stays = role in roles or (delivered and roles <= REUSE)
+            if entry and (start is None or entry >= start) and stays:
                 counts[key][cat] += 1
+                if key == "recycling" and delivered:
+                    reused_before += 1
 
     country = (institution.country or DEFAULT_COUNTRY).upper()
     impact, without_factor = [], 0
@@ -458,6 +468,8 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
             for cat, n in counts[key].items()))
 
     reused, wasted = (sum(counts[k].values()) for k in ("refurbished", "recycling"))
+    # The second life of these has ended: it does not make reuse less successful.
+    wasted -= reused_before
     hours = round(sum(r["count"] * (r["reuse_hours"] or 0) for r in impact))
 
     def total(field):
@@ -478,8 +490,8 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
                     "name": lot.name,
                     "registered": _localdate(lot.created).isoformat(),
                     "devices": len(lot_roots[lot.pk]),
-                    "refurbished": sum(role_now.get(r) in REUSE for r in lot_roots[lot.pk]),
-                    "recycling": sum(role_now.get(r) in END_OF_LIFE for r in lot_roots[lot.pk]),
+                    "refurbished": len(lot_roots[lot.pk] & reused_roots),
+                    "recycling": len(lot_roots[lot.pk] & recycling_roots),
                 }
                 for lot in lots
             ],
@@ -497,7 +509,7 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
                 "reuse": work("refurbished", "technician_hours"),
                 "recycling": work("recycling", "recycling_hours"),
             },
-            "reuse_days": hours // 24,
+            "recycled_after_reuse": reused_before,
             "beneficiaries": _beneficiaries(institution, set(seen)) if lots else None,
         },
         "stock_at_end": {role: stock[role] for role in ROLES if role in used or stock[role]},

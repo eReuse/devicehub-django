@@ -20,6 +20,7 @@ from evidence.models import RootAlias, SystemProperty
 from action.management.commands.create_default_states import DEFAULT_STATES
 from action.models import INITIAL_STATE
 from impact_report import sharing
+from impact_report.render import render_html
 from lot.models import (
     Beneficiary, DeviceBeneficiary, Donor, Lot, LotProperty, LotSubscription, LotTag,
 )
@@ -286,7 +287,7 @@ class DonationCase(ReportCase):
     def donation(self, period=None, **kwargs):
         lots = donation_lots(self.inst, period=period, **kwargs)
         return build_report(self.inst, *(period or (None, None)),
-                            resolve_states(self.inst, AUCOOP), lots=lots)
+                            resolve_states(self.inst, [*AUCOOP, ("delivered", "donat")]), lots=lots)
 
     def three_lots(self):
         ready = [(datetime(2025, 12, 1), "entrada"), (datetime(2026, 3, 1), "per-donació")]
@@ -326,6 +327,31 @@ class DonationTests(DonationCase, TestCase):
         RootAlias.objects.create(owner=self.inst, alias="custom_id:old", root=root,
                                  updated=timezone.now())
         self.assertEqual(self.total(self.donation(ids=[lot.pk]), "refurbished"), 1)
+
+    def test_device_recycled_after_reuse(self):
+        d = datetime
+        used = [(d(2024, 1, 1), "entrada"), (d(2024, 3, 1), "per-donació"), (d(2024, 4, 1), "donat")]
+        waste = (d(2026, 3, 1), "per-desmantellar")
+        recycled, _uid = self.device([*used, waste])
+        returned, _uid = self.device([*used, (d(2026, 3, 1), "per-revisar")])
+        discarded, _uid = self.device([*used[:2], waste])  # never delivered
+        lot = self.lot("A", d(2024, 1, 1), [recycled, returned, discarded])
+        report = self.donation(ids=[lot.pk])
+        self.assertEqual(
+            [self.total(report, k) for k in ("refurbished", "delivered", "recycling")], [2, 2, 2])
+        self.assertEqual(report["impact"]["devices"], 2)
+        self.assertEqual(report["indicators"]["recycled_after_reuse"], 1)
+        self.assertEqual(report["indicators"]["reuse_rate_percent"], 66.7)
+        row = report["donation"]["lots"][0]
+        self.assertEqual((row["refurbished"], row["recycling"]), (2, 2))
+        self.assertIn("1 device destined for recycling had been reused before",
+                      render_html(report))
+        # In the year when it is recycled it is not reused again.
+        roles = resolve_states(self.inst, [*AUCOOP, ("delivered", "donat")])
+        report = build_report(self.inst, *parse_period("2026"), roles)
+        self.assertEqual(self.total(report, "refurbished"), 0)
+        self.assertEqual(self.total(report, "recycling"), 2)
+        self.assertEqual(report["indicators"]["recycled_after_reuse"], 1)
 
     def test_unknown_lots_and_donors(self):
         self.three_lots()
@@ -373,7 +399,7 @@ class DonationTests(DonationCase, TestCase):
                 status=DeviceBeneficiary.Status.DELIVERED)
         self.assertEqual(self.donation(ids=[first.pk])["indicators"], {
             "reuse_rate_percent": 50.0, "work_hours": {"reuse": 2, "recycling": 1},
-            "reuse_days": 150, "beneficiaries": 2})
+            "recycled_after_reuse": 0, "beneficiaries": 2})
 
 
 @override_settings(IMPACT_STATES="refurbished=per-donació, recycling=per-desmantellar",

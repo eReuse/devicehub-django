@@ -155,11 +155,17 @@ msgstr "Uns %(kg)s kg d'equips que continuen en ús."
 
 #, python-format
 msgid ""
-"About %(h)s hours of computer use for the new users, equivalent to %(days)s "
-"days of continuous use."
+"About %(h)s hours of computer use expected for the new users, over 3 years "
+"for each desktop and 2 years for each laptop."
 msgstr ""
-"Unes %(h)s hores d'ús d'ordinador per a les noves persones usuàries, "
-"equivalents a %(days)s dies d'ús continu."
+"Unes %(h)s hores d'ús d'ordinador previstes per a les noves persones "
+"usuàries, al llarg de 3 anys per cada sobretaula i 2 anys per cada portàtil."
+
+#, python-format
+msgid "%(n)s device destined for recycling had been reused before."
+msgid_plural "%(n)s devices destined for recycling had been reused before."
+msgstr[0] "%(n)s dispositiu destinat a reciclatge s'havia reutilitzat abans."
+msgstr[1] "%(n)s dispositius destinats a reciclatge s'havien reutilitzat abans."
 
 msgid "What would have happened without reuse?"
 msgstr "Què hauria passat sense la reutilització?"

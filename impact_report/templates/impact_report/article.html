@@ -24,6 +24,7 @@
 </table></div>{% endif %}
 {% with i=report.indicators %}<ul>
 {% if i.reuse_rate_percent is not None %}<li>{% blocktranslate with rate=i.reuse_rate_percent|floatformat:"-1" %}Reuse rate: {{ rate }}% of the devices that have been processed.{% endblocktranslate %}</li>{% endif %}
+{% if i.recycled_after_reuse %}<li>{% blocktranslate count n=i.recycled_after_reuse %}{{ n }} device destined for recycling had been reused before.{% plural %}{{ n }} devices destined for recycling had been reused before.{% endblocktranslate %}</li>{% endif %}
 {% if i.work_hours.reuse or i.work_hours.recycling %}<li>{% blocktranslate with a=i.work_hours.reuse|floatformat:"0g" b=i.work_hours.recycling|floatformat:"0g" %}Work in refurbishment centres, estimated: {{ a }} hours for reuse and {{ b }} hours for recycling.{% endblocktranslate %}</li>{% endif %}
 {% if i.beneficiaries %}<li>{% blocktranslate count n=i.beneficiaries %}{{ n }} person or organisation has received devices.{% plural %}{{ n }} people or organisations have received devices.{% endblocktranslate %}</li>{% endif %}
 </ul>{% endwith %}
@@ -37,7 +38,7 @@
 <p>{% if donation %}{% blocktranslate count n=report.impact.devices %}Based on {{ n }} donated device refurbished for reuse.{% plural %}Based on {{ n }} donated devices refurbished for reuse.{% endblocktranslate %}{% else %}{% blocktranslate count n=report.impact.devices %}Based on {{ n }} device refurbished for reuse in the period.{% plural %}Based on {{ n }} devices refurbished for reuse in the period.{% endblocktranslate %}{% endif %} {% translate "A device that is ready for reuse will be reused, so it counts from that moment, before its delivery." %}</p>
 <ul>
 <li>{% blocktranslate with kg=report.impact.weight_kg|floatformat:"0g" %}About {{ kg }} kg of equipment kept in use.{% endblocktranslate %}</li>
-{% if has_computers %}<li>{% blocktranslate with h=report.impact.reuse_hours|floatformat:"0g" days=report.indicators.reuse_days|floatformat:"0g" %}About {{ h }} hours of computer use for the new users, equivalent to {{ days }} days of continuous use.{% endblocktranslate %}</li>{% endif %}
+{% if has_computers %}<li>{% blocktranslate with h=report.impact.reuse_hours|floatformat:"0g" %}About {{ h }} hours of computer use expected for the new users, over 3 years for each desktop and 2 years for each laptop.{% endblocktranslate %}</li>{% endif %}
 </ul>
 
 <h2>{% translate "What would have happened without reuse?" %}</h2>
