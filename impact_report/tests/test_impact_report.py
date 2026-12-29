@@ -8,7 +8,8 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
 from django.utils import timezone
 
 from action.models import DeviceLog, State, StateDefinition
@@ -16,12 +17,15 @@ from device.models import ProductCache
 from evidence.models import RootAlias, SystemProperty
 from action.management.commands.create_default_states import DEFAULT_STATES
 from action.models import INITIAL_STATE
-from lot.models import Donor, Lot, LotTag
+from impact_report import sharing
+from lot.models import (
+    Beneficiary, DeviceBeneficiary, Donor, Lot, LotProperty, LotSubscription, LotTag,
+)
 from impact_report.services import (
     CATEGORIES, DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns,
     donation_lots, build_report, load_factors, net_avoided, parse_period, resolve_states,
 )
-from user.models import Institution
+from user.models import Institution, User
 
 AUCOOP = [
     ("received", "entrada"), ("review", "per-revisar"),
@@ -261,7 +265,7 @@ class ReportTests(ReportCase, TestCase):
             self.assertIn("ES", entry["by_country"])
 
 
-class DonationTests(ReportCase, TestCase):
+class DonationCase(ReportCase):
     """Reports of a lot and of a donor."""
 
     def lot(self, name, date, roots=(), donor=None, inst=None):
@@ -291,6 +295,8 @@ class DonationTests(ReportCase, TestCase):
                 self.lot("B", datetime(2026, 5, 1), [b, c], "it@hospital.example"),
                 self.lot("C", datetime(2026, 6, 1), [d], "other-it@hospital.example"))
 
+
+class DonationTests(DonationCase, TestCase):
     def test_one_lot(self):
         first, _second, _third = self.three_lots()
         report = self.donation(ids=[first.pk])
@@ -345,3 +351,93 @@ class DonationTests(ReportCase, TestCase):
             for wrong in ([], ["--period=2026", "--donor-name=x"]):
                 with self.assertRaises(CommandError):
                     call_command("impact_report", *args, *wrong)
+
+    def test_name_of_the_donor(self):
+        first, _second, _third = self.three_lots()
+        LotProperty.objects.create(owner=self.inst, lot=first, key="donor_name", value="Hospital")
+        for which in ({"ids": [first.pk]}, {"donors": ["it@hospital.example"]}):
+            self.assertEqual(self.donation(**which)["donation"]["name"], "Hospital")
+
+    def test_indicators(self):
+        first, _second, _third = self.three_lots()
+        ProductCache.objects.update(type="Desktop")
+        shop = LotSubscription.objects.create(
+            lot=first, user=User.objects.create_user("s@x.example", self.inst, "x"),
+            type=LotSubscription.Type.SHOP)
+        for email, device in (("a@x.example", 0), ("A@x.example", 1), ("b@x.example", 0)):
+            DeviceBeneficiary.objects.create(
+                beneficiary=Beneficiary.objects.create(lot=first, shop=shop, email=email),
+                device_id=first.devices[device].device_id,
+                status=DeviceBeneficiary.Status.DELIVERED)
+        self.assertEqual(self.donation(ids=[first.pk])["indicators"], {
+            "reuse_rate_percent": 50.0, "work_hours": {"reuse": 2, "recycling": 1},
+            "reuse_days": 150, "beneficiaries": 2})
+
+
+@override_settings(IMPACT_STATES="refurbished=per-donació, recycling=per-desmantellar")
+class ViewTests(DonationCase, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.lots = self.three_lots()
+        self.admin = User.objects.create_user("admin@x.example", self.inst, "x")
+        self.admin.is_admin = True
+        self.admin.save()
+
+    def page(self, user, lot=None):
+        self.client.force_login(user)
+        response = self.client.get(reverse("impact_report:lot", args=[(lot or self.lots[0]).pk]))
+        self.client.logout()
+        return response
+
+    def shared(self, token, lot=None, **query):
+        return self.client.get(
+            reverse("impact_report:shared", args=[(lot or self.lots[0]).pk, token]), query)
+
+    def test_page_for_administrators(self):
+        response = self.page(self.admin)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["reports"]), 4)  # lot, donor, 2026 and 2025
+        self.assertNotIn("error", response.context)
+        self.assertContains(response, sharing.lot_token(self.lots[0]))
+
+    def test_page_for_others(self):
+        user = User.objects.create_user("user@x.example", self.inst, "x")
+        self.assertEqual(self.page(user).status_code, 404)
+        LotSubscription.objects.create(
+            lot=self.lots[0], user=user, type=LotSubscription.Type.CIRCUIT_MANAGER)
+        self.assertEqual(len(self.page(user).context["reports"]), 1)
+        other = User.objects.create_user("o@x.example", self.institution("Other"), "x")
+        other.is_admin = True
+        other.save()
+        self.assertEqual(self.page(other).status_code, 404)
+        self.assertEqual(
+            self.client.get(reverse("impact_report:lot", args=[self.lots[0].pk])).status_code, 302)
+
+    def test_shared_without_account(self):
+        donor = self.lots[0].donor_set.get()
+        response = self.shared(sharing.lot_token(self.lots[0]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+        self.assertNotContains(response, "report.json")
+        response = self.shared(sharing.donor_token(donor), period="2026", download=1)
+        self.assertIn("attachment", response["Content-Disposition"])
+        text = response.content.decode().lower()
+        for secret in ("hospital.example", str(donor.pk)):
+            self.assertNotIn(secret, text)
+
+    def test_wrong_addresses(self):
+        token = sharing.lot_token(self.lots[0])
+        self.assertEqual(self.shared(token, self.lots[1]).status_code, 404)
+        self.assertEqual(self.shared("x").status_code, 404)
+        donor = self.lots[0].donor_set.get()
+        token = sharing.donor_token(donor)
+        for period in ("2020", "abc"):
+            self.assertEqual(self.shared(token, period=period).status_code, 404)
+        donor.delete()
+        self.assertEqual(self.shared(token).status_code, 404)
+
+    def test_logo_only_from_a_web_address(self):
+        token = sharing.lot_token(self.lots[0])
+        for logo, shown in (("https://x.example/l.png", True), ("javascript:alert(1)", False)):
+            Institution.objects.filter(pk=self.inst.pk).update(logo=logo)
+            self.assertEqual(logo in self.shared(token).content.decode(), shown)

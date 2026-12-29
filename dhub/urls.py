@@ -30,6 +30,7 @@ urlpatterns = [
     path("admin/", include("admin.urls")),
     path("user/", include("user.urls")),
     path("lot/", include("lot.urls")),
+    path("impact/", include("impact_report.urls")),
     path('api/v1/', v1_api.urls),
 ]
 

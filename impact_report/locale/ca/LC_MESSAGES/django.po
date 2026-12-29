@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: devicehub-django\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:12+0000\n"
+"POT-Creation-Date: 2026-12-29 08:47+0000\n"
 "PO-Revision-Date: 2026-12-28 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -97,6 +97,24 @@ msgid "Total"
 msgstr "Total"
 
 #, python-format
+msgid "Reuse rate: %(rate)s%% of the devices that have been processed."
+msgstr "Taxa de reutilització: %(rate)s%% dels dispositius ja processats."
+
+#, python-format
+msgid ""
+"Work in refurbishment centres, estimated: %(a)s hours for reuse and %(b)s "
+"hours for recycling."
+msgstr ""
+"Feina als centres de recondicionament, estimada: %(a)s hores en reutilització"
+" i %(b)s hores en reciclatge."
+
+#, python-format
+msgid "%(n)s person or organisation has received devices."
+msgid_plural "%(n)s people or organisations have received devices."
+msgstr[0] "%(n)s persona o entitat ha rebut dispositius."
+msgstr[1] "%(n)s persones o entitats han rebut dispositius."
+
+#, python-format
 msgid "Situation on %(day)s"
 msgstr "Situació el %(day)s"
 
@@ -136,12 +154,12 @@ msgid "About %(kg)s kg of equipment kept in use."
 msgstr "Uns %(kg)s kg d'equips que continuen en ús."
 
 #, python-format
-msgid "About %(h)s hours of computer use for the new users."
-msgstr "Unes %(h)s hores d'ús d'ordinador per a les noves persones usuàries."
-
-#, python-format
-msgid "About %(h)s hours of technical work to refurbish the computers."
-msgstr "Unes %(h)s hores de treball tècnic per recondicionar els ordinadors."
+msgid ""
+"About %(h)s hours of computer use for the new users, equivalent to %(days)s "
+"days of continuous use."
+msgstr ""
+"Unes %(h)s hores d'ús d'ordinador per a les noves persones usuàries, "
+"equivalents a %(days)s dies d'ús continu."
 
 msgid "What would have happened without reuse?"
 msgstr "Què hauria passat sense la reutilització?"
@@ -296,3 +314,53 @@ msgstr ""
 
 msgid "Data:"
 msgstr "Dades:"
+
+msgid ""
+"Each report has an address that you can send to the donor, or to anyone else."
+" Whoever has it can see the report without an account: totals, names of the "
+"lots and, if there is one, the logo of the organisation. It never shows "
+"e-mails or serial numbers."
+msgstr ""
+"Cada informe té una adreça que podeu enviar al donant o a qui vulgueu. Qui la"
+" tingui pot veure l'informe sense compte: totals, noms dels lots i, si n'hi "
+"ha, el logo de l'entitat. No mostra mai correus electrònics ni números de "
+"sèrie."
+
+msgid "Add the donor of this lot to get also the report of all its donations."
+msgstr ""
+"Afegiu el donant d'aquest lot per tenir també l'informe de totes les seves "
+"donacions."
+
+#, python-format
+msgid "%(n)s lot"
+msgid_plural "%(n)s lots"
+msgstr[0] "%(n)s lot"
+msgstr[1] "%(n)s lots"
+
+msgid "View report"
+msgstr "Mostra l'informe"
+
+msgid "Copied"
+msgstr "Copiada"
+
+msgid "Copy address"
+msgstr "Copia l'adreça"
+
+msgid "Download to send by e-mail"
+msgstr "Baixa'l per enviar-lo per correu"
+
+msgid "Impact report"
+msgstr "Informe d'impacte"
+
+msgid "This donation"
+msgstr "Aquesta donació"
+
+msgid "All the donations of this donor"
+msgstr "Totes les donacions d'aquest donant"
+
+#, python-format
+msgid "Donations of this donor in %(year)s"
+msgstr "Donacions d'aquest donant el %(year)s"
+
+msgid "Lots"
+msgstr "Lots"

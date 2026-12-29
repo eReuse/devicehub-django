@@ -1,5 +1,5 @@
 {
-  "version": "2026.2",
+  "version": "2026.3",
   "scenario_presets": [
     0,
     40,
@@ -23,7 +23,8 @@
         }
       },
       "reuse_hours": 3600,
-      "technician_hours": 2
+      "technician_hours": 2,
+      "recycling_hours": 0.7
     },
     "laptop": {
       "weight_kg": 2.5,
@@ -42,7 +43,8 @@
         }
       },
       "reuse_hours": 2880,
-      "technician_hours": 3
+      "technician_hours": 3,
+      "recycling_hours": 0.8
     },
     "smartphone": {
       "weight_kg": 0.14,
@@ -68,7 +70,7 @@
       "used_for": "computers",
       "text": "Roura, M., Navarro, L., Meseguer, R., Giménez, S. (2026). Assessing the impacts of computer reuse for digital inclusion from product information. Cleaner Production Letters 10, 100123.",
       "url": "https://doi.org/10.1016/j.clpl.2025.100123",
-      "note": "Published Table 1, medians: avoided_kg = scenario 3 - scenario 2; access_kg = scenario 2 - scenario 1. Supplementary Table A1: standard reuse period (desktop 3 years = 3600 h, laptop 2 years = 2880 h), technician hours for reuse (estimates from Solidança) and weights (Swico, 2021)."
+      "note": "Published Table 1, medians: avoided_kg = scenario 3 - scenario 2; access_kg = scenario 2 - scenario 1. Supplementary Table A1: standard reuse period (desktop 3 years = 3600 h, laptop 2 years = 2880 h), technician hours for reuse and recycling (estimates from Solidança) and weights (Swico, 2021)."
     },
     {
       "used_for": "phones_tablets",

@@ -18,10 +18,11 @@ from django.utils.translation import gettext
 from action.models import DeviceLog, State, StateDefinition
 from device.models import ProductCache
 from evidence.models import RootAlias, SystemProperty
-from lot.models import DeviceBeneficiary, DeviceLot, Lot
+from lot.models import DeviceBeneficiary, DeviceLot, Lot, LotProperty
 
 FACTORS_FILE = Path(__file__).with_name("factors.json")
 DEFAULT_COUNTRY = "ES"
+DONOR_NAME_PROPERTY = "donor_name"
 
 # What a state means for the report.
 ROLES = (
@@ -115,8 +116,19 @@ def parse_period(text):
     return datetime(year, first, 1), end
 
 
+def configured_state_roles():
+    """{state name: role} from DEVICEHUB_IMPACT_STATES, "role=state,role=state"."""
+    roles = {}
+    for item in filter(None, (i.strip() for i in settings.IMPACT_STATES.split(","))):
+        role, sep, name = (part.strip() for part in item.partition("="))
+        if role not in ROLES or not name:
+            raise ReportError(f"DEVICEHUB_IMPACT_STATES: '{item}' is not ROLE=STATE.")
+        roles[name] = role
+    return roles
+
+
 def resolve_states(institution, pairs=()):
-    """Default roles plus [(role, state name or order number)] -> {name: role}.
+    """Default and configured roles plus [(role, state name or order number)] -> {name: role}.
 
     The defaults that the institution does not have now are kept, because its
     log can still name them.
@@ -143,7 +155,7 @@ def resolve_states(institution, pairs=()):
         if chosen.get(name, role) != role:
             raise ReportError(f"State '{name}' has two roles.")
         chosen[name] = role
-    mapping = {**DEFAULT_STATE_ROLES, **chosen}
+    mapping = {**DEFAULT_STATE_ROLES, **configured_state_roles(), **chosen}
     if not any(mapping.get(name) in REUSE for name in names):
         raise ReportError(
             f"No state of '{institution.name}' means ready for reuse or delivered: "
@@ -181,11 +193,11 @@ def _state_in(event, patterns):
     return None
 
 
-def state_histories(institution):
+def state_histories(institution, roots=None):
     """{root: [(date, state name)]}, oldest first.
 
     Built from DeviceLog; the State row, which only has the last change, is
-    added when the log does not end in it.
+    added when the log does not end in it. ``roots`` limits it to those devices.
     """
     root_of = dict(
         RootAlias.objects.filter(owner=institution).values_list("alias", "root")
@@ -203,12 +215,16 @@ def state_histories(institution):
     )
     for uuid, date, event in logs.iterator():
         root = root_of_uuid.get(uuid)
+        if roots is not None and root not in roots:
+            continue
         name = _state_in(event, patterns) if root else None
         if name:
             histories[root].append((date, name))
     for root, date, name in State.live(institution).values_list(
         "root", "date", "state_definition__state"
     ):
+        if roots is not None and root not in roots:
+            continue
         if not histories[root] or histories[root][-1][1] != name:
             histories[root].append((date, name))
             histories[root].sort(key=lambda item: item[0])
@@ -267,6 +283,17 @@ def donation_lots(institution, ids=(), donors=(), period=None):
     return lots
 
 
+def donor_name_of(lots):
+    """The name of the donor: the property "donor_name" of its latest lot.
+
+    A donor is only an e-mail, which must not be shown.
+    """
+    return (
+        LotProperty.objects.filter(lot__in=lots, key=DONOR_NAME_PROPERTY)
+        .order_by("-lot__created", "-lot").values_list("value", flat=True).first()
+    )
+
+
 def _roots_by_lot(institution, lots):
     root_of = dict(
         RootAlias.objects.filter(owner=institution).values_list("alias", "root")
@@ -277,6 +304,21 @@ def _roots_by_lot(institution, lots):
     ):
         roots[lot_id].add(root_of.get(device, device))
     return roots
+
+
+def _beneficiaries(institution, roots):
+    """How many beneficiaries have received some of these devices."""
+    root_of = dict(
+        RootAlias.objects.filter(owner=institution).values_list("alias", "root")
+    )
+    return len({
+        email.lower()
+        for email, device in DeviceBeneficiary.objects.filter(
+            beneficiary__lot__owner=institution,
+            status=DeviceBeneficiary.Status.DELIVERED,
+        ).values_list("beneficiary__email", "device_id")
+        if root_of.get(device, device) in roots
+    })
 
 
 def _first_entry(history, roles, mapping):
@@ -343,10 +385,10 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         .values_list("root", "type")
     }
     seen = first_seen(institution)
-    histories = state_histories(institution)
     lot_roots = _roots_by_lot(institution, lots or [])
     if lots is not None:
         seen = {root: seen.get(root) for root in set().union(*lot_roots.values())}
+    histories = state_histories(institution, None if lots is None else set(seen))
 
     indicators = (
         ("refurbished", REUSE),
@@ -393,7 +435,6 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
                 "access_kg": factor["access_kg"],
                 "weight_kg": factor["weight_kg"],
                 "reuse_hours": factor.get("reuse_hours"),
-                "technician_hours": factor.get("technician_hours"),
                 "factor_country": factor["country"],
             })
         else:
@@ -411,6 +452,14 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         )
         undated = {root_of.get(device, device) for device in undated} & set(seen)
 
+    def work(key, field):
+        return round(sum(
+            n * factors["categories"].get(cat, {}).get(field, 0)
+            for cat, n in counts[key].items()))
+
+    reused, wasted = (sum(counts[k].values()) for k in ("refurbished", "recycling"))
+    hours = round(sum(r["count"] * (r["reuse_hours"] or 0) for r in impact))
+
     def total(field):
         return sum(r["count"] * (r[field] or 0) for r in impact)
 
@@ -420,7 +469,8 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         "country": country,
         "period": period,
         "donation": None if lots is None else {
-            "name": donor_name or (lots[0].name if len(lots) == 1 else None),
+            "name": donor_name or donor_name_of(lots)
+            or (lots[0].name if len(lots) == 1 else None),
             "followed_until": _localdate(now).isoformat(),
             "lots": [
                 {
@@ -440,6 +490,16 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
             for key, c in counts.items()
             if key in ("received", "refurbished") or key in used or c
         },
+        "indicators": {
+            "reuse_rate_percent":
+                round(100 * reused / (reused + wasted), 1) if reused + wasted else None,
+            "work_hours": {
+                "reuse": work("refurbished", "technician_hours"),
+                "recycling": work("recycling", "recycling_hours"),
+            },
+            "reuse_days": hours // 24,
+            "beneficiaries": _beneficiaries(institution, set(seen)) if lots else None,
+        },
         "stock_at_end": {role: stock[role] for role in ROLES if role in used or stock[role]},
         "impact": {
             "delivered": sum(
@@ -448,8 +508,7 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
             "devices_without_factor": without_factor,
             "by_category": impact,
             "weight_kg": round(total("weight_kg"), 1),
-            "reuse_hours": round(total("reuse_hours")),
-            "technician_hours": round(total("technician_hours")),
+            "reuse_hours": hours,
             "scenarios": [
                 {"replaced_new_percent": share,
                  "avoided_kg_co2e": round(net_avoided(impact, share), 1)}

@@ -106,10 +106,11 @@ def _icon():
     return "data:image/svg+xml," + quote(svg)
 
 
-def render_html(report, first_language="en", logo=None):
+def render_html(report, first_language="en", logo=None, data_url="report.json"):
     """One self-contained page in every language of the interface.
 
-    ``logo`` is the one of the institution, from ``read_logo``.
+    ``logo`` is the one of the institution, from ``read_logo`` or an address.
+    ``data_url`` is the address of the data, or None if it is not available.
     It needs no other files or requests. The language links work without
     JavaScript; only the scenario control needs it.
     """
@@ -118,6 +119,7 @@ def render_html(report, first_language="en", logo=None):
     context = {
         **_context(report),
         "logo": logo,
+        "data_url": data_url,
         "languages": [
             {"code": code, "name": translation.get_language_info(code)["name_local"]}
             for code in codes

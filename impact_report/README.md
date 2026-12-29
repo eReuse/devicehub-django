@@ -57,12 +57,33 @@ An institution with its own states says what they mean:
 - `--donor EMAIL`: all the lots with that donor. Repeat it if the same
   organisation has several addresses. The e-mail is never in the report.
 - `--period`: only the lots registered (created) in it.
-- `--donor-name`: name to show. Without it, a single lot shows its own name.
+- `--donor-name`: name to show. Without it, the lot property `donor_name` (tab
+  *Properties* of the lot) is used and, for a single lot, the name of the lot.
 
 These reports follow the devices of the lots until today, also after the end of
 the period. A device in several lots counts once in the total. They show the
 names of the lots and can be about very few devices, so they are meant for the
 donor and not for publication without its agreement.
+
+## In DeviceHub
+
+The tab *Impact report* of a lot is for administrators and for the circuit
+manager of the lot. It has the report of the donation and, for administrators,
+the ones of its donor: all its donations, and by year. Each one can be opened,
+downloaded as one HTML file to send by e-mail, or shared by its address.
+
+Whoever has the address can see the report without an account, always with the
+latest data. It cannot be guessed, and it is not indexed by search engines. The
+address of a donor stops working when the donor is removed from that lot; the
+one of a donation, when the lot is deleted. Changing the `SECRET_KEY` of the
+server cancels all of them.
+
+An institution with its own states has to say what they mean in `.env`; the
+command uses it too, and `--state` has priority. It is for the whole server:
+
+    DEVICEHUB_IMPACT_STATES="refurbished=per-donació,recycling=per-desmantellar"
+
+The logo is the one of the institution in DeviceHub, loaded from its address.
 
 ## How devices are counted
 
@@ -102,6 +123,16 @@ come from the supplementary Table A1. See `sources` in `factors.json`.
 each category of the report, so that totals can be compared by type with
 <https://openrepair.org> data. The report itself is not in that format, which
 has one record for each repair attempt. *Other products* have no equivalent.
+
+## Indicators
+
+They follow the reports of eReuse.org for its donors:
+
+- *Reuse rate*: refurbished / (refurbished + destined for recycling).
+- *Work*: hours for each reused or recycled device in `factors.json`.
+- *Days of use*: hours of the new use / 24.
+- *People or organisations that have received devices*: only for donations, and
+  only the beneficiaries marked as delivered in DeviceHub.
 
 ## Look
 

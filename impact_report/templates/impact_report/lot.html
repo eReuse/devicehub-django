@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% include 'tabs.html' %}
+
+<div class="mt-4">
+  {% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+  <p>{% translate "Each report has an address that you can send to the donor, or to anyone else. Whoever has it can see the report without an account: totals, names of the lots and, if there is one, the logo of the organisation. It never shows e-mails or serial numbers." %}</p>
+  {% if not donor %}<p class="text-muted">{% translate "Add the donor of this lot to get also the report of all its donations." %}</p>{% endif %}
+
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <tbody>
+    {% for r in reports %}
+      <tr>
+        <td><strong>{{ r.title }}</strong>{% if r.lots %}<br><small class="text-muted">{% blocktranslate count n=r.lots %}{{ n }} lot{% plural %}{{ n }} lots{% endblocktranslate %}</small>{% endif %}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-green-admin btn-sm" href="{{ r.url }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>{% translate "View report" %}</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-copy="{{ r.url }}" data-done="{% translate "Copied" %}"><i class="bi bi-link-45deg me-1"></i><span>{% translate "Copy address" %}</span></button>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ r.download }}"><i class="bi bi-download me-1"></i>{% translate "Download to send by e-mail" %}</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var label = button.querySelector('span'), text = label.textContent;
+    function done() {
+      label.textContent = button.dataset.done;
+      setTimeout(function () { label.textContent = text; }, 2000);
+    }
+    // The clipboard is only available with https or on localhost.
+    if (navigator.clipboard) navigator.clipboard.writeText(button.dataset.copy).then(done);
+    else window.prompt(text, button.dataset.copy);
+  });
+});
+</script>
+{% endblock %}

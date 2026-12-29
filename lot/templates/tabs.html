@@ -38,6 +38,11 @@
 	  {% trans 'Environmental Impact' %}
 	</a>
       </li>
+      {% if user.is_admin or is_circuit_manager %}
+      <li class="nav-item">
+        <a href="{% url 'impact_report:lot' lot.id %}" class="nav-link {% if path == 'impact_report:lot' %}active{% endif %}">{% trans 'Impact report' %}</a>
+      </li>
+      {% endif %}
     </ul>
   </div>
 </div>

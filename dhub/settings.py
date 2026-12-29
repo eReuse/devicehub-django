@@ -295,6 +295,11 @@ EMAIL_BACKEND = config('DEVICEHUB_EMAIL_BACKEND', default='django.core.mail.back
 EMAIL_FILE_PATH = config('DEVICEHUB_EMAIL_FILE_PATH', default='/tmp/app-messages')
 ENABLE_EMAIL = config('DEVICEHUB_ENABLE_EMAIL', default=True, cast=bool)
 
+# IMPACT REPORT
+# Meaning of the states in the impact report, when they are not the default ones:
+# "refurbished=per-donació,recycling=per-desmantellar". See impact_report/README.md
+IMPACT_STATES = config('DEVICEHUB_IMPACT_STATES', default="")
+
 # HELP
 HELP_BASE_URL = config('DEVICEHUB_HELP_URL', default="https://docs.ereuse.org/help/")
 
