@@ -79,3 +79,10 @@ come from the supplementary Table A1. See `sources` in `factors.json`.
 each category of the report, so that totals can be compared by type with
 <https://openrepair.org> data. The report itself is not in that format, which
 has one record for each repair attempt. *Other products* have no equivalent.
+
+## Look
+
+The page follows <https://ereuse.org> and has its logo. The logo (`logo.html`)
+comes from the theme of that site, which says that its images are not covered by
+the licence of the code: whoever uses this without being part of eReuse.org
+needs permission, or has to put another one.

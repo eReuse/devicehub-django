@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from urllib.parse import quote
 
 from django.conf import settings
 from django.template.loader import render_to_string
@@ -61,6 +62,17 @@ def _context(report):
     }
 
 
+def _icon():
+    """The logo as the icon of the page, on the dark colour of the header."""
+    symbol = render_to_string("impact_report/logo.html")
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="864 23 308 308">'
+        '<rect x="864" y="23" width="308" height="308" rx="40" fill="#3e3f3a"/>'
+        + symbol[symbol.index("<g"):symbol.index("</symbol>")] + "</svg>"
+    )
+    return "data:image/svg+xml," + quote(svg)
+
+
 def render_html(report, first_language="en"):
     """One self-contained page in every language of the interface.
 
@@ -69,19 +81,25 @@ def render_html(report, first_language="en"):
     """
     codes = [code for code, _name in settings.LANGUAGES]
     codes.sort(key=lambda code: code != first_language)
-    context = _context(report)
+    context = {
+        **_context(report),
+        "languages": [
+            {"code": code, "name": translation.get_language_info(code)["name_local"]}
+            for code in codes
+        ],
+    }
     articles = []
     for code in codes:
         with translation.override(code):
             articles.append({
                 "code": code,
-                "name": translation.get_language_info(code)["name_local"],
                 "html": render_to_string(
                     "impact_report/article.html", {**context, "language": code}),
             })
     return render_to_string("impact_report/report.html", {
         "report": report,
         "articles": articles,
+        "icon": _icon(),
         "scenario_rows": [
             {k: r[k] for k in ("count", "avoided_kg", "access_kg")}
             for r in report["impact"]["by_category"]

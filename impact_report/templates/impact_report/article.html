@@ -1,5 +1,12 @@
-{% load i18n %}<h1>{% translate "Reuse impact report" %}</h1>
-<p class="soft">{{ report.institution }} · {{ start|date:"DATE_FORMAT" }} – {{ last|date:"DATE_FORMAT" }}</p>
+{% load i18n %}<header><div class="wrap">
+<div class="top">
+<a class="logo" href="https://ereuse.org/"><svg role="img" aria-label="eReuse.org"><use href="#ereuse-e"/></svg></a>
+<nav>{% for l in languages %}<a href="#{{ l.code }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.code == language %} aria-current="true"{% endif %}>{{ l.name|capfirst }}</a>{% endfor %}</nav>
+</div>
+<h1>{% translate "Reuse impact report" %}</h1>
+<p>{{ report.institution }} · {{ start|date:"DATE_FORMAT" }} – {{ last|date:"DATE_FORMAT" }}</p>
+</div></header>
+<div class="wrap content">
 
 <h2>{% translate "Activity in the period" %}</h2>
 {% for bar in activity %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
@@ -64,3 +71,4 @@
 <ul>{% for s in report.factors.sources %}<li><small><a href="{{ s.url }}">{{ s.text }}</a></small></li>{% endfor %}
 <li><small><a href="https://doi.org/10.1038/s43247-025-03170-8">{% translate "40% scenario: study of second-hand smartphones in the United States (2025)." %}</a></small></li></ul>
 <p class="soft"><small>{% translate "Data:" %} <a href="report.json">report.json</a></small></p>
+</div>

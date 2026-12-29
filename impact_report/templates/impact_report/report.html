@@ -3,43 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{{ icon }}">
 <title>{{ report.institution }} · {{ report.period.start }} / {{ report.period.end }}</title>
 <style>
-:root{--bg:#fff;--ink:#1c2421;--soft:#5a6661;--line:#dde3e0;--bar:#2a78d6;--extra:#c2571a;--tint:#f3f6f5}
-@media (prefers-color-scheme:dark){:root{--bg:#161a19;--ink:#e9eeec;--soft:#a3aeaa;--line:#343c39;--bar:#5a9cec;--extra:#e98a4f;--tint:#1f2523}}
+/* Look of ereuse.org: dark band, light headings, green buttons */
+:root{--bg:#fff;--ink:#3e3f3a;--soft:#6b6a63;--line:#dfd7ca;--tint:#f4f4f4;--band:#3e3f3a;--green:#5da170;--green-ink:#3a7a4d;--extra:#f47c3c}
+@media (prefers-color-scheme:dark){:root{--bg:#262723;--ink:#f0eee9;--soft:#b5b3a9;--line:#4b4c46;--tint:#31322d;--green-ink:#8fcca0}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
-main{max-width:46rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-h1{font-size:1.9rem;line-height:1.2;margin:0 0 .3rem}
-h2{font-size:1.25rem;margin:2.6rem 0 .6rem}
-p{margin:.6rem 0}.soft{color:var(--soft)}small{font-size:.86rem}a{color:inherit}
-.bar{display:grid;grid-template-columns:minmax(9rem,16rem) 1fr;gap:.2rem 1rem;align-items:center;margin:.45rem 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:48rem;margin:0 auto;padding:0 1.25rem}
+article{display:none}
+article:target,body:not(:has(article:target)) article:first-of-type{display:block}
+header{background:var(--band);color:#fff;padding:1.1rem 0 2.6rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem}
+.logo{display:block;line-height:0}.logo svg{width:4.4rem;height:4.1rem}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.95rem}
+nav a{color:#dfd7ca;text-decoration:none}nav a:hover,nav a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:.3em}
+h1{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:400;line-height:1.15;margin:0 0 .6rem;text-wrap:balance}
+header p{margin:0;font-size:1.08rem;color:#dfd7ca}
+.content{padding-bottom:3rem}
+h2{font-size:1.55rem;font-weight:400;line-height:1.25;margin:2.8rem 0 .8rem}
+p{margin:.6rem 0}.soft{color:var(--soft)}small{font-size:.88rem}
+a{color:var(--green-ink)}
+.bar{display:grid;grid-template-columns:minmax(9rem,16rem) 1fr;gap:.2rem 1rem;align-items:center;margin:.5rem 0}
 .track{display:flex;align-items:center;gap:.5rem}
-.fill{height:14px;background:var(--bar);border-radius:0 4px 4px 0}
+.fill{height:16px;background:var(--green);border-radius:0 4px 4px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .track b{white-space:nowrap}
-.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}
-th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.table{overflow-x:auto;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}th{font-weight:600;vertical-align:bottom}
 tfoot td{font-weight:600}
-.scenario{background:var(--tint);border-radius:10px;padding:1.2rem 1.3rem;margin:1rem 0}
-.scenario output{display:block;font-size:2.1rem;font-weight:650;line-height:1.2;margin-top:1rem}
-.scenario input{width:100%;accent-color:var(--bar);margin:.4rem 0}
-.presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
-button{font:inherit;font-size:.92rem;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:.4rem .75rem;cursor:pointer}
-button[aria-pressed=true]{border-color:var(--bar);box-shadow:inset 0 0 0 1px var(--bar)}
-.axis{position:relative;height:14px;background:var(--line);border-radius:4px;margin-top:.7rem;overflow:hidden}
-.axis i{position:absolute;top:0;bottom:0;background:var(--bar)}.axis i.extra{background:var(--extra)}
+.scenario{background:var(--tint);border-radius:4px;padding:1.3rem 1.4rem;margin:1.2rem 0}
+.scenario output{display:block;font-size:2.6rem;font-weight:400;line-height:1.2;margin-top:1rem}
+.scenario input{width:100%;accent-color:var(--green);margin:.4rem 0}
+.presets{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+button{font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px;padding:.45rem .8rem;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#3a7a4d;border-color:#3a7a4d}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.axis{position:relative;height:16px;background:var(--line);border-radius:4px;margin-top:.7rem;overflow:hidden}
+.axis i{position:absolute;top:0;bottom:0;background:var(--green)}.axis i.extra{background:var(--extra)}
 .axis u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
 [hidden]{display:none!important}
 @media (max-width:34rem){.bar{grid-template-columns:1fr}}
-@media print{.interactive{display:none}}
-nav{display:flex;gap:1rem;justify-content:flex-end;font-size:.95rem;margin-bottom:1rem}
-article{display:none;scroll-margin-top:8rem}
-article:target,body:not(:has(article:target)) article:first-of-type{display:block}
+@media print{.interactive,nav{display:none}}
 </style>
 </head>
-<body><main>
-<nav>{% for a in articles %}<a href="#{{ a.code }}" lang="{{ a.code }}" hreflang="{{ a.code }}">{{ a.name|capfirst }}</a>{% endfor %}</nav>
+<body>
+<svg hidden aria-hidden="true">{% include "impact_report/logo.html" %}</svg>
+<main>
 {% for a in articles %}<article id="{{ a.code }}" lang="{{ a.code }}">
 {{ a.html }}</article>
 {% endfor %}</main>
