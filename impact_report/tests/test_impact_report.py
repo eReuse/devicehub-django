@@ -205,6 +205,12 @@ class ReportTests(ReportCase, TestCase):
         self.assertAlmostEqual(net_avoided(impact["by_category"], 100), avoided, places=1)
         self.assertEqual(net_avoided(impact["by_category"], 0), -30.2)
 
+    def test_hours_of_computers_only_if_there_are_computers(self):
+        self.device([(datetime(2026, 2, 1), "per-donació")], kind="Smartphone")
+        self.assertNotIn("For computers, the hours", render_html(self.report()))
+        self.device([(datetime(2026, 2, 1), "per-donació")], kind="Laptop")
+        self.assertIn("For computers, the hours", render_html(self.report()))
+
     def test_unknown_type_has_no_impact_unless_mapped(self):
         self.device([(datetime(2026, 2, 1), "per-donació")], kind="Mòbil")
         self.assertEqual(self.report()["impact"]["devices_without_factor"], 1)

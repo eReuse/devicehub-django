@@ -10,17 +10,17 @@
 <div class="wrap content">
 
 {% if lots|length > 1 %}<h2>{% translate "Donations included" %}</h2>
-<div class="table"><table>
+<div class="table"><table class="cards">
 <thead><tr><th>{% translate "Donation" %}</th><th>{% translate "Registered" %}</th><th>{% translate "Devices" %}</th><th>{% translate "Refurbished for reuse" %}</th><th>{% translate "Destined for recycling" %}</th></tr></thead>
-<tbody>{% for lot in lots %}<tr><td>{{ lot.name|default:lot.id }}</td><td>{{ lot.registered|date:"SHORT_DATE_FORMAT" }}</td><td>{{ lot.devices }}</td><td>{{ lot.refurbished }}</td><td>{{ lot.recycling }}</td></tr>{% endfor %}</tbody>
+<tbody>{% for lot in lots %}<tr><td>{{ lot.name|default:lot.id }}</td><td data-label="{% translate "Registered" %}">{{ lot.registered|date:"SHORT_DATE_FORMAT" }}</td><td data-label="{% translate "Devices" %}">{{ lot.devices }}</td><td data-label="{% translate "Refurbished for reuse" %}">{{ lot.refurbished }}</td><td data-label="{% translate "Destined for recycling" %}">{{ lot.recycling }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}<h2>{% if donation %}{% translate "What has become of the devices" %}{% else %}{% translate "Activity in the period" %}{% endif %}</h2>
 {% for bar in activity %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
 {% endfor %}
-{% if rows %}<div class="table"><table>
+{% if rows %}<div class="table"><table class="cards">
 <thead><tr><th>{% translate "Type" %}</th>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
-<tbody>{% for row in rows %}<tr><td>{{ row.label }}</td>{% for n in row.counts %}<td>{{ n }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-<tfoot><tr><td>{% translate "Total" %}</td>{% for n in totals %}<td>{{ n }}</td>{% endfor %}</tr></tfoot>
+<tbody>{% for row in rows %}<tr><td>{{ row.label }}</td>{% for column, n in row.counts %}<td data-label="{{ column }}">{{ n }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+<tfoot><tr><td>{% translate "Total" %}</td>{% for column, n in totals %}<td data-label="{{ column }}">{{ n }}</td>{% endfor %}</tr></tfoot>
 </table></div>{% endif %}
 {% with i=report.indicators %}<ul>
 {% if i.reuse_rate_percent is not None %}<li>{% blocktranslate with rate=i.reuse_rate_percent|floatformat:"-1" %}Reuse rate: {{ rate }}% of the devices that have been processed.{% endblocktranslate %}</li>{% endif %}
@@ -65,14 +65,15 @@
 {% endif %}
 
 <h2>{% translate "Method and limitations" %}</h2>
-<p>{% if donation %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. It follows all the devices of the donation until the date shown, so it can change while there are devices in process. If there is a period, it is the one in which the donations were registered." %}{% else %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. A device counts once per indicator, in the period when it first reached that stage, provided that it is still there at the end of the period." %}{% endif %}</p>
-{% if factor_rows %}<p>{% translate "Emissions avoided = devices × (share replacing a new device × manufacture avoided − remaining share × electricity of the new use)." %}</p>
+<p>{% if donation %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. It follows all the devices of the donation until the date shown, so it can change while there are devices in process. If there is a period, it is the one in which the donations were registered." %}{% else %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. A device counts once per indicator, in the period when it first reached that stage, provided that it has not gone back by the end of the period. One that was delivered counts as reused also if it is recycled later." %}{% endif %}</p>
+{% if factor_rows %}<p>{% translate "Emissions avoided = devices × (share replacing a new device × avoided per device − remaining share × added per device)." %}</p>
 <div class="table"><table>
-<thead><tr><th>{% translate "Average values per device" %}</th><th>{% translate "Manufacture avoided (kg CO₂e)" %}</th><th>{% translate "Electricity of the new use (kg CO₂e)" %}</th><th>{% translate "Weight (kg)" %}</th></tr></thead>
+<thead><tr><th>{% translate "Average values per device" %}</th><th>{% translate "Avoided if it replaces a new one (kg CO₂e)" %}</th><th>{% translate "Added if it gives access (kg CO₂e)" %}</th><th>{% translate "Weight (kg)" %}</th></tr></thead>
 <tbody>{% for r in factor_rows %}<tr><td>{{ r.label }}</td><td>{{ r.avoided_kg|floatformat:"-1" }}</td><td>{% if r.access_kg is None %}–{% else %}{{ r.access_kg|floatformat:"-1" }}{% endif %}</td><td>{{ r.weight_kg|floatformat:"-2" }}</td></tr>{% endfor %}</tbody>
-</table></div>{% endif %}
+</table></div>
+<p class="soft"><small>{% translate "Avoided: manufacture and transport of a new device. Added: electricity of the new use. Both also take into account collection and delivery, and that the benefit of recycling comes later." %}</small></p>{% endif %}
 <ul>
-<li>{% translate "The values are averages from published studies, not measurements of these devices. For computers, the hours assume a new use of 3 years for desktops and 2 years for laptops." %}</li>
+<li>{% translate "The values are averages from published studies, not measurements of these devices." %}{% if has_computers %} {% translate "For computers, the hours assume a new use of 3 years for desktops and 2 years for laptops." %}{% endif %}</li>
 {% if other_country %}<li>{% translate "Some values come from another country, because there are none for the country of this organisation." %}</li>{% endif %}
 {% if report.impact.devices_without_factor %}<li>{% blocktranslate count n=report.impact.devices_without_factor %}{{ n }} device of other types is not included in the impact.{% plural %}{{ n }} devices of other types are not included in the impact.{% endblocktranslate %}</li>{% endif %}
 {% if report.quality.devices_in_unmapped_state %}<li>{% blocktranslate count n=report.quality.devices_in_unmapped_state %}{{ n }} device is in a state that this report does not classify.{% plural %}{{ n }} devices are in a state that this report does not classify.{% endblocktranslate %}</li>{% endif %}

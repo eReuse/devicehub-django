@@ -47,7 +47,10 @@ button[aria-pressed=true]{color:#fff;background:#3a7a4d;border-color:#3a7a4d}
 .axis i{position:absolute;top:0;bottom:0;background:var(--green)}.axis i.extra{background:var(--extra)}
 .axis u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
 [hidden]{display:none!important}
-@media (max-width:34rem){.bar{grid-template-columns:1fr}}
+@media (max-width:34rem){.bar{grid-template-columns:1fr}
+.cards thead{display:none}.cards,.cards tbody,.cards tfoot,.cards tr,.cards td{display:block}
+.cards tr{padding:.6rem 0;border-bottom:1px solid var(--line)}.cards td{display:flex;justify-content:space-between;gap:1rem;border:0;padding:.15rem 0}
+.cards td:first-child{font-weight:700}.cards td[data-label]::before{content:attr(data-label);font-weight:400;text-align:left}}
 @media print{.interactive,nav{display:none}}
 </style>
 </head>

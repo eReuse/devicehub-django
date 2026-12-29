@@ -57,11 +57,12 @@ def _context(report):
         "columns": [ACTIVITY_LABELS[k] for k in activity],
         "rows": [
             {"label": LABELS[c],
-             "counts": [a["by_category"].get(c, 0) for a in activity.values()]}
+             "counts": [(ACTIVITY_LABELS[k], a["by_category"].get(c, 0))
+                        for k, a in activity.items()]}
             for c in LABELS
             if any(c in a["by_category"] for a in activity.values())
         ],
-        "totals": [a["total"] for a in activity.values()],
+        "totals": [(ACTIVITY_LABELS[k], a["total"]) for k, a in activity.items()],
         "activity": _bars([(ACTIVITY_LABELS[k], a["total"]) for k, a in activity.items()]),
         "stock": _bars([(STOCK_LABELS[k], n) for k, n in report["stock_at_end"].items()]),
         "factor_rows": [{**r, "label": LABELS[r["category"]]} for r in rows],
