@@ -197,12 +197,13 @@ class ReportTests(ReportCase, TestCase):
             self.assertEqual(_state_in(event, patterns), "A b")
         self.assertIsNone(_state_in("<Created> Note: 'A b'", patterns))
 
-    def test_scenarios_match_the_paper(self):
+    def test_scenarios_match_ereuse2026(self):
         self.device([(datetime(2026, 2, 1), "per-donació")], kind="Desktop")
         impact = self.report()["impact"]
-        # Table 1, desktop, Spain, medians: S3 - S2 = 898 - 672; S2 - S1 = 672 - 638
-        self.assertEqual(net_avoided(impact["by_category"], 100), 898 - 672)
-        self.assertEqual(net_avoided(impact["by_category"], 0), -(672 - 638))
+        # Production + transport + recycling credit - 400 km by van of 11.3 kg
+        avoided = 82.9 + 10.7 + 75.4 - 4.5 - 0.0113 * 400 * 0.842
+        self.assertAlmostEqual(net_avoided(impact["by_category"], 100), avoided, places=1)
+        self.assertEqual(net_avoided(impact["by_category"], 0), -30.2)
 
     def test_unknown_type_has_no_impact_unless_mapped(self):
         self.device([(datetime(2026, 2, 1), "per-donació")], kind="Mòbil")
@@ -215,7 +216,7 @@ class ReportTests(ReportCase, TestCase):
         self.inst.save()
         self.device([(datetime(2026, 2, 1), "per-donació")], kind="Laptop")
         row = self.report()["impact"]["by_category"][0]
-        self.assertEqual((row["avoided_kg"], row["factor_country"]), (173, "ES"))
+        self.assertEqual((row["avoided_kg"], row["factor_country"]), (150.7, "ES"))
 
     def test_command_writes_only_aggregates(self):
         root, uid = self.device([(datetime(2026, 2, 1), "per-donació")])

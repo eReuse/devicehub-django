@@ -140,12 +140,22 @@ With `s` the share of people who would otherwise have received a new device:
 
     avoided = devices × (s × avoided_kg − (1 − s) × access_kg)
 
-For computers this follows Roura et al. (2026), <https://doi.org/10.1016/j.clpl.2025.100123>,
-Table 1: `avoided_kg` is scenario 3 − scenario 2 and `access_kg` is
-scenario 2 − scenario 1, in medians. Mixing both with `s` is an addition of this
-report. For phones and tablets `avoided_kg` comes from ADEME and `access_kg` is
-unknown (`null`, counted as 0). Hours, technician time and weights of computers
-come from the supplementary Table A1. See `sources` in `factors.json`.
+The method is the one of Roura et al. (2026), <https://doi.org/10.1016/j.clpl.2025.100123>:
+`avoided_kg` is scenario 3 − scenario 2 and `access_kg` is scenario 2 −
+scenario 1. Mixing both with `s` is an addition of this report.
+
+The values are those of the algorithm `ereuse2026-v0` of DeviceHub (in
+development, not in `main` yet) for a device received in 2026 with the standard
+period of reuse, so that both give the same emissions avoided for the same
+devices. They use open data (ADEME Base Carbone) and are lower than the medians
+of Table 1 of the paper, which use Ecoinvent: 161 and not 226 kg for a desktop,
+151 and not 173 kg for a laptop. With the data of manufacturers (Boavizta,
+percentiles 10 to 90) they would be 192–420 and 139–324 kg.
+
+The hours are always the standard ones. The hours measured in a second evidence
+are not used: they would change `access_kg`, but not `avoided_kg`. When
+`ereuse2026` is in `main`, this report should call it instead of `factors.json`.
+See `sources` in `factors.json`.
 
 ## Open Repair
 
