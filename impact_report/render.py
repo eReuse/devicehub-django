@@ -89,11 +89,11 @@ def read_logo(path):
 
 
 def _icon():
-    """The logo as the icon of the page, on the dark colour of the header."""
+    """The logo as the icon of the page, on the light colour of the header."""
     symbol = render_to_string("impact_report/logo.html")
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="864 23 308 308">'
-        '<rect x="864" y="23" width="308" height="308" rx="40" fill="#3e3f3a"/>'
+        '<rect x="864" y="23" width="308" height="308" rx="40" fill="#f4f4f4"/>'
         + symbol[symbol.index("<g"):symbol.index("</symbol>")] + "</svg>"
     )
     return "data:image/svg+xml," + quote(svg)
