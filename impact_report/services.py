@@ -60,6 +60,17 @@ DEFAULT_STATE_ROLES = {
 }
 
 CATEGORIES = ("desktop", "laptop", "smartphone", "tablet", "other")
+# The same categories in the Open Repair Data Standard. "other" has none: it
+# mixes products that the standard keeps apart, such as printers and screens.
+# https://github.com/openrepair/datastandard
+ORDS_VERSION = "0.3"
+ORDS_CATEGORIES = {
+    "desktop": {"id": 4, "name": "Desktop computer"},
+    "laptop": {"id": 16, "name": "Laptop"},
+    "smartphone": {"id": 19, "name": "Mobile"},
+    "tablet": {"id": 30, "name": "Tablet"},
+    "other": None,
+}
 TYPE_CATEGORY = {
     "desktop": "desktop", "allinone": "desktop", "microtower": "desktop",
     "pizzabox": "desktop", "lunchbox": "desktop", "tower": "desktop",
@@ -369,5 +380,6 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
             "devices_in_unmapped_state": sum(unmapped.values()),
             "delivered_to_beneficiary_undated": undated,
         },
+        "ords": {"version": ORDS_VERSION, "categories": ORDS_CATEGORIES},
         "factors": {"version": factors["version"], "sources": factors["sources"]},
     }

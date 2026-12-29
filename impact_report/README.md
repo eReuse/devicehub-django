@@ -72,3 +72,10 @@ scenario 2 − scenario 1, in medians. Mixing both with `s` is an addition of th
 report. For phones and tablets `avoided_kg` comes from ADEME and `access_kg` is
 unknown (`null`, counted as 0). Hours, technician time and weights of computers
 come from the supplementary Table A1. See `sources` in `factors.json`.
+
+## Open Repair
+
+`ords` in `report.json` gives the category of the Open Repair Data Standard for
+each category of the report, so that totals can be compared by type with
+<https://openrepair.org> data. The report itself is not in that format, which
+has one record for each repair attempt. *Other products* have no equivalent.

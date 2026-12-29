@@ -17,7 +17,7 @@ from evidence.models import RootAlias, SystemProperty
 from action.management.commands.create_default_states import DEFAULT_STATES
 from action.models import INITIAL_STATE
 from impact_report.services import (
-    DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns, build_report, load_factors, net_avoided, parse_period, resolve_states,
+    CATEGORIES, DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns, build_report, load_factors, net_avoided, parse_period, resolve_states,
 )
 from user.models import Institution
 
@@ -228,6 +228,12 @@ class ReportTests(TestCase):
             call_command("impact_report", "Nobody", "--period=2026")
         with self.assertRaises(CommandError):
             call_command("impact_report", "AUCOOP", "--period=2026", "--state=refurbished")
+
+    def test_every_category_has_its_ords_equivalent(self):
+        ords = self.report()["ords"]["categories"]
+        self.assertEqual(set(ords), set(CATEGORIES))
+        self.assertEqual(ords["smartphone"], {"id": 19, "name": "Mobile"})
+        self.assertIsNone(ords["other"])
 
     def test_factors_file_is_complete(self):
         for entry in load_factors()["categories"].values():
