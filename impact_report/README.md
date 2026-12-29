@@ -70,13 +70,40 @@ donor and not for publication without its agreement.
 The tab *Impact report* of a lot is for administrators and for the circuit
 manager of the lot. It has the report of the donation and, for administrators,
 the ones of its donor: all its donations, and by year. Each one can be opened,
-downloaded as one HTML file to send by e-mail, or shared by its address.
+or downloaded as one HTML file to send by e-mail.
 
-Whoever has the address can see the report without an account, always with the
-latest data. It cannot be guessed, and it is not indexed by search engines. The
-address of a donor stops working when the donor is removed from that lot; the
-one of a donation, when the lot is deleted. Changing the `SECRET_KEY` of the
-server cancels all of them.
+### Addresses without an account
+
+They are not active by default. To share reports also by their address:
+
+    DEVICEHUB_IMPACT_PUBLIC_LINKS=true
+    DEVICEHUB_IMPACT_LINK_DAYS=365
+
+Whoever has the address can see the report without an account, with data of the
+last 15 minutes at most. It cannot be guessed, and search engines are asked not
+to index it. It stops working:
+
+- after `DEVICEHUB_IMPACT_LINK_DAYS` days. A lower value also cancels the
+  addresses that are older than that;
+- when the lot is deleted;
+- for the report of a donor, when the donor is removed from that lot or its
+  e-mail changes.
+
+`DEVICEHUB_IMPACT_PUBLIC_LINKS=false` stops all of them at once, but the ones
+that have not expired work again if it is activated later. Changing the
+`SECRET_KEY` of the server cancels them for ever, and closes all the sessions.
+One address cannot be cancelled alone.
+
+Before activating them in a public server:
+
+- Use `DEVICEHUB_DEBUG=false`, a long random `SECRET_KEY` and https. The
+  addresses always start with `https://` unless `DEVICEHUB_DEBUG=true`.
+- Check that the names of the lots have no personal data, as they are shown.
+- Limit in the web server the requests to `/impact/shared/`. The first visit
+  reads the whole inventory of the institution; the next ones are cached.
+- The logo is loaded from its own address, which can see who opens the report.
+
+### Settings
 
 An institution with its own states has to say what they mean in `.env`; the
 command uses it too, and `--state` has priority. It is for the whole server:

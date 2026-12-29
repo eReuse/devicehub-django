@@ -99,7 +99,7 @@ class ReportError(ValueError):
 
 def parse_period(text):
     """'2026', '2026-S1' or '2026-11' -> (start, end), end excluded."""
-    match = re.fullmatch(r"(\d{4})(?:-(?:[Ss]([12])|(0[1-9]|1[0-2])))?", text)
+    match = re.fullmatch(r"((?:19|20)[0-9]{2})(?:-(?:[Ss]([12])|(0[1-9]|1[0-2])))?", text)
     if not match:
         raise ReportError(
             f"Invalid period '{text}': use YYYY, YYYY-S1, YYYY-S2 or YYYY-MM."

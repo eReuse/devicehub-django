@@ -1,11 +1,13 @@
 import json
 import tempfile
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 from django.conf import settings
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -374,10 +376,12 @@ class DonationTests(DonationCase, TestCase):
             "reuse_days": 150, "beneficiaries": 2})
 
 
-@override_settings(IMPACT_STATES="refurbished=per-donació, recycling=per-desmantellar")
+@override_settings(IMPACT_STATES="refurbished=per-donació, recycling=per-desmantellar",
+                   IMPACT_PUBLIC_LINKS=True, IMPACT_LINK_DAYS=30)
 class ViewTests(DonationCase, TestCase):
     def setUp(self):
         super().setUp()
+        cache.clear()
         self.lots = self.three_lots()
         self.admin = User.objects.create_user("admin@x.example", self.inst, "x")
         self.admin.is_admin = True
@@ -440,4 +444,71 @@ class ViewTests(DonationCase, TestCase):
         token = sharing.lot_token(self.lots[0])
         for logo, shown in (("https://x.example/l.png", True), ("javascript:alert(1)", False)):
             Institution.objects.filter(pk=self.inst.pk).update(logo=logo)
+            cache.clear()
             self.assertEqual(logo in self.shared(token).content.decode(), shown)
+
+    def test_period_out_of_range(self):
+        token = sharing.donor_token(self.lots[0].donor_set.get())
+        for period in ("0000", "9999", "9999-12", "٢٠٢٦"):
+            self.assertEqual(self.shared(token, period=period).status_code, 404)
+
+    def test_addresses_are_off_unless_activated(self):
+        token = sharing.lot_token(self.lots[0])
+        with override_settings(IMPACT_PUBLIC_LINKS=False):
+            self.assertEqual(self.shared(token).status_code, 404)
+            response = self.page(self.admin)
+            self.assertNotContains(response, "/impact/shared/")
+            self.client.force_login(self.admin)
+            for report in response.context["reports"]:
+                self.assertEqual(self.client.get(report["url"]).status_code, 200)
+                self.assertIn("attachment", self.client.get(
+                    report["download"])["Content-Disposition"])
+
+    def test_addresses_expire(self):
+        token = sharing.lot_token(self.lots[0])
+        for days, status in ((0, 200), (30, 200), (31, 404), (-1, 404)):
+            with mock.patch("impact_report.sharing.now",
+                            return_value=timezone.now() + timedelta(days=days)):
+                self.assertEqual(self.shared(token).status_code, status, days)
+        day, signature = token.split("-")
+        later = sharing.int_to_base36(sharing.base36_to_int(day) - 1)
+        self.assertEqual(self.shared(f"{later}-{signature}").status_code, 404)
+
+    def test_address_of_a_donor_that_changes(self):
+        donor = self.lots[0].donor_set.get()
+        token = sharing.donor_token(donor)
+        self.assertEqual(self.shared(token).status_code, 200)
+        donor.email = "other-it@hospital.example"
+        donor.save()
+        self.assertEqual(self.shared(token).status_code, 404)
+
+    def test_addresses_use_https(self):
+        for debug, scheme in ((False, "https://"), (True, "http://")):
+            with override_settings(DEBUG=debug):
+                for report in self.page(self.admin).context["reports"]:
+                    self.assertTrue(report["shared"].startswith(scheme))
+
+    def test_shared_reports_are_cached(self):
+        tokens = [sharing.lot_token(self.lots[0]),
+                  sharing.donor_token(self.lots[0].donor_set.get())]
+        with mock.patch("impact_report.views.build_report", side_effect=build_report) as build:
+            pages = [self.shared(token).content for token in tokens * 2]
+            self.assertEqual(build.call_count, 2)
+        self.assertEqual(pages[:2], pages[2:])
+        self.assertNotEqual(pages[0], pages[1])
+
+    def test_report_of_the_donor_only_for_administrators(self):
+        user = User.objects.create_user("user@x.example", self.inst, "x")
+        address = reverse("impact_report:view", args=[self.lots[0].pk])
+        self.assertEqual(self.client.get(address).status_code, 302)
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(address).status_code, 404)
+        LotSubscription.objects.create(
+            lot=self.lots[0], user=user, type=LotSubscription.Type.CIRCUIT_MANAGER)
+        self.assertEqual(self.client.get(address).status_code, 200)
+        self.assertEqual(self.client.get(address, {"of": "donor"}).status_code, 404)
+        other = User.objects.create_user("o@x.example", self.institution("Other"), "x")
+        other.is_admin = True
+        other.save()
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(address).status_code, 404)

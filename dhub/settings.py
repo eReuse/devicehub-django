@@ -299,6 +299,9 @@ ENABLE_EMAIL = config('DEVICEHUB_ENABLE_EMAIL', default=True, cast=bool)
 # Meaning of the states in the impact report, when they are not the default ones:
 # "refurbished=per-donació,recycling=per-desmantellar". See impact_report/README.md
 IMPACT_STATES = config('DEVICEHUB_IMPACT_STATES', default="")
+# Addresses to see the report of a donation without an account, and their validity
+IMPACT_PUBLIC_LINKS = config('DEVICEHUB_IMPACT_PUBLIC_LINKS', default=False, cast=bool)
+IMPACT_LINK_DAYS = config('DEVICEHUB_IMPACT_LINK_DAYS', default=365, cast=int)
 
 # HELP
 HELP_BASE_URL = config('DEVICEHUB_HELP_URL', default="https://docs.ereuse.org/help/")
