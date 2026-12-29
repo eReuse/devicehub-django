@@ -11,14 +11,14 @@ from datetime import datetime
 from pathlib import Path
 
 from django.conf import settings
-from django.db.models import Min
+from django.db.models import Min, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 
 from action.models import DeviceLog, State, StateDefinition
 from device.models import ProductCache
 from evidence.models import RootAlias, SystemProperty
-from lot.models import DeviceBeneficiary
+from lot.models import DeviceBeneficiary, DeviceLot, Lot
 
 FACTORS_FILE = Path(__file__).with_name("factors.json")
 DEFAULT_COUNTRY = "ES"
@@ -231,6 +231,54 @@ def first_seen(institution):
     return seen
 
 
+def _localdate(date):
+    return (timezone.localtime(date) if timezone.is_aware(date) else date).date()
+
+
+def donation_lots(institution, ids=(), donors=(), period=None):
+    """The lots given by id, or those of the donors given by e-mail.
+
+    ``period`` keeps the ones registered in it. The e-mail is all that
+    DeviceHub knows about a donor, so it must match exactly, except for case.
+    """
+    lots = Lot.objects.filter(owner=institution)
+    if ids:
+        found = set(lots.filter(pk__in=ids).values_list("pk", flat=True))
+        missing = sorted(set(ids) - found)
+        if missing:
+            raise ReportError(
+                f"'{institution.name}' has no lot with id {', '.join(map(str, missing))}.")
+        lots = lots.filter(pk__in=ids)
+    else:
+        match = Q()
+        for email in donors:
+            if not lots.filter(donor__email__iexact=email).exists():
+                raise ReportError(f"No lot of '{institution.name}' has the donor '{email}'.")
+            match |= Q(donor__email__iexact=email)
+        lots = lots.filter(match).distinct()
+    if period:
+        start, end = period
+        if settings.USE_TZ:
+            start, end = timezone.make_aware(start), timezone.make_aware(end)
+        lots = lots.filter(created__gte=start, created__lt=end)
+    lots = list(lots.order_by("created", "pk"))
+    if not lots:
+        raise ReportError("None of these lots was registered in the period.")
+    return lots
+
+
+def _roots_by_lot(institution, lots):
+    root_of = dict(
+        RootAlias.objects.filter(owner=institution).values_list("alias", "root")
+    )
+    roots = {lot.pk: set() for lot in lots}
+    for lot_id, device in DeviceLot.objects.filter(lot__in=lots).values_list(
+        "lot_id", "device_id"
+    ):
+        roots[lot_id].add(root_of.get(device, device))
+    return roots
+
+
 def _first_entry(history, roles, mapping):
     return next((date for date, name in history if mapping.get(name) in roles), None)
 
@@ -268,8 +316,13 @@ def net_avoided(impact_rows, share):
     )
 
 
-def build_report(institution, start, end, state_roles, type_map=None, factors=None):
-    """Totals for ``start`` <= date < ``end``; see README for the definitions."""
+def build_report(institution, start, end, state_roles, type_map=None, factors=None,
+                 lots=None, donor_name=None):
+    """Totals for ``start`` <= date < ``end``; see README for the definitions.
+
+    With ``lots`` it follows the devices of those donations until now, whatever
+    the date of each change; the period, which can be None, is only shown.
+    """
     factors = factors or load_factors()
     type_map = {**TYPE_CATEGORY, **{k.lower(): v for k, v in (type_map or {}).items()}}
     used = {
@@ -277,8 +330,11 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         StateDefinition.objects.filter(institution=institution)
         .values_list("state", flat=True)
     }
-    period = {"start": start.date().isoformat(), "end": end.date().isoformat()}
-    if settings.USE_TZ:
+    period = start and {"start": start.date().isoformat(), "end": end.date().isoformat()}
+    now = timezone.now()
+    if lots is not None:
+        start, end = None, now
+    elif settings.USE_TZ:
         start, end = timezone.make_aware(start), timezone.make_aware(end)
 
     category = {
@@ -288,6 +344,9 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
     }
     seen = first_seen(institution)
     histories = state_histories(institution)
+    lot_roots = _roots_by_lot(institution, lots or [])
+    if lots is not None:
+        seen = {root: seen.get(root) for root in set().union(*lot_roots.values())}
 
     indicators = (
         ("refurbished", REUSE),
@@ -298,17 +357,18 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
     counts = {k: Counter() for k in ("received", *(k for k, _roles in indicators))}
     stock = Counter()
     unmapped = Counter()
+    role_now = {}
 
     for root, date_seen in seen.items():
-        if date_seen >= end:
+        if date_seen and date_seen >= end:
             continue
         cat = category.get(root, "other")
-        if date_seen >= start:
+        if start is None or date_seen >= start:
             counts["received"][cat] += 1
 
         history = [item for item in histories.get(root, []) if item[0] < end]
         last = history[-1][1] if history else None
-        role = state_roles.get(last)
+        role = role_now[root] = state_roles.get(last)
         if role:
             stock[role] += 1
         else:
@@ -318,7 +378,7 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         # got there, and only if it has not gone back by the end of it.
         for key, roles in indicators:
             entry = _first_entry(history, roles, state_roles)
-            if entry and entry >= start and role in roles:
+            if entry and (start is None or entry >= start) and role in roles:
                 counts[key][cat] += 1
 
     country = (institution.country or DEFAULT_COUNTRY).upper()
@@ -339,12 +399,17 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         else:
             without_factor += n
 
-    undated = (
+    undated = set(
         DeviceBeneficiary.objects.filter(
             beneficiary__lot__owner=institution,
             status=DeviceBeneficiary.Status.DELIVERED,
-        ).values("device_id").distinct().count()
+        ).values_list("device_id", flat=True)
     )
+    if lots is not None:
+        root_of = dict(
+            RootAlias.objects.filter(owner=institution).values_list("alias", "root")
+        )
+        undated = {root_of.get(device, device) for device in undated} & set(seen)
 
     def total(field):
         return sum(r["count"] * (r[field] or 0) for r in impact)
@@ -354,6 +419,21 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         "institution": institution.name,
         "country": country,
         "period": period,
+        "donation": None if lots is None else {
+            "name": donor_name or (lots[0].name if len(lots) == 1 else None),
+            "followed_until": _localdate(now).isoformat(),
+            "lots": [
+                {
+                    "id": lot.pk,
+                    "name": lot.name,
+                    "registered": _localdate(lot.created).isoformat(),
+                    "devices": len(lot_roots[lot.pk]),
+                    "refurbished": sum(role_now.get(r) in REUSE for r in lot_roots[lot.pk]),
+                    "recycling": sum(role_now.get(r) in END_OF_LIFE for r in lot_roots[lot.pk]),
+                }
+                for lot in lots
+            ],
+        },
         "activity": {
             key: {"total": sum(c.values()),
                   "by_category": {k: c[k] for k in CATEGORIES if c[k]}}
@@ -378,7 +458,7 @@ def build_report(institution, start, end, state_roles, type_map=None, factors=No
         },
         "quality": {
             "devices_in_unmapped_state": sum(unmapped.values()),
-            "delivered_to_beneficiary_undated": undated,
+            "delivered_to_beneficiary_undated": len(undated),
         },
         "ords": {"version": ORDS_VERSION, "categories": ORDS_CATEGORIES},
         "factors": {"version": factors["version"], "sources": factors["sources"]},

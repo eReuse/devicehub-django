@@ -43,10 +43,17 @@ def _context(report):
     impact = report["impact"]
     activity = report["activity"]
     rows = impact["by_category"]
+    period, donation = report["period"], report["donation"]
     return {
         "report": report,
-        "start": date.fromisoformat(report["period"]["start"]),
-        "last": date.fromisoformat(report["period"]["end"]) - timedelta(days=1),
+        "start": period and date.fromisoformat(period["start"]),
+        "last": period and date.fromisoformat(period["end"]) - timedelta(days=1),
+        "donation": donation,
+        "until": donation and date.fromisoformat(donation["followed_until"]),
+        "lots": [
+            {**lot, "registered": date.fromisoformat(lot["registered"])}
+            for lot in (donation["lots"] if donation else [])
+        ],
         "columns": [ACTIVITY_LABELS[k] for k in activity],
         "rows": [
             {"label": LABELS[c],

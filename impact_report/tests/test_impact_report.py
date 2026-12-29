@@ -16,8 +16,10 @@ from device.models import ProductCache
 from evidence.models import RootAlias, SystemProperty
 from action.management.commands.create_default_states import DEFAULT_STATES
 from action.models import INITIAL_STATE
+from lot.models import Donor, Lot, LotTag
 from impact_report.services import (
-    CATEGORIES, DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns, build_report, load_factors, net_avoided, parse_period, resolve_states,
+    CATEGORIES, DEFAULT_STATE_ROLES, ReportError, _state_in, _state_patterns,
+    donation_lots, build_report, load_factors, net_avoided, parse_period, resolve_states,
 )
 from user.models import Institution
 
@@ -41,7 +43,7 @@ class PeriodTests(SimpleTestCase):
                 parse_period(text)
 
 
-class ReportTests(TestCase):
+class ReportCase:
     def setUp(self):
         self.inst = self.institution("AUCOOP")
 
@@ -83,6 +85,8 @@ class ReportTests(TestCase):
     def total(self, report, key):
         return report["activity"][key]["total"]
 
+
+class ReportTests(ReportCase, TestCase):
     def test_counts_and_stock(self):
         d = datetime
         self.device([(d(2026, 2, 1), "entrada"), (d(2026, 3, 1), "per-donació")])
@@ -255,3 +259,89 @@ class ReportTests(TestCase):
     def test_factors_file_is_complete(self):
         for entry in load_factors()["categories"].values():
             self.assertIn("ES", entry["by_country"])
+
+
+class DonationTests(ReportCase, TestCase):
+    """Reports of a lot and of a donor."""
+
+    def lot(self, name, date, roots=(), donor=None, inst=None):
+        inst = inst or self.inst
+        tag, _created = LotTag.objects.get_or_create(owner=inst, name="Entrada")
+        lot = Lot.objects.create(owner=inst, name=name, type=tag)
+        if settings.USE_TZ:
+            date = timezone.make_aware(date)
+        Lot.objects.filter(pk=lot.pk).update(created=date)
+        for root in roots:
+            lot.add(root)
+        if donor:
+            Donor.objects.create(lot=lot, email=donor)
+        return lot
+
+    def donation(self, period=None, **kwargs):
+        lots = donation_lots(self.inst, period=period, **kwargs)
+        return build_report(self.inst, *(period or (None, None)),
+                            resolve_states(self.inst, AUCOOP), lots=lots)
+
+    def three_lots(self):
+        ready = [(datetime(2025, 12, 1), "entrada"), (datetime(2026, 3, 1), "per-donació")]
+        waste = [(datetime(2025, 12, 1), "entrada"), (datetime(2026, 3, 1), "per-desmantellar")]
+        a, b, c, d = (self.device(x)[0] for x in (ready, waste, ready, ready))
+        self.device(ready)  # in no lot
+        return (self.lot("A", datetime(2025, 12, 1), [a, b], "IT@Hospital.example"),
+                self.lot("B", datetime(2026, 5, 1), [b, c], "it@hospital.example"),
+                self.lot("C", datetime(2026, 6, 1), [d], "other-it@hospital.example"))
+
+    def test_one_lot(self):
+        first, _second, _third = self.three_lots()
+        report = self.donation(ids=[first.pk])
+        self.assertEqual([self.total(report, k) for k in ("received", "refurbished", "recycling")],
+                         [2, 1, 1])
+        self.assertEqual(report["donation"]["name"], "A")
+        self.assertIsNone(report["period"])
+
+    def test_donor_matches_the_whole_address_in_any_case(self):
+        self.three_lots()
+        report = self.donation(donors=["it@hospital.example"])
+        self.assertEqual([lot["name"] for lot in report["donation"]["lots"]], ["A", "B"])
+        self.assertEqual(self.total(report, "received"), 3)  # b is in both lots
+
+    def test_period_selects_lots_and_not_changes(self):
+        """The devices of lot A were refurbished in 2026, after its period."""
+        self.three_lots()
+        report = self.donation(parse_period("2025"), donors=["it@hospital.example"])
+        self.assertEqual([lot["name"] for lot in report["donation"]["lots"]], ["A"])
+        self.assertEqual(self.total(report, "refurbished"), 1)
+
+    def test_device_aliased_after_it_was_added(self):
+        root, _uid = self.device([(datetime(2026, 2, 1), "per-donació")])
+        lot = self.lot("A", datetime(2026, 1, 1), ["custom_id:old"])
+        RootAlias.objects.create(owner=self.inst, alias="custom_id:old", root=root,
+                                 updated=timezone.now())
+        self.assertEqual(self.total(self.donation(ids=[lot.pk]), "refurbished"), 1)
+
+    def test_unknown_lots_and_donors(self):
+        self.three_lots()
+        foreign = self.lot("X", datetime(2026, 1, 1), inst=self.institution("Other"),
+                           donor="x@x.example")
+        for wrong in ({"ids": [foreign.pk]}, {"donors": ["x@x.example"]},
+                      {"donors": ["hospital"]},
+                      {"donors": ["it@hospital.example"], "period": parse_period("2020")}):
+            with self.assertRaises(ReportError):
+                donation_lots(self.inst, **wrong)
+
+    def test_command_for_a_donor(self):
+        first, _second, _third = self.three_lots()
+        out = StringIO()
+        call_command("impact_report", "AUCOOP", "--list-lots", stdout=out)
+        self.assertIn(f"{first.pk}\t2025-12-01\tEntrada\tA\t2 devices\tIT@Hospital.example",
+                      out.getvalue())
+        with tempfile.TemporaryDirectory() as out:
+            args = ["AUCOOP", "--state=refurbished=per-donació", f"--out={out}"]
+            call_command("impact_report", *args, "--donor=it@hospital.example",
+                         "--donor-name=Hospital <1>", stdout=StringIO())
+            text = "".join((Path(out) / n).read_text() for n in ("index.html", "report.json"))
+            self.assertIn("Hospital &lt;1&gt; · AUCOOP", text)
+            self.assertNotIn("hospital.example", text.lower())
+            for wrong in ([], ["--period=2026", "--donor-name=x"]):
+                with self.assertRaises(CommandError):
+                    call_command("impact_report", *args, *wrong)

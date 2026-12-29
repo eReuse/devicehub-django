@@ -43,6 +43,27 @@ An institution with its own states says what they mean:
   known already.
 - `--factors FILE`: use another copy of `factors.json`.
 
+## Report of a donation or a donor
+
+```sh
+./manage.py impact_report example-org --list-lots
+./manage.py impact_report example-org --lot 12 --out ./donation-12
+./manage.py impact_report example-org --donor it@hospital.example --period 2026 \
+    --donor-name "Hospital" --out ./hospital-2026
+```
+
+- `--lot ID`: one donation. The id is unique; it is also in the address of the
+  lot page. Repeated, it joins several lots: use it for a donor without e-mail.
+- `--donor EMAIL`: all the lots with that donor. Repeat it if the same
+  organisation has several addresses. The e-mail is never in the report.
+- `--period`: only the lots registered (created) in it.
+- `--donor-name`: name to show. Without it, a single lot shows its own name.
+
+These reports follow the devices of the lots until today, also after the end of
+the period. A device in several lots counts once in the total. They show the
+names of the lots and can be about very few devices, so they are meant for the
+donor and not for publication without its agreement.
+
 ## How devices are counted
 
 - *Received*: first evidence in the period.

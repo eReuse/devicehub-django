@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: devicehub-django\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 10:47+0000\n"
+"POT-Creation-Date: 2026-12-29 08:12+0000\n"
 "PO-Revision-Date: 2026-12-28 12:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -66,8 +66,26 @@ msgstr "Entregados, en reutilización"
 msgid "To be dismantled or recycled"
 msgstr "Para desmontar o reciclar"
 
+msgid "Donation impact report"
+msgstr "Informe de impacto de la donación"
+
 msgid "Reuse impact report"
 msgstr "Informe de impacto de la reutilización"
+
+msgid "Donations included"
+msgstr "Donaciones incluidas"
+
+msgid "Donation"
+msgstr "Donación"
+
+msgid "Registered"
+msgstr "Registro"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "What has become of the devices"
+msgstr "Qué ha sido de los dispositivos"
 
 msgid "Activity in the period"
 msgstr "Actividad del periodo"
@@ -78,11 +96,27 @@ msgstr "Tipo"
 msgid "Total"
 msgstr "Total"
 
+#, python-format
+msgid "Situation on %(day)s"
+msgstr "Situación el %(day)s"
+
 msgid "Situation at the end of the period"
 msgstr "Situación al final del periodo"
 
 msgid "Estimated impact"
 msgstr "Impacto estimado"
+
+#, python-format
+msgid "Based on %(n)s donated device refurbished for reuse."
+msgid_plural "Based on %(n)s donated devices refurbished for reuse."
+msgstr[0] ""
+"Basado en %(n)s dispositivo donado y reacondicionado para la reutilización."
+msgstr[1] ""
+"Basado en %(n)s dispositivos donados y reacondicionados para la "
+"reutilización."
+msgstr[2] ""
+"Basado en %(n)s dispositivos donados y reacondicionados para la "
+"reutilización."
 
 #, python-format
 msgid "Based on %(n)s device refurbished for reuse in the period."
@@ -171,6 +205,17 @@ msgstr ""
 
 msgid "Method and limitations"
 msgstr "Método y limitaciones"
+
+msgid ""
+"The report is generated from the DeviceHub inventory and contains only "
+"totals. It follows all the devices of the donation until the date shown, so "
+"it can change while there are devices in process. If there is a period, it is"
+" the one in which the donations were registered."
+msgstr ""
+"El informe se genera a partir del inventario de DeviceHub y solo contiene "
+"totales. Sigue todos los dispositivos de la donación hasta la fecha indicada,"
+" por lo que puede cambiar mientras haya dispositivos en proceso. Si consta un"
+" periodo, es aquel en el que se registraron las donaciones."
 
 msgid ""
 "The report is generated from the DeviceHub inventory and contains only "

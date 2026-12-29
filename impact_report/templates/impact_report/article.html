@@ -4,12 +4,17 @@
 {% if logo %}<span class="own"><img src="{{ logo }}" alt="{{ report.institution }}"></span>{% endif %}</div>
 <nav>{% for l in languages %}<a href="#{{ l.code }}" lang="{{ l.code }}" hreflang="{{ l.code }}"{% if l.code == language %} aria-current="true"{% endif %}>{{ l.name|capfirst }}</a>{% endfor %}</nav>
 </div>
-<h1>{% translate "Reuse impact report" %}</h1>
-<p>{{ report.institution }} · {{ start|date:"DATE_FORMAT" }} – {{ last|date:"DATE_FORMAT" }}</p>
+<h1>{% if donation %}{% translate "Donation impact report" %}{% else %}{% translate "Reuse impact report" %}{% endif %}</h1>
+<p>{% if donation.name %}{{ donation.name }} · {% endif %}{{ report.institution }}{% if start %} · {{ start|date:"DATE_FORMAT" }} – {{ last|date:"DATE_FORMAT" }}{% endif %}</p>
 </div></header>
 <div class="wrap content">
 
-<h2>{% translate "Activity in the period" %}</h2>
+{% if lots|length > 1 %}<h2>{% translate "Donations included" %}</h2>
+<div class="table"><table>
+<thead><tr><th>{% translate "Donation" %}</th><th>{% translate "Registered" %}</th><th>{% translate "Devices" %}</th><th>{% translate "Refurbished for reuse" %}</th><th>{% translate "Destined for recycling" %}</th></tr></thead>
+<tbody>{% for lot in lots %}<tr><td>{{ lot.name|default:lot.id }}</td><td>{{ lot.registered|date:"SHORT_DATE_FORMAT" }}</td><td>{{ lot.devices }}</td><td>{{ lot.refurbished }}</td><td>{{ lot.recycling }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}<h2>{% if donation %}{% translate "What has become of the devices" %}{% else %}{% translate "Activity in the period" %}{% endif %}</h2>
 {% for bar in activity %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
 {% endfor %}
 {% if rows %}<div class="table"><table>
@@ -18,13 +23,13 @@
 <tfoot><tr><td>{% translate "Total" %}</td>{% for n in totals %}<td>{{ n }}</td>{% endfor %}</tr></tfoot>
 </table></div>{% endif %}
 
-<h2>{% translate "Situation at the end of the period" %}</h2>
+<h2>{% if donation %}{% blocktranslate with day=until|date:"DATE_FORMAT" %}Situation on {{ day }}{% endblocktranslate %}{% else %}{% translate "Situation at the end of the period" %}{% endif %}</h2>
 {% for bar in stock %}<div class="bar"><span>{{ bar.label }}</span><span class="track"><span class="fill" style="width:{{ bar.width|stringformat:".1f" }}%"></span><b>{{ bar.count }}</b></span></div>
 {% endfor %}
 
 {% if report.impact.devices %}
 <h2>{% translate "Estimated impact" %}</h2>
-<p>{% blocktranslate count n=report.impact.devices %}Based on {{ n }} device refurbished for reuse in the period.{% plural %}Based on {{ n }} devices refurbished for reuse in the period.{% endblocktranslate %} {% translate "A device that is ready for reuse will be reused, so it counts from that moment, before its delivery." %}</p>
+<p>{% if donation %}{% blocktranslate count n=report.impact.devices %}Based on {{ n }} donated device refurbished for reuse.{% plural %}Based on {{ n }} donated devices refurbished for reuse.{% endblocktranslate %}{% else %}{% blocktranslate count n=report.impact.devices %}Based on {{ n }} device refurbished for reuse in the period.{% plural %}Based on {{ n }} devices refurbished for reuse in the period.{% endblocktranslate %}{% endif %} {% translate "A device that is ready for reuse will be reused, so it counts from that moment, before its delivery." %}</p>
 <ul>
 <li>{% blocktranslate with kg=report.impact.weight_kg|floatformat:"0g" %}About {{ kg }} kg of equipment kept in use.{% endblocktranslate %}</li>
 {% if has_computers %}<li>{% blocktranslate with h=report.impact.reuse_hours|floatformat:"0g" %}About {{ h }} hours of computer use for the new users.{% endblocktranslate %}</li>
@@ -55,7 +60,7 @@
 {% endif %}
 
 <h2>{% translate "Method and limitations" %}</h2>
-<p>{% translate "The report is generated from the DeviceHub inventory and contains only totals. A device counts once per indicator, in the period when it first reached that stage, provided that it is still there at the end of the period." %}</p>
+<p>{% if donation %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. It follows all the devices of the donation until the date shown, so it can change while there are devices in process. If there is a period, it is the one in which the donations were registered." %}{% else %}{% translate "The report is generated from the DeviceHub inventory and contains only totals. A device counts once per indicator, in the period when it first reached that stage, provided that it is still there at the end of the period." %}{% endif %}</p>
 {% if factor_rows %}<p>{% translate "Emissions avoided = devices × (share replacing a new device × manufacture avoided − remaining share × electricity of the new use)." %}</p>
 <div class="table"><table>
 <thead><tr><th>{% translate "Average values per device" %}</th><th>{% translate "Manufacture avoided (kg CO₂e)" %}</th><th>{% translate "Electricity of the new use (kg CO₂e)" %}</th><th>{% translate "Weight (kg)" %}</th></tr></thead>

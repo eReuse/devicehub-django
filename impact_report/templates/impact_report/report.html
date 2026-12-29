@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="{{ icon }}">
-<title>{{ report.institution }} · {{ report.period.start }} / {{ report.period.end }}</title>
+<title>{{ report.institution }} · {% if report.donation %}{{ report.donation.name|default:"" }} {{ report.donation.followed_until }}{% else %}{{ report.period.start }} / {{ report.period.end }}{% endif %}</title>
 <style>
 /* Look of ereuse.org: light band, thin headings, green buttons */
 :root{--bg:#fff;--ink:#3e3f3a;--soft:#6b6a63;--line:#dfd7ca;--tint:#f4f4f4;--band:linear-gradient(#ececec,#f6f6f6);--green:#5da170;--green-ink:#3a7a4d;--extra:#f47c3c}
