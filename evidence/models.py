@@ -575,9 +575,6 @@ class Evidence:
         if self.is_photo_evidence():
             return "Image"
 
-        if self.is_legacy():
-            return self.doc.get('device', {}).get('model', '')
-
         if self.inxi or self.is_beta():
             return getattr(self, 'device_chassis', '')
 
@@ -586,8 +583,7 @@ class Evidence:
             for k, v in CHASSIS_DH.items():
                 if chassis.lower() in v:
                     return k
-            if chassis:
-                return chassis
+            return self.doc.get('device', {}).get('type', '') or chassis
 
         dmi_chassis = self.dmi.get("Chassis")
         if not dmi_chassis:
