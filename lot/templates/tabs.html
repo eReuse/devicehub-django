@@ -23,7 +23,7 @@
       </li>
       {% endif %}
       {% endif %}
-      {% if is_shop %}
+      {% if is_shop or user.is_admin %}
       <li class="nav-item">
         <a href="{% url 'lot:beneficiary' lot.id %}" class="nav-link {% if path in 'lot:beneficiary' %}active{% endif %}">{% trans 'Beneficiaries' %}</a>
       </li>

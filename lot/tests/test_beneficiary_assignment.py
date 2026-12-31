@@ -80,6 +80,16 @@ class BeneficiaryAssignmentTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Beneficiary.objects.exists())
 
+    def test_tab_only_for_those_who_can_add_beneficiaries(self):
+        lot_page = reverse("dashboard:lot", args=[self.lot.pk])
+        other = self.create_user("other@test.local")
+        for user, visible in (
+                (self.admin, True), (self.shop_user, True), (other, False)):
+            with self.subTest(user=user.email):
+                self.client.force_login(user)
+                has_tab = f'href="{self.url}"' in self.client.get(lot_page).content.decode()
+                self.assertEqual(has_tab, visible)
+
     # --- unsubscribing the shop
 
     def test_unsubscribing_the_shop_keeps_its_beneficiaries(self):
