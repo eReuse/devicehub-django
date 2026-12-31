@@ -76,7 +76,7 @@ class BeneficiaryTable(tables.Table):
     )
     shop_email = tables.Column(
         accessor='shop__user__email',
-        verbose_name=_("Shop"),
+        verbose_name=_("Assignment Manager"),
         attrs={'td': {'class': 'font-monospace'}},
         orderable=False,
     )

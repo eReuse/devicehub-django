@@ -2364,8 +2364,8 @@ msgid "Circuit Manager"
 msgstr "Gestor de circuito"
 
 #: lot/forms.py:97 lot/models.py:98 lot/templates/beneficiaries.html:102
-msgid "Shop"
-msgstr "Tienda"
+msgid "Assignment Manager"
+msgstr "Gestor de asignaciones"
 
 #: lot/forms.py:114
 msgid "This user is from another institution"

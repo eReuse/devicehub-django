@@ -100,7 +100,7 @@ class LotSubscriptionForm(forms.Form):
     type = forms.ChoiceField(
         choices=[
             ("circuit_manager", _("Circuit Manager")),
-            ("shop", _("Shop")),
+            ("shop", _("Assignment Manager")),
         ],
         required=True,
         widget=forms.RadioSelect(),

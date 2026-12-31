@@ -98,7 +98,7 @@ class LotProperty(Property):
 class LotSubscription(models.Model):
     class Type(models.IntegerChoices):
         CIRCUIT_MANAGER = 0, _("Circuit Manager")
-        SHOP = 1, _("Shop")
+        SHOP = 1, _("Assignment Manager")
 
     lot = models.ForeignKey(Lot, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=False, blank=False)

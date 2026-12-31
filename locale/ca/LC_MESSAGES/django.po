@@ -1315,3 +1315,11 @@ msgstr "Baixa la configuració"
 #, python-format
 msgid "Help: %(page)s"
 msgstr "Ajuda: %(page)s"
+
+#: lot/forms.py:102 lot/models.py:100
+msgid "Circuit Manager"
+msgstr "Gestor de circuit"
+
+#: lot/forms.py:103 lot/models.py:101 lot/tables.py:79
+msgid "Assignment Manager"
+msgstr "Gestor d'assignacions"

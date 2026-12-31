@@ -5,11 +5,18 @@ from django.core.mail import EmailMultiAlternatives
 from django.template import loader
 from django.conf import settings
 
+from user.models import User
+
 
 logger = logging.getLogger(__name__)
 
 
 class PasswordResetForm(aforms.PasswordResetForm):
+
+    def get_users(self, email):
+        """Also the users that never had a password: those invited to a lot
+        whose link has expired."""
+        return User.objects.filter(email__iexact=email, is_active=True)
 
     def send_mail(
         self,

@@ -6,6 +6,8 @@ from django.urls import reverse_lazy
 from django.core.mail import EmailMultiAlternatives
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.sites.shortcuts import get_current_site
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 
 logger = logging.getLogger(__name__)
@@ -84,6 +86,14 @@ class SubscriptionEmail(NotifyEmail):
         if not self.lot:
             self.get_lot()
         context['lot'] = self.lot
+
+        # Subscribing an unknown email creates its user without a password.
+        if not user.has_usable_password():
+            path = reverse_lazy("login:password_reset_confirm", args=[
+                urlsafe_base64_encode(force_bytes(user.pk)),
+                default_token_generator.make_token(user),
+            ])
+            context['password_url'] = f"{context['protocol']}://{context['domain']}{path}"
 
         return context
 

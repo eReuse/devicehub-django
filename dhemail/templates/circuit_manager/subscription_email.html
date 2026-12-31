@@ -1,2 +1,5 @@
 Se te envia este email porque el administrador del dominio {{ domain }} te ha añadido al lote
-{{ lot.name }} para que puedas añadir al donante y hacer una confrontación con los datos del donante.
+{{ lot.name }} para que puedas añadir al donante y hacer una confrontación con los datos del donante.{% if password_url %}
+<p>Tu usuario es {{ email }}. Para entrar, crea antes tu contraseña en esta página:<br>
+<a href="{{ password_url }}">{{ password_url }}</a></p>
+<p>Si el enlace ha caducado, pide otro con la opción de recuperar la contraseña de la página de acceso.</p>{% endif %}
