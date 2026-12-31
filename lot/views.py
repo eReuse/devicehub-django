@@ -7,6 +7,7 @@ from utils.icons import get_icon_by_type
 from django.urls import reverse_lazy, reverse
 from django.shortcuts import get_object_or_404, redirect, Http404, render
 from django.contrib import messages
+from django.utils import timezone
 from django.core.cache import cache
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Q, Count, Case, When, IntegerField
@@ -902,12 +903,17 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
     def get_form_kwargs(self):
         self.pk = self.kwargs.get('pk')
         self.success_url = reverse_lazy('lot:beneficiary', args=[self.pk])
+        self.get_lot()
 
         self.is_shop = LotSubscription.objects.filter(
             lot_id=self.pk,
             user=self.request.user,
             type=LotSubscription.Type.SHOP
         ).first()
+
+        can_add = self.request.user.is_admin or self.is_shop
+        if self.request.method == "POST" and not can_add:
+            raise Http404
 
         kwargs = super().get_form_kwargs()
         kwargs["shop"] = self.is_shop
@@ -1401,29 +1407,27 @@ class AgreementBeneficiaryView(TemplateView):
         return context
 
 
-class AcceptBeneficiaryView(TemplateView, NotifyEmail):
-    template_name = "beneficiary_agreement.html"
+class AcceptBeneficiaryView(NotifyEmail, View):
     email_template_html = 'subscription/accepted_conditions_beneficiary_email.html'
     email_template = 'subscription/accepted_conditions_beneficiary_email.txt'
     email_template_subject = 'subscription/accepted_conditions_beneficiary_subject.txt'
 
-    def get(self, *args, **kwargs):
-        super().get(*args, **kwargs)
-        pk = self.kwargs.get('pk')
-        id = self.kwargs.get('id')
-        self.success_url = reverse_lazy('lot:web_beneficiary', args=[pk, id])
+    def get(self, request, *args, **kwargs):
+        # Opening a link never accepts by itself.
+        return redirect('lot:agreement_beneficiary', kwargs['pk'], kwargs['id'])
 
-        self.object = get_object_or_404(
+    def post(self, request, *args, **kwargs):
+        self.beneficiary = get_object_or_404(
             Beneficiary,
-            id=id,
-            lot_id=pk
+            id=kwargs['id'],
+            lot_id=kwargs['pk']
         )
-        self.object.sign_conditions = datetime.datetime.now()
-        self.object.save()
-        self.beneficiary = self.object
-        self.send_email_subscriptors()
+        if not self.beneficiary.sign_conditions:
+            self.beneficiary.sign_conditions = timezone.now()
+            self.beneficiary.save()
+            self.send_email_subscriptors()
 
-        return redirect(self.success_url)
+        return redirect('lot:web_beneficiary', kwargs['pk'], kwargs['id'])
 
     def send_email_subscriptors(self):
 

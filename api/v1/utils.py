@@ -229,7 +229,9 @@ def fetch_bulk_device_data(chids_page, institution, lot=None):
     # get beneficiaries
     default_ben_status = str(DeviceBeneficiary.Status.AVAILABLE.label)
     dev_bens = DeviceBeneficiary.objects.filter(device_id__in=chids_page, beneficiary__lot=lot) if lot else DeviceBeneficiary.objects.filter(device_id__in=chids_page)
-    ben_map = {db.device_id: str(DeviceBeneficiary.Status(db.status).label) for db in dev_bens}
+    ben_map = {}
+    for db in dev_bens.current_first():
+        ben_map.setdefault(db.device_id, str(DeviceBeneficiary.Status(db.status).label))
 
     # states
     state_map = State.current_by_root(institution, chids_page)

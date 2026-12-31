@@ -133,7 +133,10 @@ class Beneficiary(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     sign_conditions = models.DateTimeField(_("Conditions"), null=True, blank=True)
     lot = models.ForeignKey(Lot, on_delete=models.CASCADE)
-    shop = models.ForeignKey(LotSubscription, on_delete=models.CASCADE)
+    # Empty if an admin added it, or if the shop is no longer in the lot.
+    shop = models.ForeignKey(
+        LotSubscription, on_delete=models.SET_NULL, null=True, blank=True
+    )
     email = models.EmailField(
         _('Email address'),
         max_length=255,
@@ -161,6 +164,15 @@ class Beneficiary(models.Model):
         ).delete()
 
 
+class DeviceBeneficiaryQuerySet(models.QuerySet):
+    def current_first(self):
+        """The current assignment of a device before the returned ones."""
+        returned = models.Q(status=DeviceBeneficiary.Status.RETURNED)
+        return self.order_by(
+            models.Case(models.When(returned, then=1), default=0), "-status", "-pk"
+        )
+
+
 class DeviceBeneficiary(models.Model):
     class Status(models.IntegerChoices):
         AVAILABLE = 0, _("Available")
@@ -173,3 +185,5 @@ class DeviceBeneficiary(models.Model):
     device_id = models.CharField(max_length=STR_EXTEND_SIZE, blank=False, null=False)
     status = models.SmallIntegerField(choices=Status.choices, default=Status.AVAILABLE)
     returned_place = models.CharField(max_length=500, blank=True, null=True)
+
+    objects = DeviceBeneficiaryQuerySet.as_manager()

@@ -85,8 +85,8 @@ class BeneficiaryForm(forms.Form):
                 shop=self.shop
             )
 
-            for dev in self.devices:
-                self.ben.add(dev.id)
+        for dev in self.devices:
+            self.ben.add(dev.id)
         return
 
     def remove(self):

@@ -103,7 +103,10 @@
       <div class="row mt-4">
         <div class="col">
           <div class="form-actions-no-box">
-            <a class="btn btn-secondary" href="{% url 'lot:accept_beneficiary' object.lot.id object.id %}">{% trans 'Accept' %}</a>
+            <form method="post" action="{% url 'lot:accept_beneficiary' object.lot.id object.id %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary" type="submit">{% trans 'Accept' %}</button>
+            </form>
           </div>
         </div>
       </div>

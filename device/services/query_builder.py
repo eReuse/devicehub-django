@@ -128,15 +128,15 @@ class ProductQueryBuilder:
             .values('state_definition__state')[:1]
         )
 
-        max_status = (
+        beneficiary_status = (
             DeviceBeneficiary.objects.filter(device_id=OuterRef('root'))
-            .order_by('-status')
+            .current_first()
             .values('status')[:1]
         )
 
         qs = ProductCache.objects.filter(owner=self.institution, root__in=base_chids).annotate(
             current_state_annotated=Subquery(current_state, output_field=CharField()),
-            beneficiary_status_annotated=Subquery(max_status),
+            beneficiary_status_annotated=Subquery(beneficiary_status),
         )
 
         if not self.has_active_filter_params():
