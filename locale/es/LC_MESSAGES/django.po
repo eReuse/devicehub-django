@@ -307,6 +307,14 @@ msgid "Save"
 msgstr "Guardar"
 
 #: admin/templates/lot_tag_panel.html:11 admin/templates/states_panel.html:11
+#: lot/views.py:417
+msgid "another beneficiary"
+msgstr "otro beneficiario"
+
+#: lot/views.py:423
+msgid "{} product(s) not assigned because they are not in this lot."
+msgstr "{} producto(s) no asignados porque no están en este lote."
+
 #: lot/views.py:823
 msgid "Add"
 msgstr "Agregar"

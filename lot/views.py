@@ -370,6 +370,10 @@ class DashboardLotMixing(DashboardView):
 
         beneficiaries = Beneficiary.objects.filter(lot=self.lot)
         donor = Donor.objects.filter(lot=self.lot).first()
+        if not self.request.user.is_admin and not self.is_circuit_manager:
+            beneficiaries = beneficiaries.managed_by(self.request.user)
+            donor = None
+
         context.update({
             'lot': self.lot,
             'breadcrumb': self.breadcrumb,
@@ -393,6 +397,31 @@ class DashboardLotMixing(DashboardView):
             owner=self.request.user.institution,
             id=self.pk
         )
+
+
+class BeneficiaryMixing:
+    """What a shop can know and do with the beneficiaries of a lot."""
+
+    def get_beneficiary(self, pk, id):
+        return get_object_or_404(
+            Beneficiary.objects.managed_by(self.request.user),
+            lot_id=pk,
+            id=id
+        )
+
+    def get_beneficiary_name(self, beneficiary):
+        """The email of a beneficiary only for those who manage it."""
+        managed = Beneficiary.objects.managed_by(self.request.user)
+        if managed.filter(pk=beneficiary.pk).exists():
+            return beneficiary.email
+        return _("another beneficiary")
+
+    def warn_not_in_lot(self, count):
+        if count:
+            messages.warning(
+                self.request,
+                _("{} product(s) not assigned because they are not in this lot.").format(count)
+            )
 
 
 class LotPropertiesView(DashboardLotMixing, TemplateView):
@@ -830,7 +859,7 @@ class AcceptDonorView(TemplateView, NotifyEmail):
         self.email_template_subject = 'subscription/incoming_lot_ready_subject.txt'
 
 
-class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
+class BeneficiaryView(BeneficiaryMixing, DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
     template_name = "beneficiaries.html"
     title = _("Beneficiaries")
     form_class = BeneficiaryForm
@@ -847,16 +876,16 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
             type=LotSubscription.Type.SHOP
         ).first()
 
-        beneficiaries = []
-        if self.request.user.is_admin or self.is_shop:
-            if self.is_shop:
-                beneficiaries = self.is_shop.beneficiary_set.filter(lot=self.lot)
-            else:
-                beneficiaries = Beneficiary.objects.filter(lot=self.lot)
+        beneficiaries = Beneficiary.objects.managed_by(
+            self.request.user
+        ).filter(lot=self.lot)
 
         devices_to_assign = []
         devices_already_assigned = []
         for device_id in self.request.session.get("devices", []):
+            if not self.lot.has(device_id):
+                continue
+
             device = Device(id=device_id, owner=self.request.user.institution)
             device.initial()
 
@@ -872,7 +901,7 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
             }
 
             if d_ben:
-                device_info['beneficiary_email'] = d_ben.email
+                device_info['beneficiary_email'] = self.get_beneficiary_name(d_ben)
                 device_info['lot_name'] = d_ben.lot.name
                 device_info['lot_id'] = d_ben.lot.id
 
@@ -916,6 +945,7 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
             raise Http404
 
         kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
         kwargs["shop"] = self.is_shop
         kwargs["lot_pk"] = self.pk
         return kwargs
@@ -934,8 +964,13 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
         devices = self.get_session_devices()
         free_devices = []
         skipped_devices = []
+        not_in_lot = 0
 
         for x in devices:
+            if not self.lot.has(x.id):
+                not_in_lot += 1
+                continue
+
             conflict_ben = x.active_beneficiary
             if conflict_ben:
                 skipped_devices.append((x, conflict_ben))
@@ -945,6 +980,7 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
         form.devices = free_devices
         form.save()
         self.beneficiary = form.ben
+        self.warn_not_in_lot(not_in_lot)
 
         if free_devices and not skipped_devices:
             messages.success(self.request, _("Beneficiary successfully added and products assigned."))
@@ -952,13 +988,13 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
             self.send_email_subscriptors()
 
         elif free_devices and skipped_devices:
-            skipped_msgs = ", ".join([f"{getattr(dev, 'shortid', dev.id)[:6].upper()} (taken by {ben.email} in '{ben.lot.name}')" for dev, ben in skipped_devices])
+            skipped_msgs = ", ".join([f"{getattr(dev, 'shortid', dev.id)[:6].upper()} (taken by {self.get_beneficiary_name(ben)} in '{ben.lot.name}')" for dev, ben in skipped_devices])
             messages.warning(self.request, _("Beneficiary saved. Assigned {} products, but skipped taken ones: {}").format(len(free_devices), skipped_msgs))
             self.send_email(form.ben)
             self.send_email_subscriptors()
 
         elif skipped_devices and not free_devices:
-            skipped_msgs = ", ".join([f"{getattr(dev, 'shortid', dev.id)[:6].upper()} (taken by {ben.email} in '{ben.lot.name}')" for dev, ben in skipped_devices])
+            skipped_msgs = ", ".join([f"{getattr(dev, 'shortid', dev.id)[:6].upper()} (taken by {self.get_beneficiary_name(ben)} in '{ben.lot.name}')" for dev, ben in skipped_devices])
             messages.error(self.request, _("Beneficiary saved, but NO products were assigned because they are actively held by others: {}").format(skipped_msgs))
         else:
             messages.success(self.request, _("Beneficiary successfully added (no products in session)."))
@@ -972,8 +1008,7 @@ class BeneficiaryView(DashboardLotMixing, BeneficiaryInterestedEmail, FormView):
         self.email_template_html = 'subscription/interested_beneficiary_email.html'
         self.email_template = 'subscription/interested_beneficiary_email.txt'
         self.email_template_subject = 'subscription/interested_beneficiary_subject.txt'
-        self.get_lot()
-        for c in self.lot.lotsubscription_set.filter():
+        for c in self.beneficiary.get_subscriptors():
             self.send_email(c.user)
 
 
@@ -989,7 +1024,7 @@ class ClearBeneficiaryDevicesView(DashboardLotMixing, View):
         return redirect(reverse_lazy("lot:beneficiary", kwargs={"pk": pk}))
 
 
-class DeleteBeneficiaryView(DashboardView, TemplateView):
+class DeleteBeneficiaryView(BeneficiaryMixing, DashboardView, TemplateView):
 
     def get(self, *args, **kwargs):
         super().get(*args, **kwargs)
@@ -997,27 +1032,15 @@ class DeleteBeneficiaryView(DashboardView, TemplateView):
         id = self.kwargs.get('id')
         self.success_url = reverse_lazy('lot:beneficiary', args=[pk])
 
-        self.object = get_object_or_404(
-            Beneficiary,
-            lot_id=pk,
-            id=id
-        )
-
-        subscriptor = LotSubscription.objects.filter(
-            type=LotSubscription.Type.SHOP,
-            lot_id=pk,
-            user=self.request.user
-        ).first()
-
-        if subscriptor or self.request.user.is_admin:
-            self.object.delete()
-            # TODO
-            # self.send_email()
+        self.object = self.get_beneficiary(pk, id)
+        self.object.delete()
+        # TODO
+        # self.send_email()
 
         return redirect(self.success_url)
 
 
-class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView):
+class ListDevicesBeneficiaryView(BeneficiaryMixing, DashboardLotMixing, BeneficiaryEmail, FormView):
     template_name = "beneficiaries_devices.html"
     title = _("Beneficiaries")
     lot = None
@@ -1059,11 +1082,7 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
             args=[self.pk, self.id]
         )
 
-        self.beneficiary = get_object_or_404(
-            Beneficiary,
-            lot_id=self.pk,
-            id=self.id
-        )
+        self.beneficiary = self.get_beneficiary(self.pk, self.id)
 
         kwargs["queryset"] = self.beneficiary.devicebeneficiary_set.filter()
         return kwargs
@@ -1074,18 +1093,6 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
         self.get_lot()
 
         context = super().get_context_data(**kwargs)
-        self.is_shop = LotSubscription.objects.filter(
-            lot=self.lot,
-            user=self.request.user,
-            type=LotSubscription.Type.SHOP
-        ).first()
-
-        if not self.request.user.is_admin and not self.is_shop:
-            raise Http404
-
-        if not self.request.user.is_admin and self.beneficiary.shop != self.is_shop:
-            raise Http404
-
         new_devices = self.request.session.get("devices")
         devices = len(context.get("form", []))
         returned = self.beneficiary.devicebeneficiary_set.filter(
@@ -1116,11 +1123,6 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
             id=self.pk
         )
 
-    def get_subscriptors(self):
-        return LotSubscription.objects.filter(
-            lot=self.lot,
-        )
-
     def form_valid(self, form):
         for sub_form in form.forms:
             if not sub_form.has_changed() or 'status' not in sub_form.changed_data:
@@ -1142,7 +1144,7 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
                     messages.error(
                         self.request,
                         _("Cannot change status. Product {} was reassigned to {} in lot '{}' after being returned.").format(
-                            short_id, conflict_beneficiary.email, conflict_beneficiary.lot.name
+                            short_id, self.get_beneficiary_name(conflict_beneficiary), conflict_beneficiary.lot.name
                         )
                     )
                     return redirect(self.success_url)
@@ -1175,7 +1177,7 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
                 self.email_template = 'subscription/confirmed_beneficiary_email.txt'
                 self.email_template_subject = 'subscription/confirmed_beneficiary_subject.txt'
 
-                for c in self.get_subscriptors():
+                for c in self.beneficiary.get_subscriptors():
                     self.send_email(c.user)
 
             if devs_delivered:
@@ -1193,13 +1195,13 @@ class ListDevicesBeneficiaryView(DashboardLotMixing, BeneficiaryEmail, FormView)
                 self.email_template = 'subscription/delivered_beneficiary_email.txt'
                 self.email_template_subject = 'subscription/delivered_beneficiary_subject.txt'
 
-                for c in self.get_subscriptors():
+                for c in self.beneficiary.get_subscriptors():
                     self.send_email(c.user)
 
         return response
 
 
-class DelDeviceBeneficiaryView(DashboardView, TemplateView):
+class DelDeviceBeneficiaryView(BeneficiaryMixing, DashboardView, TemplateView):
 
     def get(self, *args, **kwargs):
         super().get(*args, **kwargs)
@@ -1208,11 +1210,7 @@ class DelDeviceBeneficiaryView(DashboardView, TemplateView):
         dev_id = self.kwargs.get('dev_id')
         self.success_url = reverse_lazy('lot:devices_beneficiary', args=[pk, id])
 
-        subscriptor = LotSubscription.objects.filter(
-            type=LotSubscription.Type.SHOP,
-            lot_id=pk,
-            user=self.request.user
-        ).first()
+        beneficiary = self.get_beneficiary(pk, id)
 
         # dev_id arrives from the URL; match against every alias sharing
         # the same canonical device so stale-root storage also matches.
@@ -1220,20 +1218,19 @@ class DelDeviceBeneficiaryView(DashboardView, TemplateView):
             self.request.user.institution, dev_id
         )
         device = DeviceBeneficiary.objects.filter(
-            beneficiary_id=id,
+            beneficiary=beneficiary,
             device_id__in=aliases
         ).first()
 
-        if subscriptor or self.request.user.is_admin:
-            if device:
-                device.delete()
-            # TODO
-            # self.send_email()
+        if device:
+            device.delete()
+        # TODO
+        # self.send_email()
 
         return redirect(self.success_url)
 
 
-class AddDevicesBeneficiaryView(DashboardView, NotifyEmail, TemplateView):
+class AddDevicesBeneficiaryView(BeneficiaryMixing, DashboardView, NotifyEmail, TemplateView):
 
     def get(self, *args, **kwargs):
         super().get(*args, **kwargs)
@@ -1241,52 +1238,47 @@ class AddDevicesBeneficiaryView(DashboardView, NotifyEmail, TemplateView):
         id = self.kwargs.get('id')
         self.success_url = reverse_lazy('lot:devices_beneficiary', args=[pk, id])
 
-        subscriptor = LotSubscription.objects.filter(
-            type=LotSubscription.Type.SHOP,
-            lot_id=pk,
-            user=self.request.user
-        ).first()
+        self.beneficiary = self.get_beneficiary(pk, id)
 
-        self.beneficiary = get_object_or_404(
-            Beneficiary,
-            lot_id=pk,
-            id=id
-        )
+        devices = self.request.session.get("devices", [])
+        added_count = 0
+        not_in_lot = 0
+        for dev in devices:
+            if not self.beneficiary.lot.has(dev):
+                not_in_lot += 1
+                continue
 
-        if subscriptor or self.request.user.is_admin:
-            devices = self.request.session.get("devices", [])
-            added_count = 0
-            for dev in devices:
-                device_obj = Device(id=dev, owner=self.request.user.institution)
-                conflict_ben = device_obj.active_beneficiary
+            device_obj = Device(id=dev, owner=self.request.user.institution)
+            conflict_ben = device_obj.active_beneficiary
 
-                if conflict_ben:
-                    try:
-                        short_id = dev.split(":")[1][:6].upper()
-                    except Exception:
-                        short_id = dev
+            if conflict_ben:
+                try:
+                    short_id = dev.split(":")[1][:6].upper()
+                except Exception:
+                    short_id = dev
 
-                    messages.error(
-                        self.request,
-                        _("Product {} cannot be assigned. It is currently actively assigned to {} in lot '{}' and must be RETURNED first.").format(
-                            short_id, conflict_ben.email, conflict_ben.lot.name
-                        )
+                messages.error(
+                    self.request,
+                    _("Product {} cannot be assigned. It is currently actively assigned to {} in lot '{}' and must be RETURNED first.").format(
+                        short_id, self.get_beneficiary_name(conflict_ben), conflict_ben.lot.name
                     )
-                else:
-                    try:
-                        self.beneficiary.add(dev)
-                        added_count += 1
-                    except Exception as e:
-                        logger.error(f"Error adding device {dev} to beneficiary {self.beneficiary.email}: {e}")
-                        messages.error(self.request, _("Failed to assign a product due to an internal error."))
+                )
+            else:
+                try:
+                    self.beneficiary.add(dev)
+                    added_count += 1
+                except Exception as e:
+                    logger.error(f"Error adding device {dev} to beneficiary {self.beneficiary.email}: {e}")
+                    messages.error(self.request, _("Failed to assign a product due to an internal error."))
 
-            if added_count > 0:
-                messages.success(self.request, _("{} product(s) successfully assigned to {}.").format(
-                    added_count, self.beneficiary.email
-                ))
-                self.send_email_subscriptors()
+        self.warn_not_in_lot(not_in_lot)
+        if added_count > 0:
+            messages.success(self.request, _("{} product(s) successfully assigned to {}.").format(
+                added_count, self.beneficiary.email
+            ))
+            self.send_email_subscriptors()
 
-            self.request.session["devices"] = []
+        self.request.session["devices"] = []
 
         return redirect(self.success_url)
 
@@ -1298,11 +1290,7 @@ class AddDevicesBeneficiaryView(DashboardView, NotifyEmail, TemplateView):
         if not pk:
             return
 
-        subscriptors = LotSubscription.objects.filter(
-            lot=self.beneficiary.lot,
-        )
-
-        for c in subscriptors:
+        for c in self.beneficiary.get_subscriptors():
             self.send_email(c.user)
 
     def get_email_context(self, user):
@@ -1431,11 +1419,7 @@ class AcceptBeneficiaryView(NotifyEmail, View):
 
     def send_email_subscriptors(self):
 
-        subscriptors = LotSubscription.objects.filter(
-            lot=self.beneficiary.lot,
-        )
-
-        for c in subscriptors:
+        for c in self.beneficiary.get_subscriptors():
             self.send_email(c.user)
 
     def get_email_context(self, user):

@@ -67,6 +67,10 @@ class Lot(models.Model):
             lot=self, device_id=RootAlias.resolve_root(self.owner, v)
         )
 
+    def has(self, v):
+        aliases = RootAlias.physical_aliases(self.owner, v)
+        return DeviceLot.objects.filter(lot=self, device_id__in=aliases).exists()
+
     def remove(self, v):
         aliases = RootAlias.physical_aliases(self.owner, v)
         DeviceLot.objects.filter(lot=self, device_id__in=aliases).delete()
@@ -129,6 +133,15 @@ class Donor(models.Model):
     )
 
 
+class BeneficiaryQuerySet(models.QuerySet):
+    def managed_by(self, user):
+        """Admins manage all those of their institution; a shop, only its own."""
+        beneficiaries = self.filter(lot__owner=user.institution)
+        if user.is_admin:
+            return beneficiaries
+        return beneficiaries.filter(shop__user=user)
+
+
 class Beneficiary(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     sign_conditions = models.DateTimeField(_("Conditions"), null=True, blank=True)
@@ -141,6 +154,15 @@ class Beneficiary(models.Model):
         _('Email address'),
         max_length=255,
     )
+
+    objects = BeneficiaryQuerySet.as_manager()
+
+    def get_subscriptors(self):
+        """Who is told about it: the circuit managers of the lot and its shop."""
+        return LotSubscription.objects.filter(lot=self.lot).filter(
+            models.Q(type=LotSubscription.Type.CIRCUIT_MANAGER)
+            | models.Q(pk=self.shop_id)
+        )
 
     def add(self, v):
         aliases = RootAlias.physical_aliases(self.lot.owner, v)

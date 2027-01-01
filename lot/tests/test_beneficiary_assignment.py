@@ -114,6 +114,7 @@ class BeneficiaryAssignmentTests(TestCase):
     # --- adding an existing beneficiary again
 
     def test_existing_beneficiary_gets_the_selected_devices(self):
+        self.lot.add(DEVICE)
         beneficiary = self.create_beneficiary()
         self.client.force_login(self.shop_user)
         self.select_device()

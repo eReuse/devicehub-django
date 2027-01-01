@@ -1185,6 +1185,14 @@ msgstr "Suprimeix la propietat"
 msgid "Are you sure you want to delete this property?"
 msgstr "Esteu segur que voleu suprimir aquesta propietat?"
 
+#: lot/views.py:417
+msgid "another beneficiary"
+msgstr "un altre beneficiari"
+
+#: lot/views.py:423
+msgid "{} product(s) not assigned because they are not in this lot."
+msgstr "{} producte(s) no assignats perquè no són en aquest lot."
+
 #: lot/views.py:68
 msgid "Lot created successfully."
 msgstr "Lot creat correctament."

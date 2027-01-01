@@ -58,6 +58,7 @@ class BeneficiaryForm(forms.Form):
     beneficiary = forms.CharField(label=_("Email"))
 
     def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop("user")
         self.shop = kwargs.pop("shop")
         self.lot_pk = kwargs.pop("lot_pk")
         self.devices = kwargs.pop("devices", [])
@@ -65,7 +66,7 @@ class BeneficiaryForm(forms.Form):
 
     def clean(self):
         self._beneficiary = self.cleaned_data.get("beneficiary")
-        self.ben = Beneficiary.objects.filter(
+        self.ben = Beneficiary.objects.managed_by(self.user).filter(
             lot_id=self.lot_pk,
             email=self._beneficiary
         ).first()
