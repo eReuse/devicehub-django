@@ -120,15 +120,19 @@ class BeneficiaryAccessTests(TestCase):
         self.assertFalse(self.lot.lotsubscription_set.filter(
             user=self.shop_user).exists())
 
-    def test_admin_does_not_subscribe_to_lots_of_another_institution(self):
+    def test_admin_does_not_change_subscriptions_of_another_institution(self):
         other = Institution.objects.create(name="Other")
         admin = self.create_user(
             "other@test.local", institution=other, is_admin=True)
+        before = set(self.lot.lotsubscription_set.values_list("pk", flat=True))
         self.client.force_login(admin)
-        response = self.subscribe_from_page(self.lot, admin.email)
-        self.assertEqual(response.status_code, 404)
-        self.assertFalse(
-            self.lot.lotsubscription_set.filter(user=admin).exists())
+        for response in (
+                self.subscribe_from_page(self.lot, admin.email),
+                self.client.get(reverse(
+                    "lot:unsubscription", args=[self.lot.pk, self.mine.shop.pk]))):
+            self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            set(self.lot.lotsubscription_set.values_list("pk", flat=True)), before)
 
     # --- who manages a beneficiary
 

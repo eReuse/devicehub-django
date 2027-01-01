@@ -683,6 +683,7 @@ class UnsubscriptLotView(DashboardView, TemplateView):
         self.object = get_object_or_404(
             LotSubscription,
             lot_id=pk,
+            lot__owner=self.request.user.institution,
             id=id
         )
 
