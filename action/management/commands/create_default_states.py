@@ -19,7 +19,8 @@ logger = logging.getLogger('django')
 # which action comes next (FOR REPAIR); the description says what is
 # pending.
 DEFAULT_STATES = [
-    ("INSPECTED", _("Inspected and graded, working; pending upgrade or software installation.")),
+    ("INSPECTED", _("Inspected and graded, working; pending data erasure.")),
+    ("DATA ERASED", _("Data erased from all its storage; pending upgrade or software installation.")),
     ("FOR REPAIR", _("Not working; candidate for repair.")),
     ("REPAIRED", _("Repaired; pending verification.")),
     ("FOR UPGRADE", _("Working; candidate for upgrade (memory, storage...).")),
