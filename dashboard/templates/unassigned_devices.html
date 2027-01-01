@@ -518,7 +518,7 @@
                             </button>
                             {% endif %}
 
-                            {% if lot and is_shop %}
+                            {% if lot and is_shop or lot and user.is_admin %}
                             <button id="add-beneficiary-button" name="url" value="{% url 'lot:beneficiary' lot.id %}" class="btn btn-green-admin" disabled>
                                 {% trans 'Add to beneficiary' %}
                             </button>
