@@ -39,6 +39,7 @@ END_OF_LIFE = {"recycling", "recycled"}
 DEFAULT_STATE_ROLES = {
     "RECEIVED": "received",
     "INSPECTED": "review",
+    "DATA ERASED": "review",
     "FOR REPAIR": "review",
     "REPAIRED": "review",
     "FOR UPGRADE": "review",

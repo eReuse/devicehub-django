@@ -160,7 +160,7 @@ class ReportTests(ReportCase, TestCase):
         self.assertTrue(set(names) <= set(DEFAULT_STATE_ROLES))
         inst = self.default_institution(names)
         arrival = (datetime(2026, 2, 1), "RECEIVED")
-        for state in names[8:]:  # states 9 to 12
+        for state in names[-4:]:  # from FOR DELIVERY on
             self.device([arrival, (datetime(2026, 3, 1), state)], kind="Laptop", inst=inst)
         report = self.report([])
         self.assertEqual(
