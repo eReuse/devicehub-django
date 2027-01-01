@@ -85,6 +85,51 @@ class BeneficiaryAccessTests(TestCase):
             html = self.client.get(url).content.decode()
             self.assertEqual({e for e in emails if e in html}, expected, user)
 
+    # --- who subscribes users, as a circuit manager sees all participants
+
+    def subscribe_from_page(self, lot, email):
+        return self.client.post(
+            reverse("lot:subscription", args=[lot.pk]),
+            {"user": email, "type": "circuit_manager"})
+
+    def test_admins_and_circuit_managers_subscribe_users(self):
+        url = reverse("lot:subscription", args=[self.lot.pk])
+        for user in (self.admin, self.manager):
+            email = f"new-{user.email}"
+            self.client.force_login(user)
+            self.assertContains(self.client.get(url), 'id="subscribe"')
+            self.assertRedirects(self.subscribe_from_page(self.lot, email), url)
+            self.assertTrue(
+                self.lot.lotsubscription_set.filter(user__email=email).exists())
+
+    def test_other_users_do_not_subscribe_anyone(self):
+        # Neither a shop that leaves the lot to come back as circuit manager,
+        # nor the circuit manager of another lot.
+        lot = self.create_lot("L2")
+        self.subscribe(lot, self.colleague, Type.CIRCUIT_MANAGER)
+        self.client.force_login(self.shop_user)
+        self.client.get(reverse(
+            "lot:unsubscription", args=[self.lot.pk, self.mine.shop.pk]))
+        for user in (self.shop_user, self.colleague):
+            self.client.force_login(user)
+            self.assertNotContains(
+                self.client.get(reverse("lot:subscription", args=[self.lot.pk])),
+                'id="subscribe"')
+            response = self.subscribe_from_page(self.lot, self.shop_user.email)
+            self.assertEqual(response.status_code, 404)
+        self.assertFalse(self.lot.lotsubscription_set.filter(
+            user=self.shop_user).exists())
+
+    def test_admin_does_not_subscribe_to_lots_of_another_institution(self):
+        other = Institution.objects.create(name="Other")
+        admin = self.create_user(
+            "other@test.local", institution=other, is_admin=True)
+        self.client.force_login(admin)
+        response = self.subscribe_from_page(self.lot, admin.email)
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(
+            self.lot.lotsubscription_set.filter(user=admin).exists())
+
     # --- who manages a beneficiary
 
     def assert_cannot_manage(self, beneficiary):

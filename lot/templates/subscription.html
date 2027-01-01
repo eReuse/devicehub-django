@@ -33,6 +33,7 @@
 </div>
 {% endif %}
 
+{% if is_circuit_manager or user.is_admin %}
 <div class="mt-4">
   <button class="btn bi-plus btn-green-admin" type="button" data-bs-toggle="collapse" data-bs-target="#subscribe">
     {% trans 'Add Subscription' %}
@@ -59,4 +60,5 @@
     </div>
 
 </div>
+{% endif %}
 {% endblock %}

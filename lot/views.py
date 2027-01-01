@@ -638,6 +638,17 @@ class SubscriptLotView(DashboardLotMixing, SubscriptionEmail, FormView):
     def get_form_kwargs(self):
         self.pk = self.kwargs.get('pk')
         self.success_url = reverse_lazy('dashboard:lot', args=[self.pk])
+        self.get_lot()
+        cmanager = LotSubscription.objects.filter(
+            lot=self.lot,
+            type=LotSubscription.Type.CIRCUIT_MANAGER,
+            user=self.request.user
+        ).first()
+
+        can_subscribe = self.request.user.is_admin or cmanager
+        if self.request.method == "POST" and not can_subscribe:
+            raise Http404
+
         kwargs = super().get_form_kwargs()
         kwargs["institution"] = self.request.user.institution
         kwargs["lot_pk"] = self.pk
