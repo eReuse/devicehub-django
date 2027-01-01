@@ -393,6 +393,10 @@ msgstr "Permís denegat. L'usuari no està autenticat"
 msgid "Panel"
 msgstr "Panell"
 
+#: dashboard/templates/sidebar.html:34
+msgid "No products"
+msgstr "No hi ha productes"
+
 #: dashboard/templates/base.html:102
 msgid "States"
 msgstr "Estats"

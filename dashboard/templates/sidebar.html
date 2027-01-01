@@ -3,6 +3,7 @@ The entries come from dashboard.sidebar (see the sidebar template tag).
 A group title only expands or collapses its entries; the group is shown
 expanded when one of its entries is the active one.
 {% endcomment %}
+{% load i18n %}
 <ul class="nav flex-column">
   {% for entry in entries %}
   <li class="nav-item">
@@ -19,12 +20,20 @@ expanded when one of its entries is the active one.
     </a>
     <ul class="flex-column mb-2 ul_sidebar accordion-collapse {% if entry.key in active_keys %}expanded{% else %}collapse{% endif %}" id="ul_{{ entry.key }}" data-bs-parent="#sidebarMenu">
       {% for child in entry.children %}
+      {% if child.count != 0 or child.key in active_keys %}
       <li class="nav-item">
-        <a class="nav-link{% if child.key in active_keys %} active2{% endif %}" href="{{ child.url }}">
+        <a class="nav-link{% if child.count is not None %} pe-0{% endif %}{% if child.key in active_keys %} active2{% endif %}" href="{{ child.url }}">
           {{ child.label }}
+          {% if child.count is not None %}<span class="badge bg-secondary rounded-pill ms-1">{{ child.count }}</span>{% endif %}
         </a>
       </li>
+      {% endif %}
       {% endfor %}
+      {% if entry.count == 0 %}
+      <li class="nav-item">
+        <span class="nav-link text-muted">{% trans 'No products' %}</span>
+      </li>
+      {% endif %}
     </ul>
     {% endif %}
   </li>

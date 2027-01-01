@@ -11,6 +11,7 @@ from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.functional import cached_property
 from django.utils.html import format_html_join
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -23,7 +24,7 @@ from dashboard.mixins import (
     DeviceTableMixin,
     InventaryMixin,
 )
-from dashboard.sidebar import lot_group_key
+from dashboard.sidebar import lot_group_key, state_key
 from dashboard.tables import ProductCacheTable
 from device.models import Device, DeviceType
 from device.product_cache import ProductCache
@@ -388,6 +389,33 @@ class AllDevicesView(FilteredProductCacheMixin):
 
     def get_base_chids(self):
         return Device._roots_queryset(self.request.user.institution)
+
+
+class StateDevicesView(FilteredProductCacheMixin):
+    """Products in a given state, listed like the Inbox."""
+    export_name = "state_devices"
+    allow_lot_filter = False
+
+    @cached_property
+    def state_definition(self):
+        return get_object_or_404(
+            StateDefinition,
+            pk=self.kwargs["pk"],
+            institution=self.request.user.institution,
+        )
+
+    def get_sidebar_entry(self):
+        return state_key(self.state_definition.pk)
+
+    def get_base_chids(self):
+        return State.live(self.request.user.institution).filter(
+            state_definition=self.state_definition
+        ).values_list("root", flat=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = f"{_('State')} - {self.state_definition.state}"
+        return context
 
 
 class LotDashboardView(FilteredProductCacheMixin, DetailsMixin):

@@ -9,7 +9,8 @@ this is derived from them.
 
 Keys are dotted: ``"<group>.<entry>"`` for an entry inside a group and
 ``"<entry>"`` for a top level one. The lot groups are entries built from the
-institution's LotTags, with key ``"lots.<tag id>"``.
+institution's LotTags, with key ``"lots.<tag id>"``, and the states those
+built from its StateDefinitions, with key ``"states.<definition id>"``.
 """
 from dataclasses import dataclass
 
@@ -25,6 +26,9 @@ class Entry:
     url_args: tuple = ()
     icon: str = ""
     children: tuple = ()
+    # Products shown next to the label. An entry with none is only shown while
+    # it is the active one.
+    count: int | None = None
 
     @property
     def url(self):
@@ -59,12 +63,17 @@ def lot_group_key(tag_id):
     return f"lots.{tag_id}"
 
 
-def build_sidebar(user, lot_tags=()):
+def state_key(definition_id):
+    return f"states.{definition_id}"
+
+
+def build_sidebar(user, lot_tags=(), states=()):
     """The entries of the sidebar for ``user``, in order.
 
     ``lot_tags`` are the institution's LotTags in sidebar order: the one
     marked as inbox becomes the Inbox entry and the others the entries of
-    the Lots group.
+    the Lots group. ``states`` are its StateDefinitions in order, as
+    (definition, number of products) pairs.
     """
     entries = []
     if getattr(user, "is_admin", False):
@@ -78,6 +87,14 @@ def build_sidebar(user, lot_tags=()):
         Entry(lot_group_key(tag.id), tag.name, "lot:tags", url_args=(tag.id,))
         for tag in lot_tags if not tag.inbox
     )))
+    entries.append(Entry(
+        "states", _("States"), icon="bi-tags",
+        count=sum(count for _definition, count in states),
+        children=tuple(
+            Entry(state_key(definition.id), definition.state, "dashboard:state",
+                  url_args=(definition.id,), count=count)
+            for definition, count in states
+        )))
     entries.append(EVIDENCES)
     return entries
 

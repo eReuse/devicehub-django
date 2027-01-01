@@ -652,6 +652,10 @@ msgstr "Cerrar sesión"
 msgid "Panel"
 msgstr "Panel"
 
+#: dashboard/templates/sidebar.html:34
+msgid "No products"
+msgstr "No hay productos"
+
 #: dashboard/templates/base.html:182
 msgid "States"
 msgstr "Estados"

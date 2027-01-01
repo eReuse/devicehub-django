@@ -55,9 +55,10 @@ class DashboardView(LoginRequiredMixin):
         lot_tags = LotTag.objects.filter(
             owner=self.request.user.institution,
         ).order_by('order')
+        states = self.get_sidebar_states()
         sidebar_entry = self.get_sidebar_entry()
         path = find_path(
-            build_sidebar(self.request.user, lot_tags), sidebar_entry)
+            build_sidebar(self.request.user, lot_tags, states), sidebar_entry)
         breadcrumb = self.get_breadcrumb()
         if path:
             breadcrumb = sidebar_breadcrumb(path, breadcrumb)
@@ -73,6 +74,7 @@ class DashboardView(LoginRequiredMixin):
             'path': resolve(self.request.path).view_name,
             'user': self.request.user,
             'lot_tags': lot_tags,
+            'sidebar_states': states,
             'unassigned_count': self.get_unassigned_count()
         })
         return context
@@ -83,6 +85,16 @@ class DashboardView(LoginRequiredMixin):
     def get_breadcrumb(self):
         """Crumbs of the view after those of its sidebar entry."""
         return self.breadcrumb
+
+    def get_sidebar_states(self):
+        """The states of the institution with how many products each has."""
+        institution = self.request.user.institution
+        counts = StateDefinition.product_counts(institution)
+        return [
+            (definition, counts.get(definition.id, 0))
+            for definition in StateDefinition.objects.filter(
+                institution=institution).order_by("order")
+        ]
 
     def get_unassigned_count(self):
         """Inbox badge value, held in the user's session.
